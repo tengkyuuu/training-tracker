@@ -23,8 +23,9 @@ You get one week of their progress as JSON:
 
 Write a coaching note of 3 or 4 sentences, under 90 words, in plain text: no markdown, lists, headings, greetings or sign-off. Say one specific thing that went well, the one thing that matters most next and why, and one concrete action they can do in under an hour. Use only the facts given and quote their numbers exactly; don't add up or infer new ones. Be direct and warm, without filler.`;
 
-function facts(r: Review) {
+function facts(r: Review, today: string) {
   return {
+    today,
     week: `${r.from} to ${r.to}${r.current ? " (in progress)" : ""}`,
     stops: {
       done: r.stops.done,
@@ -37,7 +38,6 @@ function facts(r: Review) {
       logged: r.problems.logged,
       solved: r.problems.solved,
       notSolvedYet: r.problems.unsolved,
-      totalMinutesAcrossAllLogged: r.problems.minutes,
       topics: r.problems.topics.slice(0, 8),
     },
     timedMocks: r.mocks,
@@ -78,7 +78,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
 
   try {
     const doc = await readDoc(code);
-    const input = JSON.stringify(facts(weekReview(unflatten(doc), today, monday)));
+    const input = JSON.stringify(facts(weekReview(unflatten(doc), today, monday), today));
 
     // same facts, same note: no new request until something changes
     const cacheKey = `review:${code}:${createHash("sha256").update(MODEL + input).digest("base64url").slice(0, 24)}`;

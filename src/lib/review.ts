@@ -88,7 +88,7 @@ export function weekReview(s: State, today: string, monday = mondayOf(today)): R
 
   if (days.length && done.length === days.length) wins.push(`Every stop this week is done (${done.length} of ${days.length}).`);
   else if (done.length) wins.push(`${done.length} of ${days.length} stops done.`);
-  if (solved.length) wins.push(`${solved.length} ${solved.length === 1 ? "problem" : "problems"} solved${minutes ? `, ${minutes} minutes of practice` : ""}.`);
+  if (solved.length) wins.push(`${solved.length} ${solved.length === 1 ? "problem" : "problems"} solved.${minutes ? ` ${minutes} minutes of problem practice logged in all.` : ""}`);
   if (best !== null) wins.push(`Best timed mock: ${best}%.`);
   const st7 = streak(s, today);
   if (st7 >= 3) wins.push(`${st7}-day streak.`);
