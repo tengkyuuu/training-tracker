@@ -3,7 +3,8 @@
  * Pure functions, no React, so every screen reads the same answers.
  */
 import { ASSESSMENTS, DAYS, GOALS, PROBLEMS_COLOR, START, phaseStyle, type Day, type Phase } from "./plan";
-import { daysBetween, type Part, type Problem, type State } from "./store";
+import { daysBetween } from "./dates";
+import type { Part, Problem, State } from "./store";
 
 export const PARTS: { key: Part; label: string }[] = [
   { key: "course", label: "Course" },

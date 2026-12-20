@@ -10,6 +10,8 @@ A small tracker for my 13-week BED Java + FED React training. The whole program 
 - **Problems:** log Codility, LeetCode and CodingBat problems. Shows the pace you need for 40 by Jan 15 and when you will get there at your current rate, a 14-day chart, solve rate, weakest topics, and problems due for a retry
 - **Timed mocks:** rehearse the Codility assessment. The app picks unseen Codility lesson tasks (one easier, then harder ones, favoring your weakest topic), runs a clock you can't pause, then logs each task with its score. Misses come back as retries, and mocks count toward Codility readiness
 - **Sync:** turn it on under Sync & backup and scan the QR code with your other device. No account: a private code links them, and changes merge per checkmark, so edits on two devices never overwrite each other
+- **Reminders:** with sync on, turn them on under Sync & backup. A morning note with today's plan (or catch-up, or "timed mock today"), an evening nudge only if today still has open tasks, and a Sunday summary of your week. On iPhone, install the app first
+- **Week review:** tap **Review** next to This week on Today. Stops, tasks, problems and mocks for the week, what went well, what slipped, and the focus for next week, plus an optional AI coach note
 - **Install:** add it to your home screen or dock; it opens full screen and works offline
 - **Shortcuts:** on a laptop, keys 1 to 4 switch sections
 
@@ -38,3 +40,13 @@ All days, goals and assessments live in `src/lib/plan.ts`. Edit a row, push, and
 ## Sync storage
 
 Sync uses Upstash Redis through Vercel (Storage → Upstash for Redis, connected to the project). The route reads `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`). In development it falls back to an in-memory store. Each sync code is one Redis hash, kept for 400 days after the last change.
+
+## Reminders
+
+Reminders are Web Push notifications, worked out on the server from the synced progress (`src/lib/remind.ts`). The VAPID keys are derived from the storage token, so there's nothing to configure; set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` to use your own.
+
+A scheduled GitHub Action (`.github/workflows/reminders.yml`) calls `/api/push/tick` every 15 minutes. The endpoint is idempotent: each reminder goes out once, and a late run still sends within two hours of the chosen time. To lock it down, set the same random `CRON_SECRET` in Vercel (environment variables) and in GitHub (repository secrets). GitHub pauses scheduled workflows after 60 days without a commit; re-enable it from the Actions tab if that happens.
+
+## AI coach note
+
+The week review works without AI. For the optional coach note, add a `GROQ_API_KEY` (free at console.groq.com) to the Vercel project's environment variables and redeploy. The server writes the note from the synced progress only, caches it until the numbers change, and allows 8 notes a day per sync code and 90 in total. `GROQ_MODEL` overrides the default model, `openai/gpt-oss-20b`.

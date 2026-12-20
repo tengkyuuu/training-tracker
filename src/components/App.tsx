@@ -7,6 +7,7 @@ import { activeMock, isMockText, taskMinutes, topicOf, type Pick } from "@/lib/m
 import { MockCard, MockRunner, MockSetup } from "./Mock";
 import { CODE_RE, normalizeCode } from "@/lib/sync";
 import { JoinPrompt, SyncButton, SyncSheet } from "./SyncSheet";
+import { WeekReview } from "./WeekReview";
 import { gsap, reducedMotion, useGSAP } from "@/lib/motion";
 import { Kbd } from "./ui";
 import Today from "./Today";
@@ -64,6 +65,7 @@ export default function App() {
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [mockSetup, setMockSetup] = useState(false);
   const [mockOpen, setMockOpen] = useState(true);
+  const [review, setReview] = useState(false);
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -80,6 +82,14 @@ export default function App() {
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     }
     if (CODE_RE.test(incoming)) setJoin(incoming);
+
+    // opened from the Sunday reminder
+    if (url.searchParams.has("review")) {
+      url.searchParams.delete("review");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      setTab("today");
+      setReview(true);
+    }
 
     // offline support and installability (production only, so dev hot reload stays simple)
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -246,6 +256,7 @@ export default function App() {
                 goProblems={() => go("problems")}
                 markSolved={(id) => setResult(id, "Solved")}
                 startMock={openMock}
+                openReview={() => setReview(true)}
               />
             )}
             {tab === "plan" && <Plan state={state} today={today} toggle={toggle} setNote={setNote} jump={jump} openDay={openDay} />}
@@ -308,6 +319,18 @@ export default function App() {
             go("problems");
           }}
           discard={() => discardMock(active.id)}
+        />
+      )}
+      {review && today && (
+        <WeekReview
+          state={state}
+          today={today}
+          sync={sync}
+          close={() => setReview(false)}
+          openSync={() => {
+            setReview(false);
+            setMenu(true);
+          }}
         />
       )}
       {menu && <SyncSheet state={state} replace={replace} sync={sync} close={() => setMenu(false)} />}

@@ -5,6 +5,7 @@ import { renderSVG } from "uqr";
 import type { State, Sync, SyncStatus } from "@/lib/store";
 import { CODE_RE, newCode, normalizeCode, prettyCode } from "@/lib/sync";
 import { EASE, gsap, reducedMotion, useGSAP } from "@/lib/motion";
+import { Reminders } from "./Reminders";
 
 /* ---------- status ---------- */
 
@@ -302,6 +303,8 @@ export function SyncSheet({
             </>
           )}
         </section>
+
+        <Reminders sync={sync} />
 
         {/* install */}
         {!inst.standalone && (

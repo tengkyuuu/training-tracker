@@ -1,0 +1,25 @@
+name: Reminders
+
+# Calls the app every 15 minutes so due reminders go out. The endpoint is idempotent:
+# each reminder is sent once, and a late run still sends within two hours of the chosen time.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Send due reminders
+        env:
+          APP_URL: ${{ vars.APP_URL || 'https://training-tracker-rho-weld.vercel.app' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          auth=()
+          if [ -n "$CRON_SECRET" ]; then auth=(-H "Authorization: Bearer $CRON_SECRET"); fi
+          curl -fsS --max-time 60 "${auth[@]}" "$APP_URL/api/push/tick"
+          echo

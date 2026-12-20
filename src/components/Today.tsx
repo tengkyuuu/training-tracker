@@ -37,6 +37,7 @@ export default function Today({
   goProblems,
   markSolved,
   startMock,
+  openReview,
   ...p
 }: Props & {
   goPlan: () => void;
@@ -45,6 +46,7 @@ export default function Today({
   goProblems: () => void;
   markSolved: (id: string) => void;
   startMock: () => void;
+  openReview: () => void;
 }) {
   const { state, today } = p;
   const day = DAYS.find((d) => d.date === today);
@@ -121,7 +123,7 @@ export default function Today({
         </div>
       </section>
 
-      <WeekStrip state={state} today={today} goDay={goDay} />
+      <WeekStrip state={state} today={today} goDay={goDay} openReview={openReview} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-8">
@@ -348,13 +350,25 @@ function UpNext({
 
 /* ---------- week strip ---------- */
 
-function WeekStrip({ state, today, goDay }: { state: State; today: string; goDay: (date: string) => void }) {
+function WeekStrip({ state, today, goDay, openReview }: { state: State; today: string; goDay: (date: string) => void; openReview: () => void }) {
   const cells = week(state, today);
   const done = cells.filter((c) => c.state === "done").length;
   const planned = cells.filter((c) => c.day).length;
   return (
     <section aria-label="This week">
-      <Heading aside={`${done} of ${planned} stops`}>This week</Heading>
+      <Heading
+        aside={
+          <button onClick={openReview} className="group inline-flex items-center gap-1 rounded-full text-soft transition-colors hover:text-ink">
+            {done} of {planned} stops
+            <span className="text-ink">· Review</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="text-ink transition-transform group-hover:translate-x-0.5" aria-hidden>
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        }
+      >
+        This week
+      </Heading>
       <ol className="sheet grid grid-cols-7 gap-1 p-2">
         {cells.map((c) => {
           const color = c.day ? phaseStyle(c.day.phase).color : "var(--faint)";
