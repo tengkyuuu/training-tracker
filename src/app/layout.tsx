@@ -1,0 +1,25 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/overpass";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Training Line",
+  description: "Daily route through the BED Java + FED React training",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef1f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1724" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className="antialiased">
+      <body className="min-h-dvh bg-paper text-ink">{children}</body>
+    </html>
+  );
+}
