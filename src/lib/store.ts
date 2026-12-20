@@ -19,11 +19,34 @@ export type Problem = {
   learned: string;
 };
 
+export type MockResult = "Solved" | "Partial" | "Not yet";
+export type MockTask = {
+  name: string;
+  lesson: number;
+  /** ms after the start when you marked it done */
+  doneAt: number | null;
+  result: MockResult | null;
+  /** the percentage Codility reported, if you entered it */
+  score: number | null;
+  learned: string;
+};
+/** A timed mock. Unsaved means it is running or waiting for its review. */
+export type Mock = {
+  id: string;
+  date: string;
+  limit: number;
+  startedAt: number;
+  endedAt: number | null;
+  tasks: MockTask[];
+  saved: boolean;
+};
+
 export type State = {
   checks: Record<string, Partial<Record<Part, boolean>>>;
   notes: Record<string, string>;
   goals: Record<string, GoalStatus>;
   problems: Problem[];
+  mocks: Record<string, Mock>;
 };
 
 /** v1: the plain state (still written, so an older build can read it). v2: the sync doc. */

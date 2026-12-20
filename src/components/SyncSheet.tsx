@@ -339,7 +339,7 @@ export function SyncSheet({
             onClick={() => {
               const where = sync.code ? " This also erases it on every synced device." : "";
               if (confirm(`Erase all progress?${where} Download a backup first if you might want it.`)) {
-                replace({ checks: {}, notes: {}, goals: {}, problems: [] });
+                replace({ checks: {}, notes: {}, goals: {}, problems: [], mocks: {} });
                 setMsg("Progress erased.");
               }
             }}

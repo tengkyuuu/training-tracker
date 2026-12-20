@@ -134,6 +134,9 @@ export function readiness(s: State, today: string): Readiness | null {
   if (station.name === "Codility") {
     const solved = s.problems.filter((p) => p.result === "Solved").length;
     parts.splice(1, 0, { label: "Problems solved", done: Math.min(solved, PROBLEM_TARGET), total: PROBLEM_TARGET });
+    const planned = DAYS.filter((d) => d.date < station.start && /timed mock/i.test(`${d.stretch ?? ""} ${d.practice ?? ""}`)).length;
+    const mocks = Object.values(s.mocks ?? {}).filter((m) => m.saved && m.date < station.start).length;
+    if (planned) parts.splice(2, 0, { label: "Timed mocks", done: Math.min(mocks, planned), total: planned });
   }
   const scored = parts.filter((p) => p.total > 0);
   const score = scored.length ? scored.reduce((a, p) => a + p.done / p.total, 0) / scored.length : 0;

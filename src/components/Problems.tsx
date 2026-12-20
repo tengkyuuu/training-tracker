@@ -28,12 +28,15 @@ export default function Problems({
   add,
   remove,
   setResult,
+  mocks,
 }: {
   state: State;
   today: string;
   add: (p: Problem) => void;
   remove: (id: string) => void;
   setResult: (id: string, r: Result) => void;
+  /** the timed mocks card, rendered by the app so it can open the mock */
+  mocks: React.ReactNode;
 }) {
   const [name, setName] = useState("");
   const [platform, setPlatform] = useState<Platform>("Codility");
@@ -201,6 +204,8 @@ export default function Problems({
         </section>
 
         <div className="space-y-9">
+          {mocks}
+
           {st.weak.length > 0 && (
             <section>
               <Heading aside="Lowest solve rate">Practice next</Heading>

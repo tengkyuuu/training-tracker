@@ -8,6 +8,7 @@ A small tracker for my 13-week BED Java + FED React training. The whole program 
 - **Line:** every stop from Dec 17 to Mar 22; tap one to check it off or catch up
 - **Milestones:** 13 goals with due dates. Each shows the progress the tracker can see on the line, flags anything overdue or at risk, and suggests when to mark it in progress or reached
 - **Problems:** log Codility, LeetCode and CodingBat problems. Shows the pace you need for 40 by Jan 15 and when you will get there at your current rate, a 14-day chart, solve rate, weakest topics, and problems due for a retry
+- **Timed mocks:** rehearse the Codility assessment. The app picks unseen Codility lesson tasks (one easier, then harder ones, favoring your weakest topic), runs a clock you can't pause, then logs each task with its score. Misses come back as retries, and mocks count toward Codility readiness
 - **Sync:** turn it on under Sync & backup and scan the QR code with your other device. No account: a private code links them, and changes merge per checkmark, so edits on two devices never overwrite each other
 - **Install:** add it to your home screen or dock; it opens full screen and works offline
 - **Shortcuts:** on a laptop, keys 1 to 4 switch sections

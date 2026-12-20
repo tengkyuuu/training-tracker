@@ -17,6 +17,7 @@ import {
   week,
   type NextAction,
 } from "@/lib/insights";
+import { isMockText } from "@/lib/mock";
 import Route from "./Route";
 import { Check, Count, Heading, Icon, PARTS, Pill, Rings, icons, isDone, partsOf } from "./ui";
 
@@ -35,6 +36,7 @@ export default function Today({
   goDay,
   goProblems,
   markSolved,
+  startMock,
   ...p
 }: Props & {
   goPlan: () => void;
@@ -42,6 +44,7 @@ export default function Today({
   goDay: (date: string) => void;
   goProblems: () => void;
   markSolved: (id: string) => void;
+  startMock: () => void;
 }) {
   const { state, today } = p;
   const day = DAYS.find((d) => d.date === today);
@@ -129,6 +132,7 @@ export default function Today({
             goDay={goDay}
             goProblems={goProblems}
             markSolved={markSolved}
+            startMock={startMock}
           />
 
           <section aria-label="Today's plan">
@@ -218,6 +222,7 @@ function UpNext({
   goDay,
   goProblems,
   markSolved,
+  startMock,
 }: {
   action: NextAction;
   today: string;
@@ -225,6 +230,7 @@ function UpNext({
   goDay: (date: string) => void;
   goProblems: () => void;
   markSolved: (id: string) => void;
+  startMock: () => void;
 }) {
   const root = useRef<HTMLElement>(null);
   const key =
@@ -270,6 +276,11 @@ function UpNext({
       },
     };
     if (action.kind !== "today") secondary = { text: "Open day", run: () => goDay(day.date) };
+    // a timed-mock task starts the mock; saving the mock ticks it off
+    if (isMockText(title) && action.kind !== "ahead") {
+      primary = { text: "Start mock", run: () => startMock() };
+      secondary = { text: "Mark done", run: () => toggle(day.date, part) };
+    }
   } else if (action.kind === "retry") {
     const pr = action.problem;
     color = PROBLEMS_COLOR;

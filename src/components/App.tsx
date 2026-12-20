@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { PHASES, type Phase } from "@/lib/plan";
-import { todayKey, useStore, type Part, type Problem } from "@/lib/store";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DAYS, PHASES, type Phase } from "@/lib/plan";
+import { todayKey, useStore, type Mock, type Part, type Problem } from "@/lib/store";
+import { activeMock, isMockText, taskMinutes, topicOf, type Pick } from "@/lib/mock";
+import { MockCard, MockRunner, MockSetup } from "./Mock";
 import { CODE_RE, normalizeCode } from "@/lib/sync";
 import { JoinPrompt, SyncButton, SyncSheet } from "./SyncSheet";
 import { gsap, reducedMotion, useGSAP } from "@/lib/motion";
@@ -60,6 +62,8 @@ export default function App() {
   const [menu, setMenu] = useState(false);
   const [jump, setJump] = useState<Phase | null>(null);
   const [openDay, setOpenDay] = useState<string | null>(null);
+  const [mockSetup, setMockSetup] = useState(false);
+  const [mockOpen, setMockOpen] = useState(true);
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -115,10 +119,57 @@ export default function App() {
   const setResult = (id: string, r: Problem["result"]) =>
     update((s) => ({ ...s, problems: s.problems.map((p) => (p.id === id ? { ...p, result: r } : p)) }));
 
+  /* ---------- timed mocks ---------- */
+  const active = activeMock(state);
+  const openMock = () => (active ? setMockOpen(true) : setMockSetup(true));
+  const startMock = (tasks: Pick[], minutes: number) => {
+    const id = crypto.randomUUID();
+    const m: Mock = {
+      id,
+      date: today,
+      limit: minutes,
+      startedAt: Date.now(),
+      endedAt: null,
+      saved: false,
+      tasks: tasks.map((t) => ({ name: t.name, lesson: t.lesson, doneAt: null, result: null, score: null, learned: "" })),
+    };
+    update((s) => ({ ...s, mocks: { ...s.mocks, [id]: m } }));
+    setMockSetup(false);
+    setMockOpen(true);
+  };
+  const changeMock = useCallback((m: Mock) => update((s) => ({ ...s, mocks: { ...s.mocks, [m.id]: m } })), [update]);
+  const discardMock = (id: string) =>
+    update((s) => {
+      const mocks = { ...s.mocks };
+      delete mocks[id];
+      return { ...s, mocks };
+    });
+  /** Save a reviewed mock: each task joins the problem log, and the plan's mock task gets ticked. */
+  const saveMock = (m: Mock) =>
+    update((s) => {
+      const mins = taskMinutes(m);
+      const problems: Problem[] = m.tasks.map((t, i) => ({
+        id: crypto.randomUUID(),
+        date: m.date,
+        name: t.name,
+        platform: "Codility",
+        topic: topicOf(t.lesson),
+        minutes: mins[i],
+        result: t.result === "Solved" ? "Solved" : "Not yet",
+        learned: [`Timed mock${t.score !== null ? `, ${t.score}%` : ""}`, t.learned.trim()].filter(Boolean).join(". "),
+      }));
+      const day = DAYS.find((d) => d.date === m.date);
+      const checks = { ...s.checks };
+      if (day)
+        for (const part of ["course", "stretch", "practice"] as Part[])
+          if (isMockText(day[part])) checks[m.date] = { ...checks[m.date], [part]: true };
+      return { ...s, checks, problems: [...s.problems, ...problems], mocks: { ...s.mocks, [m.id]: { ...m, saved: true } } };
+    });
+
   // laptop shortcuts: 1 to 4 switch sections
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || menu) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || menu || mockSetup || (active && mockOpen)) return;
       const t = e.target as HTMLElement;
       if (t.closest("input, textarea, select, [contenteditable]")) return;
       const n = Number(e.key);
@@ -194,6 +245,7 @@ export default function App() {
                 }}
                 goProblems={() => go("problems")}
                 markSolved={(id) => setResult(id, "Solved")}
+                startMock={openMock}
               />
             )}
             {tab === "plan" && <Plan state={state} today={today} toggle={toggle} setNote={setNote} jump={jump} openDay={openDay} />}
@@ -207,6 +259,7 @@ export default function App() {
                 add={(p) => update((s) => ({ ...s, problems: [...s.problems, p] }))}
                 remove={(id) => update((s) => ({ ...s, problems: s.problems.filter((p) => p.id !== id) }))}
                 setResult={setResult}
+                mocks={<MockCard state={state} today={today} openMock={openMock} active={active} />}
               />
             )}
           </div>
@@ -243,6 +296,20 @@ export default function App() {
         </div>
       </nav>
 
+      {mockSetup && <MockSetup state={state} today={today} start={startMock} close={() => setMockSetup(false)} />}
+      {active && (
+        <MockRunner
+          mock={active}
+          open={mockOpen}
+          setOpen={setMockOpen}
+          change={changeMock}
+          save={(m) => {
+            saveMock(m);
+            go("problems");
+          }}
+          discard={() => discardMock(active.id)}
+        />
+      )}
       {menu && <SyncSheet state={state} replace={replace} sync={sync} close={() => setMenu(false)} />}
       {join && join !== sync.code && (
         <JoinPrompt

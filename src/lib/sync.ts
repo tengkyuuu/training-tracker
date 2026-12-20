@@ -8,17 +8,17 @@
  * Deletions are kept as entries with no value (tombstones) so they sync too.
  */
 import type { GoalStatus } from "./plan";
-import type { Part, Problem, State } from "./store";
+import type { Mock, Part, Problem, State } from "./store";
 
 export type Entry = { t: number; v: string | null };
 export type Doc = Record<string, Entry>;
 
-export const EMPTY_STATE: State = { checks: {}, notes: {}, goals: {}, problems: [] };
+export const EMPTY_STATE: State = { checks: {}, notes: {}, goals: {}, problems: [], mocks: {} };
 
 /* ---------- keys ---------- */
 
 const DATE = String.raw`\d{4}-\d{2}-\d{2}`;
-export const KEY_RE = new RegExp(String.raw`^(c\|${DATE}\|(course|stretch|practice)|n\|${DATE}|g\|g\d{1,3}|p\|[\w-]{1,64})$`);
+export const KEY_RE = new RegExp(String.raw`^(c\|${DATE}\|(course|stretch|practice)|n\|${DATE}|g\|g\d{1,3}|[pm]\|[\w-]{1,64})$`);
 export const MAX_VALUE = 20_000;
 export const MAX_ENTRIES = 5_000;
 
@@ -31,11 +31,12 @@ export function flatten(s: State): Record<string, string> {
   for (const [date, note] of Object.entries(s.notes ?? {})) out[`n|${date}`] = JSON.stringify(note);
   for (const [id, g] of Object.entries(s.goals ?? {})) out[`g|${id}`] = JSON.stringify(g);
   for (const p of s.problems ?? []) out[`p|${p.id}`] = JSON.stringify(p);
+  for (const [id, m] of Object.entries(s.mocks ?? {})) out[`m|${id}`] = JSON.stringify(m);
   return out;
 }
 
 export function unflatten(doc: Doc): State {
-  const s: State = { checks: {}, notes: {}, goals: {}, problems: [] };
+  const s: State = { checks: {}, notes: {}, goals: {}, problems: [], mocks: {} };
   const problems: { p: Problem; t: number }[] = [];
   for (const [key, e] of Object.entries(doc)) {
     if (e.v === null) continue;
@@ -45,6 +46,7 @@ export function unflatten(doc: Doc): State {
       else if (kind === "n") s.notes[a] = JSON.parse(e.v);
       else if (kind === "g") s.goals[a] = JSON.parse(e.v) as GoalStatus;
       else if (kind === "p") problems.push({ p: JSON.parse(e.v), t: e.t });
+      else if (kind === "m") s.mocks[a] = JSON.parse(e.v) as Mock;
     } catch {
       // a malformed entry is skipped rather than breaking the app
     }
