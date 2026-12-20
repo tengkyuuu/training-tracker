@@ -80,8 +80,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     const doc = await readDoc(code);
     const input = JSON.stringify(facts(weekReview(unflatten(doc), today, monday), today));
 
-    // same facts, same note: no new request until something changes
-    const cacheKey = `review:${code}:${createHash("sha256").update(MODEL + input).digest("base64url").slice(0, 24)}`;
+    // same facts, model and prompt: same note, no new request
+    const cacheKey = `review:${code}:${createHash("sha256").update(MODEL + SYSTEM + input).digest("base64url").slice(0, 24)}`;
     const cached = await getStr(cacheKey);
     if (cached) return Response.json({ note: cached, cached: true }, { headers: noStore });
 
