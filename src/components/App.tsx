@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PHASES, type Phase } from "@/lib/plan";
-import { todayKey, useStore, type Part, type Problem, type State } from "@/lib/store";
-import { EASE, gsap, reducedMotion, useGSAP } from "@/lib/motion";
+import { todayKey, useStore, type Part, type Problem } from "@/lib/store";
+import { CODE_RE, normalizeCode } from "@/lib/sync";
+import { JoinPrompt, SyncButton, SyncSheet } from "./SyncSheet";
+import { gsap, reducedMotion, useGSAP } from "@/lib/motion";
 import { Kbd } from "./ui";
 import Today from "./Today";
 import Plan from "./Plan";
@@ -51,7 +53,8 @@ function Logo() {
 }
 
 export default function App() {
-  const { state, ready, update, replace } = useStore();
+  const { state, ready, update, replace, sync } = useStore();
+  const [join, setJoin] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("today");
   const [today, setToday] = useState("");
   const [menu, setMenu] = useState(false);
@@ -64,6 +67,20 @@ export default function App() {
     setToday(todayKey());
     const saved = sessionStorage.getItem("tab") as Tab | null;
     if (saved) setTab(saved);
+
+    // opened from a sync link (QR code or shared URL)
+    const url = new URL(window.location.href);
+    const incoming = normalizeCode(url.searchParams.get("sync") ?? "");
+    if (url.searchParams.has("sync")) {
+      url.searchParams.delete("sync");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+    if (CODE_RE.test(incoming)) setJoin(incoming);
+
+    // offline support and installability (production only, so dev hot reload stays simple)
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+      navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
+    }
   }, []);
 
   useGSAP(
@@ -148,27 +165,14 @@ export default function App() {
             );
           })}
         </nav>
-        <button
-          onClick={() => setMenu(true)}
-          className="mt-auto flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[15px] font-bold text-soft transition-colors hover:bg-panel hover:text-ink"
-        >
-          <Icon>
-            <path d="M12 3v12M7 10l5 5 5-5M4 19h16" />
-          </Icon>
-          Backup
-        </button>
+        <SyncButton sync={sync} onClick={() => setMenu(true)} />
       </aside>
 
       <div className="px-4 pb-36 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:px-0 lg:pb-16 lg:pt-10">
         {/* mobile header */}
         <div className="flex items-center justify-between px-1 pb-5 lg:hidden">
           <Logo />
-          <button
-            onClick={() => setMenu(true)}
-            className="rounded-full px-3.5 py-1.5 text-sm font-bold text-soft transition-colors hover:bg-panel hover:text-ink"
-          >
-            Backup
-          </button>
+          <SyncButton compact sync={sync} onClick={() => setMenu(true)} />
         </div>
 
         <main ref={main}>
@@ -239,108 +243,19 @@ export default function App() {
         </div>
       </nav>
 
-      {menu && <Backup state={state} replace={replace} close={() => setMenu(false)} />}
-    </div>
-  );
-}
-
-function Backup({ state, replace, close }: { state: State; replace: (s: State) => void; close: () => void }) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const [msg, setMsg] = useState("");
-
-  useGSAP(
-    () => {
-      if (reducedMotion()) return;
-      gsap.from(".scrim", { opacity: 0, duration: 0.3 });
-      gsap.from(".panel", { y: 40, opacity: 0, scale: 0.98, duration: 0.5, ease: EASE });
-    },
-    { scope: root },
-  );
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    window.addEventListener("keydown", onKey);
-    root.current?.querySelector<HTMLButtonElement>("button")?.focus();
-    return () => window.removeEventListener("keydown", onKey);
-  }, [close]);
-
-  function download() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `training-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    setMsg("Backup downloaded.");
-  }
-
-  async function restore(f: File) {
-    try {
-      const data = JSON.parse(await f.text());
-      if (typeof data !== "object" || !data || !("checks" in data)) throw new Error();
-      replace(data);
-      setMsg("Backup restored.");
-    } catch {
-      setMsg("That file isn't a Training Line backup. Pick the .json file you downloaded.");
-    }
-  }
-
-  return (
-    <div ref={root} className="fixed inset-0 z-30 flex items-end justify-center sm:items-center" onClick={close}>
-      <div className="scrim absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px]" />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="backup-title"
-        className="panel relative m-3 w-full max-w-md rounded-[28px] bg-panel p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[var(--shadow-lift)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="backup-title" className="text-[22px] font-extrabold tracking-[-0.02em]">
-          Back up your progress
-        </h2>
-        <p className="mt-1.5 text-[15px] leading-snug text-soft">
-          Your checkmarks live in this browser only. Download a backup now and then, and restore it to move to another
-          phone or laptop.
-        </p>
-        <div className="mt-5 space-y-2">
-          <button
-            onClick={download}
-            className="w-full rounded-[14px] bg-ink py-3.5 font-bold text-paper transition-transform active:scale-[0.98]"
-          >
-            Download backup
-          </button>
-          <button
-            onClick={() => fileRef.current?.click()}
-            className="w-full rounded-[14px] bg-well py-3.5 font-bold transition-transform active:scale-[0.98]"
-          >
-            Restore backup
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json"
-            hidden
-            onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])}
-          />
-          <button
-            onClick={() => {
-              if (confirm("Erase all progress in this browser? Download a backup first if you might want it.")) {
-                replace({ checks: {}, notes: {}, goals: {}, problems: [] });
-                setMsg("Progress erased.");
-              }
-            }}
-            className="w-full py-3 text-sm font-bold text-danger"
-          >
-            Erase all progress
-          </button>
-        </div>
-        {msg && (
-          <p role="status" className="mt-1 text-center text-sm text-soft">
-            {msg}
-          </p>
-        )}
-      </div>
+      {menu && <SyncSheet state={state} replace={replace} sync={sync} close={() => setMenu(false)} />}
+      {join && join !== sync.code && (
+        <JoinPrompt
+          code={join}
+          current={sync.code}
+          accept={() => {
+            sync.connect(join);
+            setJoin(null);
+            setMenu(true);
+          }}
+          dismiss={() => setJoin(null)}
+        />
+      )}
     </div>
   );
 }
