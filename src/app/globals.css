@@ -1,35 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #eef1f4;
+  color-scheme: light dark;
+  --paper: #f2f2f7;
   --panel: #ffffff;
-  --ink: #14213d;
-  --soft: #5b6578;
-  --rule: #d9dee6;
-  --well: #e3e8ee;
-  --focus: #2563c9;
+  --raised: #ffffff;
+  --ink: #1c1c1e;
+  --soft: #6c6c72;
+  --faint: #aeaeb2;
+  --rule: #e3e3e8;
+  --well: #ebebf0;
+  --focus: #1c1c1e;
+  --danger: #c4001a;
+  --signal: #ffcc00;
+  /* status: the only saturated hues that don't name a phase */
+  --ok: #1f7a36;
+  --warn: #975400;
+  --progress: #0058c4;
+  --on-color: #ffffff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.06), 0 18px 40px -16px rgb(0 0 0 / 0.22);
+  --scrim: rgb(28 28 30 / 0.36);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0f1724;
-    --panel: #172133;
-    --ink: #e8edf5;
-    --soft: #94a0b4;
-    --rule: #2a364b;
-    --well: #1f2a3e;
-    --focus: #7aa7ff;
+    --paper: #000000;
+    --panel: #1c1c1e;
+    --raised: #48484c;
+    --ink: #f5f5f7;
+    --soft: #9a9aa1;
+    --faint: #5a5a5f;
+    --rule: #2c2c2e;
+    --well: #2c2c2e;
+    --focus: #f5f5f7;
+    --danger: #ff6b6b;
+    --ok: #3ddc6a;
+    --warn: #ffb340;
+    --progress: #6aa8ff;
+    --shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.06), 0 18px 40px -16px rgb(0 0 0 / 0.8);
+    --scrim: rgb(0 0 0 / 0.6);
   }
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-panel: var(--panel);
+  --color-raised: var(--raised);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
+  --color-faint: var(--faint);
   --color-rule: var(--rule);
   --color-well: var(--well);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-progress: var(--progress);
+  --color-signal: var(--signal);
   --font-sans: "Overpass Variable", system-ui, sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
@@ -38,17 +68,61 @@ html {
   -webkit-tap-highlight-color: transparent;
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+  caret-color: var(--ink);
+  scrollbar-color: var(--faint) transparent;
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--signal) 55%, transparent);
+  color: var(--ink);
 }
 
 input,
-textarea {
+textarea,
+button {
   font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
 }
 
 :focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.sheet {
+  background: var(--panel);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+/* "You are here" halo around the train */
+@keyframes halo {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* compositor-only pulse: transform and opacity on its own layer */
+.halo {
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: halo 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -57,5 +131,9 @@ textarea {
   *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .halo {
+    animation: none;
+    opacity: 0;
   }
 }

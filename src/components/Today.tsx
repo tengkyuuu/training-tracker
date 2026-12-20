@@ -1,9 +1,24 @@
 "use client";
 
-import { ASSESSMENTS, DAYS, END, HABITS, START, phaseStyle, tint, type Day } from "@/lib/plan";
+import { useRef } from "react";
+import { ASSESSMENTS, DAYS, END, HABITS, ON_COLOR, PHASES, PROBLEMS_COLOR, SIGNAL, START, phaseStyle, tint, type Day, type Phase } from "@/lib/plan";
 import { daysBetween, fmt, type Part, type State } from "@/lib/store";
+import { DUR, EASE, burst, gsap, reducedMotion, useGSAP } from "@/lib/motion";
+import {
+  PROBLEM_TARGET,
+  missedDays,
+  nextAction,
+  openParts,
+  pace,
+  partLabel,
+  problemPace,
+  readiness,
+  streak,
+  week,
+  type NextAction,
+} from "@/lib/insights";
 import Route from "./Route";
-import { Heading, PARTS, Stop, isDone } from "./ui";
+import { Check, Count, Heading, Icon, PARTS, Pill, Rings, icons, isDone, partsOf } from "./ui";
 
 type Props = {
   state: State;
@@ -12,82 +27,491 @@ type Props = {
   setNote: (date: string, v: string) => void;
 };
 
-export default function Today({ goPlan, ...p }: Props & { goPlan: () => void }) {
+const short = (d: string) => fmt(d, { weekday: "short", month: "short", day: "numeric" });
+
+export default function Today({
+  goPlan,
+  goPhase,
+  goDay,
+  goProblems,
+  markSolved,
+  ...p
+}: Props & {
+  goPlan: () => void;
+  goPhase: (ph: Phase) => void;
+  goDay: (date: string) => void;
+  goProblems: () => void;
+  markSolved: (id: string) => void;
+}) {
   const { state, today } = p;
   const day = DAYS.find((d) => d.date === today);
   const next = DAYS.find((d) => d.date > today);
-  const behind = DAYS.filter((d) => d.date < today && !isDone(d, state)).length;
 
   const station = ASSESSMENTS.find((a) => a.end >= today);
   const atStation = station && station.start <= today;
   const away = station ? daysBetween(today, station.start) : 0;
+  const stationColor = station ? phaseStyle(station.phase).color : "var(--ink)";
 
-  let status: string;
-  if (today < START) status = "The line opens on Dec 17.";
-  else if (today > END) status = "End of the line. You made it.";
-  else if (atStation) status = `You're at the ${station!.name} station. You've prepared for this.`;
-  else status = `${away} ${away === 1 ? "day" : "days"} to the ${station!.name} station.`;
+  const pc = pace(state, today);
+  const st = streak(state, today);
+  const pp = problemPace(state, today);
+  const missed = missedDays(state, today);
+
+  const doneDays = DAYS.filter((d) => isDone(d, state)).length;
+  const todayParts = day ? partsOf(day) : [];
+  const todayDone = day ? todayParts.length - openParts(day, state).length : 0;
+  const phaseColor = day ? phaseStyle(day.phase).color : "var(--ink)";
+  const lineColor = phaseStyle((day ?? next ?? DAYS[DAYS.length - 1]).phase).color;
+  const rings = [
+    { label: "Today", value: todayParts.length ? todayDone / todayParts.length : 0, color: phaseColor },
+    {
+      label: "Line",
+      value: doneDays / DAYS.length,
+      color: "var(--faint)",
+      segments: PHASES.map((ph) => ({ color: ph.color, share: DAYS.filter((d) => d.phase === ph.name).length / DAYS.length })),
+    },
+    { label: "Problems", value: pp.solved / PROBLEM_TARGET, color: PROBLEMS_COLOR },
+  ];
 
   return (
     <div className="space-y-8">
-      <section aria-label="Route">
-        <p className="px-1 text-[15px] text-soft">{fmt(today, { weekday: "long", month: "long", day: "numeric" })}</p>
-        <h1 className="mt-1 px-1 text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em]">{status}</h1>
-        <div className="-mx-1 mt-3">
-          <Route today={today} />
+      <header className="px-1">
+        <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">
+          {today < START ? (
+            "The line opens on Dec 17."
+          ) : today > END ? (
+            "End of the line. You made it."
+          ) : atStation ? (
+            <>
+              You&rsquo;re at the <span style={{ color: stationColor }}>{station!.name}</span> station.
+            </>
+          ) : (
+            <>
+              <Count id="countdown" value={away} style={{ color: stationColor }} /> {away === 1 ? "day" : "days"} to the{" "}
+              <span style={{ color: stationColor }}>{station!.name}</span> station.
+            </>
+          )}
+        </h1>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Pill tone={pc.tone} icon={<Icon size={14}>{icons.pace}</Icon>}>
+            {pc.label}
+          </Pill>
+          <Pill tone={st > 0 ? "ok" : "neutral"} icon={<Icon size={14}>{icons.flame}</Icon>}>
+            {st > 0 ? `${st}-day streak` : "No streak yet"}
+          </Pill>
+          <Pill tone={pp.left === 0 ? "ok" : pp.onPace ? "ok" : "warn"} icon={<Icon size={14}>{icons.target}</Icon>}>
+            {pp.left === 0
+              ? `${PROBLEM_TARGET} problems done`
+              : pp.daysLeft > 0
+                ? `${pp.needed.toFixed(1)} problems a day needed`
+                : `${pp.left} problems short`}
+          </Pill>
+        </div>
+      </header>
+
+      <section aria-label="Route" className="-mx-1 sm:mx-0">
+        <div className="sm:hidden">
+          <Route compact today={today} state={state} onStation={goPhase} />
+        </div>
+        <div className="hidden sm:block">
+          <Route today={today} state={state} onStation={goPhase} />
         </div>
       </section>
 
-      <section aria-label="Today's plan">
-        {day ? (
-          <DayDetail {...p} day={day} heading="Today" />
-        ) : (
-          <div className="rounded-[20px] bg-panel px-5 py-5">
-            <h2 className="text-xl font-bold">No stop today</h2>
-            <p className="mt-1 text-soft">
-              Rest up. If you have energy, log one practice problem and keep the streak warm.
-            </p>
-          </div>
-        )}
-        {behind > 0 && (
-          <button onClick={goPlan} className="mt-3 w-full px-1 text-left text-[15px] text-soft">
-            {behind} earlier {behind === 1 ? "stop isn't" : "stops aren't"} fully checked off.{" "}
-            <span className="font-semibold text-ink underline decoration-rule decoration-2 underline-offset-4">
-              Catch up in the plan
-            </span>
-          </button>
-        )}
-      </section>
+      <WeekStrip state={state} today={today} goDay={goDay} />
 
-      {next && (
-        <section>
-          <Heading aside={fmt(next.date, { weekday: "short", month: "short", day: "numeric" })}>Next stop</Heading>
-          <div className="flex gap-4 rounded-[20px] bg-panel px-5 py-4">
-            <span
-              className="mt-1.5 size-3 shrink-0 rounded-full"
-              style={{ background: phaseStyle(next.phase).color }}
-            />
-            <div>
-              <p className="font-semibold leading-snug">{next.course}</p>
-              {next.stretch && <p className="mt-1 text-[15px] leading-snug text-soft">{next.stretch}</p>}
-            </div>
-          </div>
-        </section>
-      )}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="space-y-8">
+          <UpNext
+            action={nextAction(state, today)}
+            today={today}
+            toggle={p.toggle}
+            goDay={goDay}
+            goProblems={goProblems}
+            markSolved={markSolved}
+          />
 
-      <section>
-        <Heading>Every day</Heading>
-        <ul className="divide-y divide-rule rounded-[20px] bg-panel px-5">
+          <section aria-label="Today's plan">
+            {day ? (
+              <DayDetail
+                {...p}
+                day={day}
+                heading={
+                  <>
+                    Today <span className="ml-1 font-semibold text-soft">{short(today)}</span>
+                  </>
+                }
+                next={next}
+                aside={
+                  <div className="lg:hidden">
+                    <Rings id="rings-mini" size={52} stroke={6} gap={2} rings={rings} />
+                  </div>
+                }
+              />
+            ) : (
+              <div className="sheet px-5 py-5">
+                <h2 className="text-[17px] font-bold">No stop today</h2>
+                <p className="mt-1 text-[15px] text-soft">Rest day. If you have energy, log one practice problem.</p>
+              </div>
+            )}
+          </section>
+
+          {missed.length > 0 && <CatchUp days={missed} state={state} toggle={p.toggle} goPlan={goPlan} goDay={goDay} />}
+        </div>
+
+        <div className="space-y-8">
+          <section aria-label="Progress" className="sheet flex items-center gap-5 p-5">
+            <Rings id="rings-main" size={124} stroke={14} rings={rings} />
+            <dl className="min-w-0 flex-1 space-y-2.5">
+              <Legend label="Today" color={phaseColor} value={todayDone} of={todayParts.length} unit="tasks" id="lg-today" />
+              <Legend label="The line" color={lineColor} value={doneDays} of={DAYS.length} unit="stops" id="lg-line" />
+              <Legend label="Problems" color={PROBLEMS_COLOR} value={pp.solved} of={PROBLEM_TARGET} unit="solved" id="lg-prob" />
+            </dl>
+          </section>
+
+          <ReadinessCard state={state} today={today} goPhase={goPhase} />
+
+          {next && (
+            <section>
+              <Heading aside={short(next.date)}>Next stop</Heading>
+              <button onClick={() => goDay(next.date)} className="sheet flex w-full gap-4 px-5 py-4 text-left transition-transform active:scale-[0.99]">
+                <span className="mt-1 size-3.5 shrink-0 rounded-full" style={{ boxShadow: `inset 0 0 0 3px ${phaseStyle(next.phase).color}` }} />
+                <span className="min-w-0">
+                  <span className="block font-bold leading-snug">{next.course}</span>
+                  {next.stretch && <span className="mt-1 block text-[14px] leading-snug text-soft">{next.stretch}</span>}
+                </span>
+              </button>
+            </section>
+          )}
+        </div>
+      </div>
+
+      <details className="sheet group px-5">
+        <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[17px] font-bold">
+          Daily habits
+          <span className="flex items-center gap-2 text-[13px] font-semibold text-soft">
+            {HABITS.length}
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="transition-transform duration-300 group-open:rotate-180" aria-hidden>
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
+        </summary>
+        <ul className="grid pb-2 sm:grid-cols-2 sm:gap-x-8">
           {HABITS.map((h) => (
-            <li key={h} className="py-3 text-[15px] leading-snug">
+            <li key={h} className="flex gap-3 border-t border-rule py-3 text-[15px] leading-snug">
+              <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-faint" />
               {h}
             </li>
           ))}
         </ul>
-      </section>
+      </details>
     </div>
   );
 }
+
+/* ---------- up next ---------- */
+
+function UpNext({
+  action,
+  today,
+  toggle,
+  goDay,
+  goProblems,
+  markSolved,
+}: {
+  action: NextAction;
+  today: string;
+  toggle: (date: string, part: Part) => void;
+  goDay: (date: string) => void;
+  goProblems: () => void;
+  markSolved: (id: string) => void;
+}) {
+  const root = useRef<HTMLElement>(null);
+  const key =
+    action.kind === "retry" ? `retry-${action.problem.id}` : action.kind === "clear" ? "clear" : `${action.day.date}-${action.part}`;
+  const prevKey = useRef(key);
+
+  // when the next action changes, the old one slides out of focus and the new one settles in
+  useGSAP(
+    () => {
+      if (prevKey.current === key) return;
+      prevKey.current = key;
+      if (reducedMotion()) return;
+      gsap.fromTo(".un-body", { opacity: 0, y: 10, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: DUR.slow, ease: EASE, clearProps: "filter" });
+    },
+    { dependencies: [key], scope: root },
+  );
+
+  let color = "var(--ink)";
+  let label = "";
+  let title = "";
+  let meta = "";
+  let primary: { text: string; run: (el: HTMLButtonElement) => void } | null = null;
+  let secondary: { text: string; run: () => void } | null = null;
+
+  if (action.kind === "today" || action.kind === "catchup" || action.kind === "ahead") {
+    const { day, part, remaining } = action;
+    color = phaseStyle(day.phase).color;
+    label = partLabel(part);
+    title = day[part]!;
+    meta =
+      action.kind === "today"
+        ? remaining === 1
+          ? "Last task today"
+          : `${remaining} tasks left today`
+        : action.kind === "catchup"
+          ? `Catch up from ${short(day.date)}, ${remaining} ${remaining === 1 ? "task" : "tasks"} open`
+          : `Get ahead on ${short(day.date)}`;
+    primary = {
+      text: "Mark done",
+      run: (el) => {
+        burst(el, [color, SIGNAL]);
+        toggle(day.date, part);
+      },
+    };
+    if (action.kind !== "today") secondary = { text: "Open day", run: () => goDay(day.date) };
+  } else if (action.kind === "retry") {
+    const pr = action.problem;
+    color = PROBLEMS_COLOR;
+    label = "Retry";
+    title = pr.name;
+    meta = `${pr.platform}, logged ${fmt(pr.date, { month: "short", day: "numeric" })}, ${pr.result.toLowerCase()}`;
+    primary = {
+      text: "Solved it",
+      run: (el) => {
+        burst(el, [color, SIGNAL, "var(--ok)"]);
+        markSolved(pr.id);
+      },
+    };
+    secondary = { text: "Open problems", run: goProblems };
+  }
+
+  return (
+    <section ref={root} aria-label="Up next" className="sheet relative overflow-hidden p-5">
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: action.kind === "clear" ? "var(--ok)" : color }} />
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[17px] font-bold">Up next</h2>
+        {action.kind === "today" && <span className="text-[13px] font-semibold text-soft">{short(today)}</span>}
+      </div>
+      <div className="un-body mt-3">
+        {action.kind === "clear" ? (
+          <>
+            <p className="text-[20px] font-bold leading-snug tracking-[-0.01em]">All caught up.</p>
+            <p className="mt-1 text-[15px] text-soft">Every stop is checked off through the end of the line. Enjoy the view.</p>
+          </>
+        ) : (
+          <>
+            <p className="text-[13px] font-bold" style={{ color }}>
+              {label}
+            </p>
+            <p className="mt-0.5 text-[20px] font-bold leading-snug tracking-[-0.01em]">{title}</p>
+            <p className="mt-1 text-[14px] font-semibold text-soft">{meta}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {primary && (
+                <button
+                  onClick={(e) => primary!.run(e.currentTarget)}
+                  className="inline-flex items-center gap-2 rounded-[12px] bg-ink px-4 py-2.5 text-[15px] font-bold text-paper transition-transform active:scale-[0.97]"
+                >
+                  <Icon size={16} width={2.6}>
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </Icon>
+                  {primary.text}
+                </button>
+              )}
+              {secondary && (
+                <button
+                  onClick={secondary.run}
+                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-well px-4 py-2.5 text-[15px] font-bold transition-transform active:scale-[0.97]"
+                >
+                  {secondary.text}
+                  <Icon size={15}>{icons.arrow}</Icon>
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- week strip ---------- */
+
+function WeekStrip({ state, today, goDay }: { state: State; today: string; goDay: (date: string) => void }) {
+  const cells = week(state, today);
+  const done = cells.filter((c) => c.state === "done").length;
+  const planned = cells.filter((c) => c.day).length;
+  return (
+    <section aria-label="This week">
+      <Heading aside={`${done} of ${planned} stops`}>This week</Heading>
+      <ol className="sheet grid grid-cols-7 gap-1 p-2">
+        {cells.map((c) => {
+          const color = c.day ? phaseStyle(c.day.phase).color : "var(--faint)";
+          const isToday = c.date === today;
+          const label = `${fmt(c.date, { weekday: "long", month: "short", day: "numeric" })}: ${
+            c.state === "rest" ? "no stop" : c.state === "today" ? "today" : c.state
+          }`;
+          return (
+            <li key={c.date}>
+              <button
+                disabled={!c.day}
+                onClick={() => c.day && goDay(c.date)}
+                aria-label={label}
+                className={`flex w-full flex-col items-center gap-1.5 rounded-[14px] py-2.5 transition-colors ${
+                  isToday ? "bg-well" : c.day ? "hover:bg-well/60" : ""
+                }`}
+              >
+                <span className={`text-[11px] font-bold uppercase ${isToday ? "text-ink" : "text-soft"}`}>
+                  {fmt(c.date, { weekday: "narrow" })}
+                </span>
+                <span className={`text-[15px] font-bold ${c.day ? "" : "text-faint"}`}>{fmt(c.date, { day: "numeric" })}</span>
+                <WeekDot state={c.state} color={color} />
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function WeekDot({ state, color }: { state: string; color: string }) {
+  if (state === "rest") return <span className="h-[3px] w-3 rounded-full bg-rule" />;
+  if (state === "done")
+    return (
+      <span className="grid size-[18px] place-items-center rounded-full" style={{ background: color }}>
+        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke={ON_COLOR} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </span>
+    );
+  if (state === "partial")
+    return <span className="size-[18px] rounded-full" style={{ background: `conic-gradient(${color} 0 50%, color-mix(in srgb, ${color} 20%, transparent) 0)` }} />;
+  if (state === "missed") return <span className="size-[18px] rounded-full" style={{ boxShadow: "inset 0 0 0 2px var(--danger)" }} />;
+  if (state === "today") return <span className="size-[18px] rounded-full" style={{ boxShadow: `inset 0 0 0 2px ${color}, 0 0 0 3px color-mix(in srgb, var(--signal) 70%, transparent)` }} />;
+  return <span className="size-[18px] rounded-full" style={{ boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${color} 40%, transparent)` }} />;
+}
+
+/* ---------- readiness ---------- */
+
+function ReadinessCard({ state, today, goPhase }: { state: State; today: string; goPhase: (ph: Phase) => void }) {
+  const r = readiness(state, today);
+  if (!r) return null;
+  const color = phaseStyle(r.station.phase).color;
+  const pctv = Math.round(r.score * 100);
+  return (
+    <section aria-label={`${r.station.name} readiness`}>
+      <Heading aside={r.daysAway > 0 ? `in ${r.daysAway} ${r.daysAway === 1 ? "day" : "days"}` : "now"}>
+        {r.station.name} readiness
+      </Heading>
+      <button onClick={() => goPhase(r.station.phase)} className="sheet block w-full p-5 text-left transition-transform active:scale-[0.99]">
+        <div className="flex items-baseline gap-2">
+          <span className="text-[32px] font-extrabold leading-none tracking-[-0.03em]" style={{ color }}>
+            <Count id={`ready-${r.station.name}`} value={pctv} />%
+          </span>
+          <span className="text-[14px] font-semibold text-soft">{pctv >= 80 ? "Ready to go" : pctv >= 40 ? "Building up" : "Early days"}</span>
+        </div>
+        <ul className="mt-4 space-y-3">
+          {r.parts.map((part) => (
+            <li key={part.label}>
+              <div className="flex justify-between text-[13px] font-semibold">
+                <span>{part.label}</span>
+                <span className="text-soft">
+                  {part.done}/{part.total}
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full" style={{ background: tint(color, 16) }}>
+                <div
+                  className="h-full origin-left rounded-full transition-transform duration-700 ease-out-expo will-change-transform"
+                  style={{ background: color, transform: `scaleX(${part.total ? part.done / part.total : 0})` }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </button>
+    </section>
+  );
+}
+
+/* ---------- catch up ---------- */
+
+function CatchUp({
+  days,
+  state,
+  toggle,
+  goPlan,
+  goDay,
+}: {
+  days: Day[];
+  state: State;
+  toggle: (date: string, part: Part) => void;
+  goPlan: () => void;
+  goDay: (date: string) => void;
+}) {
+  const shown = days.slice(0, 3);
+  return (
+    <section aria-label="Catch up">
+      <Heading
+        aside={
+          days.length > shown.length ? (
+            <button onClick={goPlan} className="font-bold text-ink underline decoration-rule decoration-2 underline-offset-4">
+              All {days.length} on the line
+            </button>
+          ) : (
+            `${days.length} ${days.length === 1 ? "stop" : "stops"}`
+          )
+        }
+      >
+        Catch up
+      </Heading>
+      <ul className="sheet divide-y divide-rule">
+        {shown.map((d) => {
+          const color = phaseStyle(d.phase).color;
+          const c = state.checks[d.date] ?? {};
+          return (
+            <li key={d.date} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+              <button onClick={() => goDay(d.date)} className="min-w-0 flex-1 text-left">
+                <span className="block text-[13px] font-bold text-danger">{short(d.date)}</span>
+                <span className="block truncate text-[15px] font-semibold">{d.course}</span>
+              </button>
+              <span className="flex shrink-0 gap-1.5">
+                {partsOf(d).map((part) => (
+                  <Check
+                    key={part}
+                    size={24}
+                    on={!!c[part]}
+                    color={color}
+                    label={`${short(d.date)}, ${partLabel(part)}: ${d[part]}`}
+                    onClick={() => toggle(d.date, part)}
+                  />
+                ))}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Legend({ label, color, value, of, unit, id }: { label: string; color: string; value: number; of: number; unit: string; id: string }) {
+  return (
+    <div>
+      <dt className="text-[12px] font-bold" style={{ color }}>
+        {label}
+      </dt>
+      <dd className="text-[19px] font-extrabold leading-tight tracking-[-0.01em]">
+        <Count id={id} value={value} />
+        <span className="text-[14px] font-semibold text-soft">
+          /{of} {unit}
+        </span>
+      </dd>
+    </div>
+  );
+}
+
+/* ---------- a day's three stops ---------- */
 
 export function DayDetail({
   state,
@@ -95,45 +519,68 @@ export function DayDetail({
   toggle,
   setNote,
   heading,
-}: Omit<Props, "today"> & { day: Day; heading?: string }) {
+  next,
+  aside,
+}: Omit<Props, "today"> & { day: Day; heading?: React.ReactNode; next?: Day; aside?: React.ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
   const color = phaseStyle(day.phase).color;
   const c = state.checks[day.date] ?? {};
   const done = isDone(day, state);
   const parts = PARTS.filter((p) => day[p.key]);
+  const was = useRef(done);
+
+  useGSAP(
+    () => {
+      if (done === was.current) return;
+      was.current = done;
+      const banner = root.current!.querySelector(".complete");
+      if (done) {
+        burst(root.current!.querySelector(".celebrate"), [color, SIGNAL, ON_COLOR, color], "big");
+        if (banner && !reducedMotion()) {
+          gsap
+            .timeline()
+            .from(banner, { height: 0, opacity: 0, duration: DUR.slow, ease: EASE })
+            .from(banner.querySelector(".seal"), { scale: 0, rotation: -60, duration: DUR.slow, ease: "back.out(1.8)" }, 0.12);
+        }
+      }
+    },
+    { dependencies: [done], scope: root },
+  );
 
   return (
-    <div className="overflow-hidden rounded-[20px] bg-panel">
+    <div ref={root} className="sheet overflow-hidden">
       {heading && (
-        <div className="flex items-center justify-between px-5 pt-4">
-          <h2 className="text-[15px] font-bold">{heading}</h2>
-          <span className="flex items-center gap-2 text-sm font-semibold" style={{ color }}>
-            {day.assessment && (
-              <span className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: tint(color, 16) }}>
-                Assessment
+        <div className="flex items-center justify-between gap-3 px-5 pt-5">
+          <div className="min-w-0">
+            <h2 className="text-[17px] font-bold tracking-[-0.01em]">{heading}</h2>
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] font-bold" style={{ color }}>
+              <span className="flex items-center gap-1.5">
+                <span className="size-2 rounded-full" style={{ background: color }} />
+                {day.phase}
               </span>
-            )}
-            {day.phase}
-          </span>
+              {day.assessment && (
+                <span className="rounded-full px-2 py-0.5 text-[12px]" style={{ background: tint(color, 16) }}>
+                  Assessment
+                </span>
+              )}
+            </p>
+          </div>
+          {aside}
         </div>
       )}
 
       <ol className="relative px-5 pb-2 pt-3">
-        {/* the line through the stops */}
-        <span
-          aria-hidden
-          className="absolute bottom-8 left-[33px] top-8 w-[4px] rounded-full"
-          style={{ background: tint(color, 35) }}
-        />
+        <span aria-hidden className="absolute bottom-9 left-[33px] top-9 w-[3px] rounded-full" style={{ background: tint(color, 26) }} />
         {parts.map((p) => (
-          <li key={p.key} className="relative flex gap-4 py-2.5">
-            <Stop on={!!c[p.key]} onClick={() => toggle(day.date, p.key)} color={color} label={`${p.label}: ${day[p.key]}`} />
+          <li key={p.key} className="relative flex gap-4 py-3">
+            <Check on={!!c[p.key]} onClick={() => toggle(day.date, p.key)} color={color} label={`${p.label}: ${day[p.key]}`} />
             <div className="min-w-0 pt-0.5">
-              <p className="text-[13px] font-semibold" style={{ color }}>
+              <p className="text-[12px] font-bold" style={{ color }}>
                 {p.label}
               </p>
               <p
-                className={`mt-0.5 text-[17px] leading-snug transition-colors ${
-                  c[p.key] ? "text-soft line-through decoration-1" : ""
+                className={`mt-0.5 text-[16px] leading-snug transition-[color,opacity] duration-300 ${
+                  c[p.key] ? "text-soft line-through decoration-1" : "font-semibold"
                 }`}
               >
                 {day[p.key]}
@@ -143,7 +590,9 @@ export function DayDetail({
         ))}
       </ol>
 
-      <label className="block border-t border-rule px-5 py-3">
+      <span className="celebrate pointer-events-none block h-0 w-full" aria-hidden />
+
+      <label className="block border-t border-rule px-5 py-3.5">
         <span className="sr-only">Notes for this day</span>
         <textarea
           value={state.notes[day.date] ?? ""}
@@ -155,9 +604,16 @@ export function DayDetail({
       </label>
 
       {done && (
-        <p className="px-5 py-3 text-[15px] font-semibold" style={{ background: tint(color, 14), color }}>
-          Stop complete.
-        </p>
+        <div className="complete overflow-hidden" style={{ background: tint(color, 12) }}>
+          <p className="flex items-center gap-2.5 px-5 py-3.5 text-[14px] font-bold" style={{ color }}>
+            <span className="seal grid size-6 place-items-center rounded-full" style={{ background: color }}>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke={ON_COLOR} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            {next ? `Stop complete. Next: ${short(next.date)}.` : "Stop complete."}
+          </p>
+        </div>
       )}
     </div>
   );

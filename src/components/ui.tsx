@@ -1,25 +1,13 @@
 "use client";
 
-import type { Day } from "@/lib/plan";
-import type { Part, State } from "@/lib/store";
+import { useRef } from "react";
+import { ON_COLOR, SIGNAL } from "@/lib/plan";
+import { DUR, EASE, SPRING, burst, gsap, introSeen, markIntro, reducedMotion, useGSAP } from "@/lib/motion";
 
-export const PARTS: { key: Part; label: string }[] = [
-  { key: "course", label: "Course" },
-  { key: "stretch", label: "Stretch goal" },
-  { key: "practice", label: "Practice" },
-];
+export { PARTS, isDone, partsOf } from "@/lib/insights";
 
-export function partsOf(d: Day): Part[] {
-  return PARTS.filter((p) => !!d[p.key]).map((p) => p.key);
-}
-
-export function isDone(d: Day, s: State) {
-  const c = s.checks[d.date] ?? {};
-  return partsOf(d).every((p) => c[p]);
-}
-
-/** A route stop that doubles as a checkbox. */
-export function Stop({
+/** Things-style round check. Fills with a spring, draws its tick, and sparks in the phase color. */
+export function Check({
   on,
   onClick,
   color,
@@ -32,45 +20,237 @@ export function Stop({
   label: string;
   size?: number;
 }) {
+  const root = useRef<HTMLButtonElement>(null);
+  const prev = useRef(on);
+
+  useGSAP(
+    () => {
+      const fill = root.current!.querySelector(".fill");
+      const tick = root.current!.querySelector(".tick");
+      const changed = prev.current !== on;
+      prev.current = on;
+      if (!changed || reducedMotion()) {
+        gsap.set(fill, { scale: on ? 1 : 0 });
+        gsap.set(tick, { strokeDashoffset: on ? 0 : 1 });
+        return;
+      }
+      if (on) {
+        gsap.timeline()
+          .fromTo(fill, { scale: 0.2 }, { scale: 1, duration: DUR.base, ease: SPRING })
+          .fromTo(tick, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.24, ease: "power2.out" }, 0.08)
+          .fromTo(root.current, { scale: 0.92 }, { scale: 1, duration: DUR.slow, ease: "elastic.out(1, 0.6)" }, 0);
+        burst(root.current, [color, color, SIGNAL]);
+      } else {
+        gsap.timeline()
+          .to(tick, { strokeDashoffset: 1, duration: 0.12, ease: "power2.in" })
+          .to(fill, { scale: 0, duration: DUR.fast, ease: "power2.in" }, 0.04);
+      }
+    },
+    { dependencies: [on], scope: root },
+  );
+
   return (
     <button
+      ref={root}
       type="button"
       role="checkbox"
       aria-checked={on}
       aria-label={label}
       onClick={onClick}
-      className="relative grid shrink-0 place-items-center rounded-full transition-transform active:scale-90"
-      style={{
-        width: size,
-        height: size,
-        border: `3px solid ${color}`,
-        background: on ? color : "var(--panel)",
-      }}
+      className="group relative grid shrink-0 place-items-center rounded-full"
+      style={{ width: size, height: size, boxShadow: `inset 0 0 0 2px ${color}` }}
     >
-      <svg
-        viewBox="0 0 24 24"
-        width={size * 0.55}
-        height={size * 0.55}
-        fill="none"
-        stroke="#fff"
-        strokeWidth={3.4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{ opacity: on ? 1 : 0, transition: "opacity .15s" }}
-      >
-        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      <span
+        className="absolute inset-0 rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+        style={{ background: `color-mix(in srgb, ${color} 14%, transparent)` }}
+      />
+      <span className="fill absolute inset-0 rounded-full will-change-transform" style={{ background: color, transform: `scale(${on ? 1 : 0})` }} />
+      <svg viewBox="0 0 24 24" width={size * 0.58} height={size * 0.58} className="relative" aria-hidden>
+        <path
+          className="tick"
+          d="M5 12.5l4.5 4.5L19 7.5"
+          pathLength={1}
+          fill="none"
+          stroke={ON_COLOR}
+          strokeWidth={3.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="1 1"
+          strokeDashoffset={on ? 0 : 1}
+        />
       </svg>
     </button>
   );
 }
 
-export function Meter({ value, color = "var(--ink)" }: { value: number; color?: string }) {
+export type Ring = {
+  label: string;
+  value: number; // 0..1
+  color: string;
+  /** Optional colored segments that the ring fills through, shares summing to 1. */
+  segments?: { color: string; share: number }[];
+};
+
+/**
+ * Concentric activity rings. They sweep in the first time they appear in a visit,
+ * then only animate when a value actually changes.
+ */
+export function Rings({
+  id,
+  rings,
+  size = 150,
+  stroke = 16,
+  gap = 4,
+}: {
+  id: string;
+  rings: Ring[];
+  size?: number;
+  stroke?: number;
+  gap?: number;
+}) {
+  const root = useRef<SVGSVGElement>(null);
+  const current = useRef<number[] | null>(null);
+  const c = size / 2;
+  const geo = rings.map((_, i) => {
+    const r = c - stroke / 2 - i * (stroke + gap);
+    return { r, C: 2 * Math.PI * r };
+  });
+
+  function paint(i: number, v: number) {
+    const svg = root.current;
+    if (!svg) return;
+    const { C } = geo[i];
+    const ring = rings[i];
+    if (ring.segments) {
+      let start = 0;
+      ring.segments.forEach((s, j) => {
+        const el = svg.querySelector<SVGCircleElement>(`[data-seg="${i}-${j}"]`);
+        const len = Math.min(Math.max(v - start, 0), s.share) * C;
+        el?.setAttribute("stroke-dasharray", `${len} ${C}`);
+        el?.setAttribute("stroke-dashoffset", `${-start * C}`);
+        start += s.share;
+      });
+      svg.querySelector(`[data-cap="${i}"]`)?.setAttribute("opacity", v > 0 ? "1" : "0");
+    } else {
+      const el = svg.querySelector<SVGCircleElement>(`[data-ring="${i}"]`);
+      el?.setAttribute("stroke-dasharray", `${Math.max(v * C, 0.001)} ${C}`);
+      el?.setAttribute("opacity", v > 0 ? "1" : "0");
+    }
+  }
+
+  useGSAP(
+    () => {
+      const targets = rings.map((r) => Math.min(1, Math.max(0, r.value)));
+      const settle = () => {
+        current.current = targets;
+        targets.forEach((v, i) => paint(i, v));
+      };
+      const mounting = current.current === null;
+      const intro = mounting && !introSeen(id);
+      // remounting after the intro already played (e.g. switching back to this tab): just show it
+      if (mounting && !intro) return settle();
+      if (mounting) current.current = targets.map(() => 0);
+      if (reducedMotion() || current.current!.every((v, i) => v === targets[i])) return settle();
+      const tl = gsap.timeline({ onComplete: () => markIntro(id) });
+      targets.forEach((target, i) => {
+        const proxy = { v: current.current![i] };
+        tl.to(
+          proxy,
+          {
+            v: target,
+            duration: intro ? DUR.hero : 0.8,
+            ease: EASE,
+            onUpdate: () => {
+              current.current![i] = proxy.v;
+              paint(i, proxy.v);
+            },
+          },
+          intro ? i * 0.08 : 0,
+        );
+      });
+    },
+    { dependencies: [rings.map((r) => r.value.toFixed(4)).join(",")], scope: root },
+  );
+
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-well">
-      <div
-        className="h-full rounded-full transition-[width] duration-500"
-        style={{ width: `${Math.min(100, Math.max(0, value * 100))}%`, background: color }}
-      />
+    <svg ref={root} viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden className="shrink-0 -rotate-90">
+      {rings.map((ring, i) => {
+        const { r, C } = geo[i];
+        return (
+          <g key={ring.label} fill="none" strokeWidth={stroke}>
+            <circle cx={c} cy={c} r={r} stroke={`color-mix(in srgb, ${ring.color} 16%, transparent)`} />
+            {ring.segments ? (
+              <>
+                {ring.segments.map((s, j) => (
+                  <circle key={j} data-seg={`${i}-${j}`} cx={c} cy={c} r={r} stroke={s.color} strokeDasharray={`0 ${C}`} />
+                ))}
+                <circle data-cap={i} cx={c + r} cy={c} r={stroke / 2} fill={ring.segments[0].color} stroke="none" opacity={0} />
+              </>
+            ) : (
+              <circle data-ring={i} cx={c} cy={c} r={r} stroke={ring.color} strokeLinecap="round" strokeDasharray={`0 ${C}`} opacity={0} />
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** A number that rolls up on its first appearance in a visit and when it changes. */
+export function Count({ id, value, className, style }: { id?: string; value: number; className?: string; style?: React.CSSProperties }) {
+  const el = useRef<HTMLSpanElement>(null);
+  const shown = useRef<number | null>(null);
+  useGSAP(
+    () => {
+      const node = el.current!;
+      const first = shown.current === null;
+      const from = first ? (id && !introSeen(id) ? 0 : value) : shown.current!;
+      if (reducedMotion() || from === value) {
+        shown.current = value;
+        node.textContent = String(value);
+        return;
+      }
+      const proxy = { v: from };
+      gsap.to(proxy, {
+        v: value,
+        duration: first ? 1 : 0.6,
+        ease: EASE,
+        onUpdate: () => {
+          shown.current = proxy.v;
+          node.textContent = String(Math.round(proxy.v));
+        },
+        onComplete: () => {
+          shown.current = value;
+          if (id) markIntro(id);
+        },
+      });
+    },
+    { dependencies: [value] },
+  );
+  return (
+    <span ref={el} className={className} style={style}>
+      {value}
+    </span>
+  );
+}
+
+/** Straight progress bar, optionally split into colored segments with their own fill. */
+export function Bar({ parts, height = 8 }: { parts: { color: string; share: number; filled: number; label?: string }[]; height?: number }) {
+  return (
+    <div className="flex w-full gap-[3px]" style={{ height }}>
+      {parts.map((p, i) => (
+        <div
+          key={i}
+          title={p.label}
+          className="relative h-full overflow-hidden rounded-full"
+          style={{ flexGrow: p.share, flexBasis: 0, background: `color-mix(in srgb, ${p.color} 16%, transparent)` }}
+        >
+          <div
+            className="absolute inset-0 origin-left rounded-full transition-transform duration-700 ease-out-expo will-change-transform"
+            style={{ background: p.color, transform: `scaleX(${Math.min(1, Math.max(0, p.filled))})` }}
+          />
+        </div>
+      ))}
     </div>
   );
 }
@@ -80,14 +260,22 @@ export function Segmented<T extends string>({
   value,
   onChange,
   label,
+  counts,
 }: {
   options: readonly T[];
   value: T;
   onChange: (v: T) => void;
   label: string;
+  counts?: Partial<Record<T, number>>;
 }) {
+  const i = Math.max(0, options.indexOf(value));
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-[10px] bg-well p-1">
+    <div role="radiogroup" aria-label={label} className="relative flex rounded-[12px] bg-well p-1">
+      <span
+        aria-hidden
+        className="absolute bottom-1 top-1 rounded-[9px] bg-raised shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition-transform duration-300 ease-out-expo will-change-transform"
+        style={{ left: 4, width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${i * 100}%)` }}
+      />
       {options.map((o) => (
         <button
           key={o}
@@ -95,11 +283,12 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o}
           onClick={() => onChange(o)}
-          className={`flex-1 rounded-[7px] px-2 py-2 text-[15px] transition-colors ${
-            value === o ? "bg-panel font-semibold shadow-[0_1px_2px_rgba(20,33,61,.12)]" : "text-soft"
+          className={`relative flex-1 rounded-[9px] px-2 py-1.5 text-[14px] transition-colors duration-200 ${
+            value === o ? "font-bold text-ink" : "font-semibold text-soft hover:text-ink"
           }`}
         >
           {o}
+          {counts?.[o] != null && <span className="ml-1.5 text-[12px] font-bold text-soft">{counts[o]}</span>}
         </button>
       ))}
     </div>
@@ -108,9 +297,49 @@ export function Segmented<T extends string>({
 
 export function Heading({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <div className="mb-2 flex items-baseline justify-between px-1">
-      <h2 className="text-[15px] font-bold">{children}</h2>
-      {aside && <span className="text-sm text-soft">{aside}</span>}
+    <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
+      <h2 className="text-[17px] font-bold tracking-[-0.01em]">{children}</h2>
+      {aside && <span className="text-[13px] font-semibold text-soft">{aside}</span>}
     </div>
+  );
+}
+
+const TONE = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--danger)", neutral: "var(--soft)" } as const;
+
+/** A compact status pill: a dot plus a short reading, toned by meaning. */
+export function Pill({ tone = "neutral", children, icon }: { tone?: keyof typeof TONE; children: React.ReactNode; icon?: React.ReactNode }) {
+  const c = TONE[tone];
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[13px] font-bold"
+      style={{ color: c, background: `color-mix(in srgb, ${c} 12%, transparent)` }}
+    >
+      {icon ?? <span className="size-1.5 rounded-full" style={{ background: c }} />}
+      {children}
+    </span>
+  );
+}
+
+export function Kbd({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd className="grid h-5 min-w-5 place-items-center rounded-[6px] border border-rule bg-panel px-1 font-sans text-[11px] font-bold text-soft">
+      {children}
+    </kbd>
+  );
+}
+
+export const icons = {
+  flame: <path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 0 2 1 3 2 3 0-3-.5-5.5.5-8z" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  pace: <path d="M4 15a8 8 0 1 1 16 0M12 15l4-5" />,
+  target: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3.5" /></>,
+  retry: <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />,
+};
+
+export function Icon({ children, size = 16, width = 2.2 }: { children: React.ReactNode; size?: number; width?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {children}
+    </svg>
   );
 }

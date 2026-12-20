@@ -26,7 +26,14 @@ export const PHASES: { name: Phase; color: string }[] = [
   { name: "AI + Comms", color: "#7a8291" },
 ];
 
-export const tint = (c: string, pct = 14) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
+/** Practice problems are Codility prep, so they wear the Codility phase color. */
+export const PROBLEMS_COLOR = PHASES.find((p) => p.name === "Codility")!.color;
+
+/** Celebration colors pulled from the system: the moment's own hue plus signal yellow. */
+export const SIGNAL = "var(--signal)";
+export const ON_COLOR = "var(--on-color)";
+
+export const tint =(c: string, pct = 14) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
 
 export const phaseStyle = (p: Phase) => PHASES.find((x) => x.name === p)!;
 
