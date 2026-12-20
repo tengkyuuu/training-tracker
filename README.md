@@ -1,5 +1,7 @@
 # Training Line
 
+**Live:** https://training-tracker-rho-weld.vercel.app
+
 A small tracker for my 13-week BED Java + FED React training. The whole program is drawn as a metro line: each phase is a colored segment, each day is a stop, and each assessment is a station.
 
 - **Today:** where you are on the line, plus what to do about it: pace (ahead or behind), streak, one "Up next" action, this week at a glance, readiness for the next assessment, and a catch-up list for missed days
