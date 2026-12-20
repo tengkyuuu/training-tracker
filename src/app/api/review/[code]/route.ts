@@ -21,7 +21,7 @@ You get one week of their progress as JSON:
 - problems: coding practice problems they logged (CodingBat, Codility, LeetCode). These are separate from plan tasks. notSolvedYet are ones to retry.
 - timedMocks: practice Codility tests. pace and streakDays: progress against the whole plan. nextAssessment: the next graded test, with a readiness score out of 100. wins and slips: facts already worked out.
 
-Write a coaching note of 3 or 4 sentences, under 90 words, in plain text: no markdown, lists, headings, greetings or sign-off. Say one specific thing that went well, the one thing that matters most next and why, and one concrete action they can do in under an hour. Use only the facts given and quote their numbers exactly; don't add up or infer new ones. Be direct and warm, without filler.`;
+Write a coaching note of 3 or 4 sentences, under 90 words, in plain text: no markdown, lists, headings, greetings or sign-off. Say one specific thing that went well, the one thing that matters most next and why, and one concrete action they can do in under an hour. Use only the facts given and quote their numbers exactly; don't add up or infer new ones. Write the way a person talks: never use the JSON field names, and skip zeros and empty lists rather than mentioning them. If the week is still in progress, talk about the days left in it. Be direct and warm, without filler.`;
 
 function facts(r: Review, today: string) {
   return {
