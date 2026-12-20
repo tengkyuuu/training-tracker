@@ -49,4 +49,4 @@ A scheduled GitHub Action (`.github/workflows/reminders.yml`) calls `/api/push/t
 
 ## AI coach note
 
-The week review works without AI. For the optional coach note, add a `GROQ_API_KEY` (free at console.groq.com) to the Vercel project's environment variables and redeploy. The server writes the note from the synced progress only, caches it until the numbers change, and allows 8 notes a day per sync code and 90 in total. `GROQ_MODEL` overrides the default model, `openai/gpt-oss-20b`.
+The week review works without AI. For the optional coach note, add a `GROQ_API_KEY` (free at console.groq.com) to the Vercel project's environment variables and redeploy. The server writes the note from the synced progress only, caches it until the numbers change, and allows 8 notes a day per sync code and 90 in total. `GROQ_MODEL` overrides the default model, `openai/gpt-oss-120b`.

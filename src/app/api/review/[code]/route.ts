@@ -9,14 +9,19 @@ import { CODE_RE, unflatten } from "@/lib/sync";
 const noStore = { "cache-control": "no-store" };
 const fail = (error: string, status: number) => Response.json({ error }, { status, headers: noStore });
 
-const MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-20b";
+const MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-120b";
 const reasons = /^(openai\/gpt-oss|qwen\/)/.test(MODEL); // reasoning models take reasoning_effort
 const PER_CODE_DAY = 8;
 const ALL_DAY = 90; // stays under the free tier's daily request cap
 
 const SYSTEM = `You coach a career-switcher through a 14-week software engineering bootcamp (Java, Spring Boot, React, AWS) with graded assessments, including a Codility test.
-You get one week of their progress as JSON. Write a coaching note of 3 or 4 sentences, under 90 words, in plain text: no markdown, lists, headings, greetings or sign-off.
-Name one specific thing that went well, the one thing that matters most next week and why, and one concrete action. Use the numbers you're given; never invent facts. Be direct and warm, not cheerful filler.`;
+
+You get one week of their progress as JSON:
+- stops: days on the study plan. A stop is done when all of that day's tasks (course, stretch, practice) are checked. uncheckedTasks lists the plan tasks still not checked on past days.
+- problems: coding practice problems they logged (CodingBat, Codility, LeetCode). These are separate from plan tasks. notSolvedYet are ones to retry.
+- timedMocks: practice Codility tests. pace and streakDays: progress against the whole plan. nextAssessment: the next graded test, with a readiness score out of 100. wins and slips: facts already worked out.
+
+Write a coaching note of 3 or 4 sentences, under 90 words, in plain text: no markdown, lists, headings, greetings or sign-off. Say one specific thing that went well, the one thing that matters most next and why, and one concrete action they can do in under an hour. Use only the facts given and quote their numbers exactly; don't add up or infer new ones. Be direct and warm, without filler.`;
 
 function facts(r: Review) {
   return {
@@ -90,8 +95,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
         { role: "system", content: SYSTEM },
         { role: "user", content: input },
       ],
-      max_completion_tokens: reasons ? 1200 : 300,
-      ...(reasons ? { reasoning_effort: "low" as const, include_reasoning: false } : {}),
+      max_completion_tokens: reasons ? 2500 : 300,
+      ...(reasons ? { reasoning_effort: "medium" as const, include_reasoning: false } : {}),
     });
 
     const note = res.choices[0]?.message?.content?.replace(/\s+/g, " ").trim() ?? "";
