@@ -21,9 +21,20 @@ Name one specific thing that went well, the one thing that matters most next wee
 function facts(r: Review) {
   return {
     week: `${r.from} to ${r.to}${r.current ? " (in progress)" : ""}`,
-    stops: { done: r.stops.done, planned: r.stops.planned, stillOpen: r.stops.open.map((o) => o.course).slice(0, 4) },
-    tasks: r.tasks,
-    problems: { ...r.problems, topics: r.problems.topics.slice(0, 8) },
+    stops: {
+      done: r.stops.done,
+      planned: r.stops.planned,
+      // the tasks still unchecked on past days (other tasks on those days are done)
+      uncheckedTasks: r.stops.open.slice(0, 4).map((o) => ({ date: o.date, tasks: o.tasks })),
+    },
+    tasksChecked: r.tasks,
+    problems: {
+      logged: r.problems.logged,
+      solved: r.problems.solved,
+      notSolvedYet: r.problems.unsolved,
+      totalMinutesAcrossAllLogged: r.problems.minutes,
+      topics: r.problems.topics.slice(0, 8),
+    },
     timedMocks: r.mocks,
     milestonesDue: r.milestonesDue,
     pace: r.pace,

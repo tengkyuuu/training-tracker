@@ -27,9 +27,9 @@ export type Review = {
   to: string;
   /** true while the week is still running (to is in the future) */
   current: boolean;
-  stops: { planned: number; done: number; open: { date: string; course: string; left: number }[] };
+  stops: { planned: number; done: number; open: { date: string; course: string; left: number; tasks: string[] }[] };
   tasks: { done: number; total: number };
-  problems: { logged: number; solved: number; minutes: number; topics: string[] };
+  problems: { logged: number; solved: number; minutes: number; topics: string[]; unsolved: { name: string; topic: string }[] };
   mocks: { count: number; best: number | null };
   milestonesDue: { title: string; by: string; done: boolean }[];
   pace: string;
@@ -52,7 +52,7 @@ export function weekReview(s: State, today: string, monday = mondayOf(today)): R
   const done = days.filter((d) => isDone(d, s));
   const open = days
     .filter((d) => !isDone(d, s) && d.date < today)
-    .map((d) => ({ date: d.date, course: d.course, left: openParts(d, s).length }));
+    .map((d) => ({ date: d.date, course: d.course, left: openParts(d, s).length, tasks: openParts(d, s).map((p) => d[p]!) }));
   const taskTotal = days.reduce((a, d) => a + partsOf(d).length, 0);
   const taskDone = days.reduce((a, d) => a + partsOf(d).filter((p) => s.checks[d.date]?.[p]).length, 0);
 
@@ -116,7 +116,13 @@ export function weekReview(s: State, today: string, monday = mondayOf(today)): R
     current,
     stops: { planned: days.length, done: done.length, open },
     tasks: { done: taskDone, total: taskTotal },
-    problems: { logged: logged.length, solved: solved.length, minutes, topics },
+    problems: {
+      logged: logged.length,
+      solved: solved.length,
+      minutes,
+      topics,
+      unsolved: logged.filter((p) => p.result !== "Solved").slice(0, 5).map((p) => ({ name: p.name, topic: p.topic })),
+    },
     mocks: { count: mocks.length, best },
     milestonesDue,
     pace: pc.label,
