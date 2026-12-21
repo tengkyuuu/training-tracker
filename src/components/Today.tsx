@@ -81,23 +81,23 @@ export default function Today({
   return (
     <div className="space-y-8">
       <header className="px-1">
-        <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">
+        <h1 className="max-w-[16ch] text-[36px] font-bold leading-[1.04] tracking-[-0.045em] sm:max-w-none sm:text-[52px]">
           {today < START ? (
             "The line opens on Dec 17."
           ) : today > END ? (
             "End of the line. You made it."
           ) : atStation ? (
             <>
-              You&rsquo;re at the <span style={{ color: stationColor }}>{station!.name}</span> station.
+              You&rsquo;re at the <StationName name={station!.name} color={stationColor} /> station.
             </>
           ) : (
             <>
-              <Count id="countdown" value={away} style={{ color: stationColor }} /> {away === 1 ? "day" : "days"} to the{" "}
-              <span style={{ color: stationColor }}>{station!.name}</span> station.
+              <Count id="countdown" value={away} /> {away === 1 ? "day" : "days"} to the{" "}
+              <StationName name={station!.name} color={stationColor} /> station.
             </>
           )}
         </h1>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2.5">
           <Pill tone={pc.tone} icon={<Icon size={14}>{icons.pace}</Icon>}>
             {pc.label}
           </Pill>
@@ -156,7 +156,7 @@ export default function Today({
               />
             ) : (
               <div className="sheet px-5 py-5">
-                <h2 className="text-[17px] font-bold">No stop today</h2>
+                <h2 className="text-[19px] font-bold tracking-[-0.025em]">No stop today</h2>
                 <p className="mt-1 text-[15px] text-soft">Rest day. If you have energy, log one practice problem.</p>
               </div>
             )}
@@ -193,7 +193,7 @@ export default function Today({
       </div>
 
       <details className="sheet group px-5">
-        <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[17px] font-bold">
+        <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-[19px] font-bold tracking-[-0.025em]">
           Daily habits
           <span className="flex items-center gap-2 text-[13px] font-semibold text-soft">
             {HABITS.length}
@@ -212,6 +212,15 @@ export default function Today({
         </ul>
       </details>
     </div>
+  );
+}
+
+/** A station name set like a map label: charcoal type on a short run of its line color. */
+function StationName({ name, color }: { name: string; color: string }) {
+  return (
+    <span className="underline decoration-[0.11em] underline-offset-[0.14em] [text-decoration-skip-ink:none]" style={{ textDecorationColor: color }}>
+      {name}
+    </span>
   );
 }
 
@@ -300,30 +309,30 @@ function UpNext({
   }
 
   return (
-    <section ref={root} aria-label="Up next" className="sheet relative overflow-hidden p-5">
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: action.kind === "clear" ? "var(--ok)" : color }} />
+    <section ref={root} aria-label="Up next" className="sheet relative overflow-hidden p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[17px] font-bold">Up next</h2>
+        <h2 className="text-[19px] font-bold tracking-[-0.025em]">Up next</h2>
         {action.kind === "today" && <span className="text-[13px] font-semibold text-soft">{short(today)}</span>}
       </div>
       <div className="un-body mt-3">
         {action.kind === "clear" ? (
           <>
-            <p className="text-[20px] font-bold leading-snug tracking-[-0.01em]">All caught up.</p>
+            <p className="text-[22px] font-bold leading-snug tracking-[-0.03em]">All caught up.</p>
             <p className="mt-1 text-[15px] text-soft">Every stop is checked off through the end of the line. Enjoy the view.</p>
           </>
         ) : (
           <>
-            <p className="text-[13px] font-bold" style={{ color }}>
+            <p className="flex items-center gap-2 text-[13px] font-semibold" style={{ color }}>
+              <span className="size-2 rounded-full" style={{ background: color }} />
               {label}
             </p>
-            <p className="mt-0.5 text-[20px] font-bold leading-snug tracking-[-0.01em]">{title}</p>
-            <p className="mt-1 text-[14px] font-semibold text-soft">{meta}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <p className="mt-1.5 text-[22px] font-bold leading-[1.2] tracking-[-0.03em]">{title}</p>
+            <p className="mt-1.5 text-[14px] font-medium text-soft">{meta}</p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
               {primary && (
                 <button
                   onClick={(e) => primary!.run(e.currentTarget)}
-                  className="inline-flex items-center gap-2 rounded-[12px] bg-ink px-4 py-2.5 text-[15px] font-bold text-paper transition-transform active:scale-[0.97]"
+                  className="cobalt inline-flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold transition-transform active:scale-[0.97]"
                 >
                   <Icon size={16} width={2.6}>
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -334,7 +343,7 @@ function UpNext({
               {secondary && (
                 <button
                   onClick={secondary.run}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-well px-4 py-2.5 text-[15px] font-bold transition-transform active:scale-[0.97]"
+                  className="raised inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-[15px] font-semibold text-accent-ink transition-transform active:scale-[0.97]"
                 >
                   {secondary.text}
                   <Icon size={15}>{icons.arrow}</Icon>
@@ -360,8 +369,8 @@ function WeekStrip({ state, today, goDay, openReview }: { state: State; today: s
         aside={
           <button onClick={openReview} className="group inline-flex items-center gap-1 rounded-full text-soft transition-colors hover:text-ink">
             {done} of {planned} stops
-            <span className="text-ink">· Review</span>
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="text-ink transition-transform group-hover:translate-x-0.5" aria-hidden>
+            <span className="font-semibold text-accent-ink">Review</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="text-accent-ink transition-transform group-hover:translate-x-0.5" aria-hidden>
               <path d="M9 6l6 6-6 6" />
             </svg>
           </button>
@@ -369,7 +378,7 @@ function WeekStrip({ state, today, goDay, openReview }: { state: State; today: s
       >
         This week
       </Heading>
-      <ol className="sheet grid grid-cols-7 gap-1 p-2">
+      <ol className="sheet grid grid-cols-7 gap-1 p-2.5">
         {cells.map((c) => {
           const color = c.day ? phaseStyle(c.day.phase).color : "var(--faint)";
           const isToday = c.date === today;
@@ -382,11 +391,11 @@ function WeekStrip({ state, today, goDay, openReview }: { state: State; today: s
                 disabled={!c.day}
                 onClick={() => c.day && goDay(c.date)}
                 aria-label={label}
-                className={`flex w-full flex-col items-center gap-1.5 rounded-[14px] py-2.5 transition-colors ${
-                  isToday ? "bg-well" : c.day ? "hover:bg-well/60" : ""
+                className={`flex w-full flex-col items-center gap-1.5 rounded-[18px] py-3 transition-colors ${
+                  isToday ? "pressed" : c.day ? "hover:bg-well/60" : ""
                 }`}
               >
-                <span className={`text-[11px] font-bold uppercase ${isToday ? "text-ink" : "text-soft"}`}>
+                <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${isToday ? "text-accent-ink" : "text-soft"}`}>
                   {fmt(c.date, { weekday: "narrow" })}
                 </span>
                 <span className={`text-[15px] font-bold ${c.day ? "" : "text-faint"}`}>{fmt(c.date, { day: "numeric" })}</span>
@@ -431,7 +440,7 @@ function ReadinessCard({ state, today, goPhase }: { state: State; today: string;
       </Heading>
       <button onClick={() => goPhase(r.station.phase)} className="sheet block w-full p-5 text-left transition-transform active:scale-[0.99]">
         <div className="flex items-baseline gap-2">
-          <span className="text-[32px] font-extrabold leading-none tracking-[-0.03em]" style={{ color }}>
+          <span className="text-[36px] font-bold leading-none tracking-[-0.045em]">
             <Count id={`ready-${r.station.name}`} value={pctv} />%
           </span>
           <span className="text-[14px] font-semibold text-soft">{pctv >= 80 ? "Ready to go" : pctv >= 40 ? "Building up" : "Early days"}</span>
@@ -480,7 +489,7 @@ function CatchUp({
       <Heading
         aside={
           days.length > shown.length ? (
-            <button onClick={goPlan} className="font-bold text-ink underline decoration-rule decoration-2 underline-offset-4">
+            <button onClick={goPlan} className="font-semibold text-accent-ink">
               All {days.length} on the line
             </button>
           ) : (
@@ -497,7 +506,7 @@ function CatchUp({
           return (
             <li key={d.date} className="flex items-center gap-3 px-4 py-3 sm:px-5">
               <button onClick={() => goDay(d.date)} className="min-w-0 flex-1 text-left">
-                <span className="block text-[13px] font-bold text-danger">{short(d.date)}</span>
+                <span className="block text-[13px] font-semibold text-danger">{short(d.date)}</span>
                 <span className="block truncate text-[15px] font-semibold">{d.course}</span>
               </button>
               <span className="flex shrink-0 gap-1.5">
@@ -523,10 +532,10 @@ function CatchUp({
 function Legend({ label, color, value, of, unit, id }: { label: string; color: string; value: number; of: number; unit: string; id: string }) {
   return (
     <div>
-      <dt className="text-[12px] font-bold" style={{ color }}>
+      <dt className="text-[12px] font-semibold" style={{ color }}>
         {label}
       </dt>
-      <dd className="text-[19px] font-extrabold leading-tight tracking-[-0.01em]">
+      <dd className="text-[20px] font-bold leading-tight tracking-[-0.03em]">
         <Count id={id} value={value} />
         <span className="text-[14px] font-semibold text-soft">
           /{of} {unit}
@@ -577,8 +586,8 @@ export function DayDetail({
       {heading && (
         <div className="flex items-center justify-between gap-3 px-5 pt-5">
           <div className="min-w-0">
-            <h2 className="text-[17px] font-bold tracking-[-0.01em]">{heading}</h2>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] font-bold" style={{ color }}>
+            <h2 className="text-[19px] font-bold tracking-[-0.025em]">{heading}</h2>
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] font-semibold" style={{ color }}>
               <span className="flex items-center gap-1.5">
                 <span className="size-2 rounded-full" style={{ background: color }} />
                 {day.phase}
@@ -600,7 +609,7 @@ export function DayDetail({
           <li key={p.key} className="relative flex gap-4 py-3">
             <Check on={!!c[p.key]} onClick={() => toggle(day.date, p.key)} color={color} label={`${p.label}: ${day[p.key]}`} />
             <div className="min-w-0 pt-0.5">
-              <p className="text-[12px] font-bold" style={{ color }}>
+              <p className="text-[12px] font-semibold" style={{ color }}>
                 {p.label}
               </p>
               <p

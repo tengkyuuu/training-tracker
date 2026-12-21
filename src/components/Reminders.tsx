@@ -216,7 +216,7 @@ export function Reminders({ sync }: { sync: Sync }) {
           <button
             onClick={turnOn}
             disabled={busy}
-            className="mt-3 w-full rounded-[14px] bg-ink py-3 font-bold text-paper transition-transform active:scale-[0.98] disabled:opacity-50"
+            className="mt-3 w-full rounded-[14px] cobalt py-3 font-bold transition-transform active:scale-[0.98] disabled:opacity-50"
           >
             {busy ? "Turning on…" : "Turn on reminders"}
           </button>
@@ -241,7 +241,7 @@ export function Reminders({ sync }: { sync: Sync }) {
                     value={prefs[r.key]!}
                     aria-label={`${r.label} time`}
                     onChange={(e) => e.target.value && change({ ...prefs, [r.key]: e.target.value })}
-                    className="rounded-[10px] bg-well px-2 py-1.5 text-[14px] font-bold tabular-nums outline-none focus:ring-2 focus:ring-ink"
+                    className="rounded-[10px] raised text-accent-ink px-2 py-1.5 text-[14px] font-bold tabular-nums outline-none focus:ring-2 focus:ring-accent"
                   />
                 )}
                 <Switch on={on} label={r.label} onChange={(v) => change({ ...prefs, [r.key]: v ? DEFAULTS[r.key] : null })} />
@@ -257,10 +257,10 @@ export function Reminders({ sync }: { sync: Sync }) {
           </li>
         </ul>
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <button onClick={test} disabled={busy} className="rounded-[14px] bg-well py-3 text-[15px] font-bold transition-transform active:scale-[0.98] disabled:opacity-50">
+          <button onClick={test} disabled={busy} className="rounded-[14px] raised text-accent-ink py-3 text-[15px] font-bold transition-transform active:scale-[0.98] disabled:opacity-50">
             Send a test
           </button>
-          <button onClick={turnOff} disabled={busy} className="rounded-[14px] bg-well py-3 text-[15px] font-bold text-soft transition-transform active:scale-[0.98] disabled:opacity-50">
+          <button onClick={turnOff} disabled={busy} className="rounded-[14px] raised py-3 text-[15px] font-bold text-soft transition-transform active:scale-[0.98] disabled:opacity-50">
             Turn off
           </button>
         </div>

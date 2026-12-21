@@ -104,10 +104,10 @@ export function MockSetup({
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-bold" style={{ color: RED }}>
+            <p className="text-[13px] font-semibold" style={{ color: RED }}>
               Mock {n}
             </p>
-            <h2 id="mock-title" className="text-[22px] font-extrabold tracking-[-0.02em]">
+            <h2 id="mock-title" className="text-[22px] font-bold tracking-[-0.02em]">
               Timed mock
             </h2>
           </div>
@@ -132,7 +132,7 @@ export function MockSetup({
         <ol className="mt-4 divide-y divide-rule rounded-[18px] bg-well/60 px-4">
           {picks.map((p, i) => (
             <li key={i} className={`pick-${i} flex items-center gap-3 py-3`}>
-              <span className="grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-extrabold" style={{ background: tint(RED, 14), color: RED }}>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold" style={{ background: tint(RED, 14), color: RED }}>
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1">
@@ -144,7 +144,7 @@ export function MockSetup({
               </div>
               <button
                 onClick={() => swap(i)}
-                className="flex shrink-0 items-center gap-1 rounded-full bg-panel px-3 py-1.5 text-[13px] font-bold text-soft shadow-[var(--shadow)] transition-colors hover:text-ink"
+                className="flex shrink-0 items-center gap-1 rounded-full bg-panel px-3 py-1.5 text-[13px] font-semibold text-soft shadow-[var(--shadow)] transition-colors hover:text-ink"
               >
                 <Icon size={13}>{icons.retry}</Icon>
                 Swap
@@ -169,7 +169,7 @@ export function MockSetup({
         <button
           onClick={() => start(picks, f.minutes)}
           disabled={!picks.length}
-          className="start mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] bg-ink py-3.5 font-bold text-paper transition-transform active:scale-[0.98] disabled:opacity-25"
+          className="start mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] cobalt py-3.5 font-bold transition-transform active:scale-[0.98] disabled:opacity-25"
         >
           <Icon size={17} width={2.4}>
             <circle cx="12" cy="13" r="8" />
@@ -222,7 +222,7 @@ export function MockRunner({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] right-4 z-30 flex items-center gap-2.5 rounded-full bg-ink py-2.5 pl-3.5 pr-4 text-[15px] font-bold text-paper shadow-[var(--shadow-lift)] transition-transform active:scale-95 lg:bottom-6 lg:right-6"
+        className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] right-4 z-30 flex items-center gap-2.5 rounded-full cobalt py-2.5 pl-3.5 pr-4 text-[15px] font-bold shadow-[var(--shadow-lift)] transition-transform active:scale-95 lg:bottom-6 lg:right-6"
         aria-label={reviewing ? "Open the mock review" : `Open the timed mock, ${clock(left)} left`}
       >
         <span className="relative flex size-2.5">
@@ -289,12 +289,12 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
       <div className="ov-body mx-auto flex min-h-full max-w-xl flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[13px] font-bold" style={{ color: RED }}>
+            <p className="text-[13px] font-semibold" style={{ color: RED }}>
               Timed mock
             </p>
             <p className="text-[14px] font-semibold text-soft">No AI. No searching for answers.</p>
           </div>
-          <button data-autofocus onClick={hide} className="rounded-full bg-well px-4 py-2 text-[14px] font-bold transition-transform active:scale-95">
+          <button data-autofocus onClick={hide} className="rounded-full raised text-accent-ink px-4 py-2 text-[14px] font-bold transition-transform active:scale-95">
             Hide
           </button>
         </div>
@@ -316,7 +316,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
             />
           </svg>
           <div className="text-center">
-            <p className="text-[46px] font-extrabold leading-none tracking-[-0.04em] tabular-nums sm:text-[52px]" style={{ color: mins <= 10 ? color : undefined }}>
+            <p className="text-[46px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[52px]" style={{ color: mins <= 10 ? color : undefined }}>
               {clock(left)}
             </p>
             <p className="mt-1.5 text-[14px] font-semibold text-soft">
@@ -334,7 +334,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
             return (
               <li key={t.name} className="sheet flex flex-wrap items-center gap-3 p-4">
                 <span
-                  className="grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-extrabold transition-colors"
+                  className="grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-bold transition-colors"
                   style={isDone ? { background: "var(--ok)", color: "var(--on-color)" } : { background: tint(RED, 14), color: RED }}
                 >
                   {isDone ? (
@@ -357,15 +357,15 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
                     href={taskUrl(t)}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex flex-1 items-center justify-center gap-1 rounded-full bg-well px-3 py-2 text-[14px] font-bold transition-transform active:scale-95 sm:flex-none sm:py-1.5 sm:text-[13px]"
+                    className="flex flex-1 items-center justify-center gap-1 rounded-full raised text-accent-ink px-3 py-2 text-[14px] font-semibold transition-transform active:scale-95 sm:flex-none sm:py-1.5 sm:text-[13px]"
                   >
                     Open task {external}
                   </a>
                   <button
                     onClick={(e) => mark(i, e)}
                     aria-pressed={isDone}
-                    className={`flex-1 rounded-full px-3 py-2 text-[14px] font-bold transition-transform active:scale-95 sm:flex-none sm:py-1.5 sm:text-[13px] ${
-                      isDone ? "bg-well text-soft" : "bg-ink text-paper"
+                    className={`flex-1 rounded-full px-3 py-2 text-[14px] font-semibold transition-transform active:scale-95 sm:flex-none sm:py-1.5 sm:text-[13px] ${
+                      isDone ? "raised text-soft" : "cobalt"
                     }`}
                   >
                     {isDone ? "Undo" : "Done"}
@@ -384,7 +384,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
               }
             }}
             className={`w-full rounded-[14px] py-3.5 font-bold transition-transform active:scale-[0.98] ${
-              done === mock.tasks.length ? "bg-ink text-paper" : "bg-well"
+              done === mock.tasks.length ? "cobalt" : "raised text-accent-ink"
             }`}
           >
             {done === mock.tasks.length ? "Finish and review" : "Finish early"}
@@ -417,10 +417,10 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
   return (
     <div ref={root} role="dialog" aria-modal="true" aria-labelledby="review-title" className="fixed inset-0 z-40 overflow-y-auto bg-paper">
       <div className="ov-body mx-auto max-w-xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <p className="text-[13px] font-bold" style={{ color: RED }}>
+        <p className="text-[13px] font-semibold" style={{ color: RED }}>
           {timeUp ? "Time's up" : "Mock finished"}
         </p>
-        <h2 id="review-title" className="text-[28px] font-extrabold leading-tight tracking-[-0.03em]">
+        <h2 id="review-title" className="text-[28px] font-bold leading-tight tracking-[-0.03em]">
           How did it go?
         </h2>
         <p className="mt-1 text-[15px] text-soft">
@@ -438,13 +438,13 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
                     {mins[i] ? `, ${mins[i]} min` : ", not finished"}
                   </p>
                 </div>
-                <a href={taskUrl(t)} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 text-[13px] font-bold text-soft hover:text-ink">
+                <a href={taskUrl(t)} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-soft hover:text-ink">
                   Task {external}
                 </a>
               </div>
               <Segmented label={`${t.name} result`} options={RESULTS} value={t.result ?? "Not yet"} onChange={(r) => set(i, { result: r })} />
               <div className="flex gap-2">
-                <label className="flex w-36 shrink-0 items-center gap-1 rounded-[12px] bg-well px-3 focus-within:ring-2 focus-within:ring-ink">
+                <label className="flex w-36 shrink-0 items-center gap-1 rounded-[12px] pressed px-3 focus-within:ring-2 focus-within:ring-accent">
                   <span className="sr-only">Codility score for {t.name}</span>
                   <input
                     value={t.score ?? ""}
@@ -463,7 +463,7 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
                   onChange={(e) => set(i, { learned: e.target.value })}
                   placeholder="What tripped you up?"
                   aria-label={`Notes for ${t.name}`}
-                  className="min-w-0 flex-1 rounded-[12px] bg-well px-3 py-2.5 text-[16px] outline-none placeholder:text-soft focus:ring-2 focus:ring-ink"
+                  className="min-w-0 flex-1 rounded-[12px] pressed px-3 py-2.5 text-[16px] outline-none placeholder:text-soft focus:ring-2 focus:ring-accent"
                 />
               </div>
             </li>
@@ -487,7 +487,7 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
               burst(saveRef.current, [RED, SIGNAL, "var(--ok)"], score >= 80 ? "big" : "small");
               save(draft);
             }}
-            className="w-full rounded-[14px] bg-ink py-3.5 font-bold text-paper transition-[opacity,transform] active:scale-[0.98] disabled:opacity-25"
+            className="w-full rounded-[14px] cobalt py-3.5 font-bold transition-[opacity,transform] active:scale-[0.98] disabled:opacity-25"
           >
             Save results
           </button>
@@ -539,7 +539,7 @@ export function MockCard({ state, today, openMock, active }: { state: State; tod
           </div>
           <button
             onClick={openMock}
-            className="shrink-0 rounded-full bg-ink px-4 py-2 text-[14px] font-bold text-paper transition-transform active:scale-95"
+            className="shrink-0 rounded-full cobalt px-4 py-2 text-[14px] font-bold transition-transform active:scale-95"
           >
             {active ? "Back to it" : "Start a mock"}
           </button>

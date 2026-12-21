@@ -50,14 +50,18 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
       if (reducedMotion()) return;
       gsap.from(".scrim", { opacity: 0, duration: 0.25 });
       gsap.from(".panel", { y: 32, opacity: 0, duration: 0.45, ease: EASE });
-      gsap.from(".rv > *", { y: 12, opacity: 0, duration: 0.5, ease: EASE, stagger: 0.05, delay: 0.08 });
+      gsap.from(".rv > *", { y: 12, opacity: 0, duration: 0.5, ease: EASE, stagger: 0.05, delay: 0.08, clearProps: "opacity,transform" });
     },
     { scope: root },
   );
 
-  // switching weeks: the body settles in place
+  // switching weeks: the body settles in place. Skipped on open, where the intro
+  // stagger already animates this block and two tweens would fight over it.
+  const shownWeek = useRef(monday);
   useGSAP(
     () => {
+      if (shownWeek.current === monday) return;
+      shownWeek.current = monday;
       if (reducedMotion()) return;
       gsap.fromTo(".rv-week", { opacity: 0.2, y: 4 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", clearProps: "opacity,transform" });
     },
@@ -110,7 +114,7 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
         <div className="rv">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 id="review-title" className="text-[22px] font-extrabold tracking-[-0.02em]">
+              <h2 id="review-title" className="text-[22px] font-bold tracking-[-0.02em]">
                 Week review
               </h2>
               <div className="mt-1 flex items-center gap-1">
@@ -148,15 +152,15 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
 
           <div className="rv-week">
             {!started ? (
-              <p className="mt-5 rounded-[16px] bg-well p-4 text-[15px] leading-snug text-soft">
+              <p className="mt-5 rounded-[18px] pressed p-4 text-[15px] leading-snug text-soft">
                 Nothing on the line this week yet. Your first stop is {fmt(START, { weekday: "long", month: "long", day: "numeric" })}.
               </p>
             ) : (
               <>
                 <dl className="mt-5 grid grid-cols-4 gap-2">
                   {tiles.map((t) => (
-                    <div key={t.label} className="rounded-[16px] bg-well px-2 py-3 text-center">
-                      <dd className="text-[22px] font-extrabold leading-none tracking-[-0.02em] tabular-nums">
+                    <div key={t.label} className="rounded-[18px] pressed px-2 py-3 text-center">
+                      <dd className="text-[22px] font-bold leading-none tracking-[-0.02em] tabular-nums">
                         {t.value === null ? (
                           <span className="text-faint">–</span>
                         ) : (
@@ -177,7 +181,7 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
                     .filter((l) => l.items.length)
                     .map((l) => (
                       <section key={l.title}>
-                        <h3 className="text-[13px] font-bold uppercase tracking-[0.04em] text-soft">{l.title}</h3>
+                        <h3 className="text-[13px] font-semibold uppercase tracking-[0.04em] text-soft">{l.title}</h3>
                         <ul className="mt-1.5 space-y-1.5">
                           {l.items.map((it) => (
                             <li key={it} className="flex gap-2.5 text-[15px] leading-snug">
@@ -203,7 +207,7 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
                     Coach note
                   </h3>
                   {sync.code && note.status !== "loading" && (
-                    <button onClick={ask} className="rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-bold text-paper transition-transform active:scale-95">
+                    <button onClick={ask} className="rounded-full cobalt px-3.5 py-1.5 text-[13px] font-semibold transition-transform active:scale-95">
                       {note.status === "done" ? "Ask again" : "Ask the coach"}
                     </button>
                   )}

@@ -212,9 +212,9 @@ export default function Route({
           style={{ background: SIGNAL, translate: "-50% -50%" }}
         />
         <svg className="train-body relative block w-full will-change-transform" viewBox="0 0 52 34" aria-hidden>
-          <rect x="2.5" y="2.5" width="47" height="29" rx="10" fill="var(--ink)" stroke="var(--paper)" strokeWidth="5" paintOrder="stroke" />
+          <rect x="2.5" y="2.5" width="47" height="29" rx="10" fill="var(--accent)" stroke="var(--paper)" strokeWidth="5" paintOrder="stroke" />
           <rect x="10" y="9" width="22" height="10" rx="3" fill="var(--paper)" opacity="0.9" />
-          <circle cx="41" cy="20" r="4.5" fill={SIGNAL} />
+          <circle cx="41" cy="20" r="4.5" fill="var(--lamp)" />
         </svg>
       </div>
     </div>

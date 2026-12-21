@@ -20,7 +20,7 @@ const LOOK: Record<Result, string> = {
 };
 
 const field =
-  "w-full rounded-[12px] border border-transparent bg-well px-3.5 py-3 text-[16px] outline-none transition-[border-color,background-color] duration-200 placeholder:text-soft focus:border-ink focus:bg-panel";
+  "w-full rounded-[12px] border border-transparent pressed px-3.5 py-3 text-[16px] outline-none transition-[border-color,background-color] duration-200 placeholder:text-soft focus:border-accent focus:bg-panel";
 
 export default function Problems({
   state,
@@ -85,12 +85,12 @@ export default function Problems({
         <div className="relative grid shrink-0 place-items-center">
           <Rings id="rings-problems" size={116} stroke={16} rings={[{ label: "Solved", value: solved / TARGET, color: RED }]} />
           <span className="absolute text-center leading-none">
-            <Count id="problems-solved" value={solved} className="block text-[30px] font-extrabold tracking-[-0.03em]" />
-            <span className="text-[12px] font-bold text-soft">of {TARGET}</span>
+            <Count id="problems-solved" value={solved} className="block text-[30px] font-bold tracking-[-0.03em]" />
+            <span className="text-[12px] font-semibold text-soft">of {TARGET}</span>
           </span>
         </div>
         <div className="min-w-0">
-          <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">Problems</h1>
+          <h1 className="text-[32px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">Problems</h1>
           <p className="mt-1.5 text-[15px] font-semibold leading-snug text-soft">
             {st.left === 0
               ? `Target hit. Keep one or two a day to stay sharp.`
@@ -191,7 +191,7 @@ export default function Problems({
               ref={submitRef}
               type="submit"
               disabled={!name.trim()}
-              className="w-full rounded-[14px] bg-ink py-3.5 text-[16px] font-bold text-paper transition-[opacity,transform] active:scale-[0.98] disabled:opacity-25"
+              className="w-full rounded-[14px] cobalt py-3.5 text-[16px] font-bold transition-[opacity,transform] active:scale-[0.98] disabled:opacity-25"
             >
               Log problem
             </button>
@@ -239,7 +239,7 @@ export default function Problems({
                         burst(e.currentTarget, [RED, SIGNAL, "var(--ok)"]);
                         setResult(p.id, "Solved");
                       }}
-                      className="shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-sm font-bold text-paper transition-transform active:scale-95"
+                      className="shrink-0 rounded-full cobalt px-3.5 py-1.5 text-sm font-bold transition-transform active:scale-95"
                     >
                       Mark solved
                     </button>
@@ -280,14 +280,14 @@ export default function Problems({
                                 onClick={() => setResult(p.id, r)}
                                 aria-pressed={p.result === r}
                                 className={`rounded-full px-2.5 py-1 text-[13px] transition-colors ${
-                                  p.result === r ? "bg-ink font-bold text-paper" : "bg-well text-soft hover:text-ink"
+                                  p.result === r ? "cobalt font-bold" : "raised text-soft hover:text-ink"
                                 }`}
                               >
                                 {r}
                               </button>
                             ))}
                           </div>
-                          <button onClick={() => remove(p.id)} className="text-[13px] font-bold text-danger">
+                          <button onClick={() => remove(p.id)} className="text-[13px] font-semibold text-danger">
                             Delete
                           </button>
                         </div>
@@ -357,8 +357,8 @@ function Stats({ st }: { st: ReturnType<typeof problemStats> }) {
 function Stat({ label, value, small }: { label: string; value: string; small?: boolean }) {
   return (
     <div className="min-w-0 sm:flex sm:items-baseline sm:justify-between sm:gap-3">
-      <dt className="text-[12px] font-bold text-soft">{label}</dt>
-      <dd className={`font-extrabold tracking-[-0.01em] ${small ? "text-[13px] leading-snug" : "text-[18px]"}`}>{value}</dd>
+      <dt className="text-[12px] font-semibold text-soft">{label}</dt>
+      <dd className={`font-bold tracking-[-0.01em] ${small ? "text-[13px] leading-snug" : "text-[18px]"}`}>{value}</dd>
     </div>
   );
 }

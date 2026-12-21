@@ -149,7 +149,7 @@ export function SyncSheet({
 
   const link = sync.code && typeof window !== "undefined" ? `${window.location.origin}/?sync=${sync.code}` : "";
   const qr = useMemo(
-    () => (link ? renderSVG(link, { border: 1, whiteColor: "#ffffff", blackColor: "#1c1c1e", ecc: "M" }) : ""),
+    () => (link ? renderSVG(link, { border: 1, whiteColor: "#ffffff", blackColor: "#242a32", ecc: "M" }) : ""),
     [link],
   );
   const typed = normalizeCode(input.includes("sync=") ? input.split("sync=")[1] : input);
@@ -202,7 +202,7 @@ export function SyncSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="sync-title" className="text-[22px] font-extrabold tracking-[-0.02em]">
+          <h2 id="sync-title" className="text-[22px] font-bold tracking-[-0.02em]">
             Sync &amp; backup
           </h2>
           <button onClick={close} aria-label="Close" className="-mr-2 -mt-1 grid size-9 place-items-center rounded-full text-soft hover:bg-well hover:text-ink">
@@ -223,7 +223,7 @@ export function SyncSheet({
               <div className="mt-4 space-y-2">
                 <button
                   onClick={() => sync.connect(newCode())}
-                  className="w-full rounded-[14px] bg-ink py-3.5 font-bold text-paper transition-transform active:scale-[0.98]"
+                  className="w-full rounded-[14px] cobalt py-3.5 font-bold transition-transform active:scale-[0.98]"
                 >
                   Turn on sync
                 </button>
@@ -241,17 +241,17 @@ export function SyncSheet({
                       onChange={(e) => setInput(e.target.value)}
                       placeholder="Paste a sync link or code"
                       aria-label="Sync link or code"
-                      className="min-w-0 flex-1 rounded-[12px] border border-transparent bg-well px-3.5 py-3 text-[16px] outline-none transition-colors placeholder:text-soft focus:border-ink focus:bg-panel"
+                      className="min-w-0 flex-1 rounded-[12px] border border-transparent pressed px-3.5 py-3 text-[16px] outline-none transition-colors placeholder:text-soft focus:border-accent focus:bg-panel"
                     />
                     <button
                       disabled={!CODE_RE.test(typed)}
-                      className="shrink-0 rounded-[12px] bg-ink px-4 font-bold text-paper transition-opacity disabled:opacity-25"
+                      className="shrink-0 rounded-[12px] cobalt px-4 font-bold transition-opacity disabled:opacity-25"
                     >
                       Link
                     </button>
                   </form>
                 ) : (
-                  <button onClick={() => setJoining(true)} className="w-full rounded-[14px] bg-well py-3.5 font-bold transition-transform active:scale-[0.98]">
+                  <button onClick={() => setJoining(true)} className="w-full rounded-[14px] raised text-accent-ink py-3.5 font-bold transition-transform active:scale-[0.98]">
                     I have a code from another device
                   </button>
                 )}
@@ -259,13 +259,13 @@ export function SyncSheet({
             </>
           ) : (
             <>
-              <div className="flex items-center justify-between gap-3 rounded-[14px] bg-well px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-[14px] pressed px-3.5 py-2.5">
                 <span className="flex items-center gap-2.5 text-[14px] font-bold">
                   <Dot status={sync.status} />
                   {l.label}
                   {sync.status === "synced" && <span className="font-semibold text-soft">{ago(sync.lastSynced, now)}</span>}
                 </span>
-                <button onClick={sync.now} className="text-[13px] font-bold text-soft hover:text-ink">
+                <button onClick={sync.now} className="text-[13px] font-semibold text-soft hover:text-ink">
                   Sync now
                 </button>
               </div>
@@ -287,7 +287,7 @@ export function SyncSheet({
                   <p className="text-[14px] font-semibold leading-snug">Scan this with your other device&rsquo;s camera, or send it the link.</p>
                   <button
                     onClick={share}
-                    className="mt-2.5 rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-bold text-paper transition-transform active:scale-95"
+                    className="mt-2.5 rounded-full cobalt px-3.5 py-1.5 text-[13px] font-semibold transition-transform active:scale-95"
                   >
                     {copied ? "Link copied" : "Share link"}
                   </button>
@@ -297,7 +297,7 @@ export function SyncSheet({
                 Code <span className="font-bold tracking-wide text-ink">{prettyCode(sync.code)}</span>. Anyone with it can see and
                 change your progress, so keep it to your own devices.
               </p>
-              <button onClick={sync.disconnect} className="mt-2 text-[13px] font-bold text-soft hover:text-danger">
+              <button onClick={sync.disconnect} className="mt-2 text-[13px] font-semibold text-soft hover:text-danger">
                 Stop syncing on this device
               </button>
             </>
@@ -318,7 +318,7 @@ export function SyncSheet({
                   : "Use Install in your browser's menu or address bar to add Training Line as an app."}
             </p>
             {inst.canPrompt && (
-              <button onClick={inst.install} className="mt-3 w-full rounded-[14px] bg-well py-3 font-bold transition-transform active:scale-[0.98]">
+              <button onClick={inst.install} className="mt-3 w-full rounded-[14px] raised text-accent-ink py-3 font-bold transition-transform active:scale-[0.98]">
                 Install Training Line
               </button>
             )}
@@ -330,10 +330,10 @@ export function SyncSheet({
           <h3 className="font-bold">Backup file</h3>
           <p className="mt-1 text-[14px] leading-snug text-soft">A copy you keep yourself, in case you ever need to start over.</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button onClick={download} className="rounded-[14px] bg-well py-3 text-[15px] font-bold transition-transform active:scale-[0.98]">
+            <button onClick={download} className="rounded-[14px] raised text-accent-ink py-3 text-[15px] font-bold transition-transform active:scale-[0.98]">
               Download
             </button>
-            <button onClick={() => fileRef.current?.click()} className="rounded-[14px] bg-well py-3 text-[15px] font-bold transition-transform active:scale-[0.98]">
+            <button onClick={() => fileRef.current?.click()} className="rounded-[14px] raised text-accent-ink py-3 text-[15px] font-bold transition-transform active:scale-[0.98]">
               Restore
             </button>
           </div>
@@ -375,7 +375,7 @@ export function JoinPrompt({ code, current, accept, dismiss }: { code: string; c
     <div ref={root} className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
       <div className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px]" />
       <div role="dialog" aria-modal="true" aria-labelledby="join-title" className="panel relative m-3 w-full max-w-md rounded-[28px] bg-panel p-6 shadow-[var(--shadow-lift)]">
-        <h2 id="join-title" className="text-[22px] font-extrabold tracking-[-0.02em]">
+        <h2 id="join-title" className="text-[22px] font-bold tracking-[-0.02em]">
           Link this device?
         </h2>
         <p className="mt-1.5 text-[15px] leading-snug text-soft">
@@ -387,10 +387,10 @@ export function JoinPrompt({ code, current, accept, dismiss }: { code: string; c
           Code <span className="font-bold tracking-wide text-ink">{prettyCode(code)}</span>
         </p>
         <div className="mt-5 space-y-2">
-          <button onClick={accept} className="w-full rounded-[14px] bg-ink py-3.5 font-bold text-paper transition-transform active:scale-[0.98]">
+          <button onClick={accept} className="w-full rounded-[14px] cobalt py-3.5 font-bold transition-transform active:scale-[0.98]">
             Link device
           </button>
-          <button onClick={dismiss} className="w-full rounded-[14px] bg-well py-3.5 font-bold transition-transform active:scale-[0.98]">
+          <button onClick={dismiss} className="w-full rounded-[14px] raised text-accent-ink py-3.5 font-bold transition-transform active:scale-[0.98]">
             Not now
           </button>
         </div>

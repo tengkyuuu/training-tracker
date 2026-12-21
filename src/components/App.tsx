@@ -42,15 +42,21 @@ function Icon({ children, bold }: { children: React.ReactNode; bold?: boolean })
   );
 }
 
+/** Anda-style launcher tile: a raised cobalt square carrying an ivory line and station. */
 function Logo() {
   return (
-    <span className="flex items-center gap-2.5 text-[17px] font-extrabold tracking-[-0.02em]">
-      <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden>
-        <rect x="1" y="11" width="26" height="6" rx="3" fill={PHASES[0].color} />
-        <rect x="15" y="11" width="12" height="6" rx="3" fill={PHASES[2].color} />
-        <circle cx="14" cy="14" r="6.5" fill="var(--panel)" stroke="var(--ink)" strokeWidth="3.5" />
-      </svg>
-      Training Line
+    <span className="flex items-center gap-3">
+      <span className="cobalt grid size-10 place-items-center rounded-[13px]">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
+          <path d="M3 12h18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
+          <path d="M3 12h9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="12" cy="12" r="4.6" fill="var(--accent)" stroke="currentColor" strokeWidth="2.6" />
+        </svg>
+      </span>
+      <span className="leading-tight">
+        <span className="block text-[18px] font-bold tracking-[-0.03em]">Training Line</span>
+        <span className="block text-[12px] font-medium text-soft">BED Java + FED React</span>
+      </span>
     </span>
   );
 }
@@ -203,7 +209,7 @@ export default function App() {
         <nav aria-label="Sections" className="group/nav relative mt-8 flex flex-col gap-1">
           <span
             aria-hidden
-            className="absolute inset-x-0 top-0 h-11 rounded-[12px] bg-panel shadow-[var(--shadow)] transition-transform duration-500 ease-out-expo"
+            className="raised absolute inset-x-0 top-0 h-11 rounded-full transition-transform duration-500 ease-out-expo"
             style={{ transform: `translateY(${idx * 48}px)` }}
           />
           {TABS.map((t) => {
@@ -213,8 +219,8 @@ export default function App() {
                 key={t.id}
                 onClick={() => go(t.id)}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex h-11 items-center gap-3 rounded-[12px] px-3 text-[15px] font-bold transition-colors ${
-                  on ? "text-ink" : "text-soft hover:text-ink"
+                className={`relative flex h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors ${
+                  on ? "font-semibold text-accent-ink" : "font-medium text-soft hover:text-ink"
                 }`}
               >
                 <Icon bold={on}>{t.icon}</Icon>
@@ -280,12 +286,12 @@ export default function App() {
       {/* mobile tab bar */}
       <nav
         aria-label="Sections"
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-md rounded-[24px] bg-panel/85 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-md rounded-[28px] bg-panel/90 p-1.5 shadow-[var(--shadow-lift),inset_0_0_0_1px_var(--edge)] backdrop-blur-xl lg:hidden"
       >
         <div className="relative flex">
           <span
             aria-hidden
-            className="absolute inset-y-0 left-0 w-1/4 rounded-[18px] bg-well transition-transform duration-500 ease-out-expo"
+            className="raised absolute inset-y-0 left-0 w-1/4 rounded-[22px] transition-transform duration-500 ease-out-expo"
             style={{ transform: `translateX(${idx * 100}%)` }}
           />
           {TABS.map((t) => {
@@ -295,8 +301,8 @@ export default function App() {
                 key={t.id}
                 onClick={() => go(t.id)}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-bold transition-colors ${
-                  on ? "text-ink" : "text-soft"
+                className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
+                  on ? "text-accent-ink" : "text-soft"
                 }`}
               >
                 <Icon bold={on}>{t.icon}</Icon>

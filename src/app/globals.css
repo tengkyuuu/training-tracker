@@ -1,46 +1,69 @@
 @import "tailwindcss";
 
+/*
+ * Anda "Soft / System": ivory paper, softly raised surfaces with paired light and
+ * dark shadows, inset fields, cobalt for actions and selection, charcoal type.
+ * Dark mode is Anda's charcoal night: same relief, turned down.
+ */
 :root {
   color-scheme: light dark;
-  --paper: #f2f2f7;
-  --panel: #ffffff;
-  --raised: #ffffff;
-  --ink: #1c1c1e;
-  --soft: #6c6c72;
-  --faint: #aeaeb2;
-  --rule: #e3e3e8;
-  --well: #ebebf0;
-  --focus: #1c1c1e;
-  --danger: #c4001a;
-  --signal: #ffcc00;
-  /* status: the only saturated hues that don't name a phase */
-  --ok: #1f7a36;
-  --warn: #975400;
-  --progress: #0058c4;
+  --paper: #f4f1ea;
+  --panel: #f3f0ea;
+  --raised: #f9f7f3;
+  --ink: #242a32;
+  --soft: #505966;
+  --faint: #9299a3;
+  --rule: #e3dfd6;
+  --well: #ecebe9;
+  --edge: rgb(255 254 251 / 0.9);
+  --focus: #0758e8;
+  --danger: #b53e36;
+  --ok: #28744b;
+  --warn: #866019;
+  --progress: #0758e8;
+  --accent: #0758e8;
+  --accent-deep: #0645bb;
+  --accent-ink: #0645bb;
+  --accent-soft: #e5edfa;
   --on-color: #ffffff;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
-  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.06), 0 18px 40px -16px rgb(0 0 0 / 0.22);
-  --scrim: rgb(28 28 30 / 0.36);
+  --signal: #65aaff;
+  --lamp: #f2c14e;
+  --shadow-soft: 3px 3px 7px rgb(167 163 154 / 0.22), -3px -3px 7px rgb(255 255 255 / 0.94);
+  --shadow: 6px 6px 14px rgb(167 163 154 / 0.25), -6px -6px 14px rgb(255 255 255 / 0.94);
+  --shadow-lift: 8px 8px 20px rgb(167 163 154 / 0.3), -8px -8px 20px rgb(255 255 255 / 0.94);
+  --inset: inset 3px 3px 7px rgb(164 164 164 / 0.24), inset -3px -3px 7px rgb(255 255 255 / 0.9);
+  --shadow-accent: 3px 5px 9px rgb(16 64 145 / 0.24), inset 1px 2px 3px rgb(150 209 255 / 0.55),
+    inset -1px -2px 4px rgb(0 44 163 / 0.35);
+  --scrim: rgb(36 42 50 / 0.36);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #000000;
-    --panel: #1c1c1e;
-    --raised: #48484c;
-    --ink: #f5f5f7;
-    --soft: #9a9aa1;
-    --faint: #5a5a5f;
-    --rule: #2c2c2e;
-    --well: #2c2c2e;
-    --focus: #f5f5f7;
-    --danger: #ff6b6b;
-    --ok: #3ddc6a;
-    --warn: #ffb340;
-    --progress: #6aa8ff;
-    --shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
-    --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.06), 0 18px 40px -16px rgb(0 0 0 / 0.8);
-    --scrim: rgb(0 0 0 / 0.6);
+    --paper: #1b2027;
+    --panel: #232931;
+    --raised: #2e353f;
+    --ink: #eeece7;
+    --soft: #a3abb6;
+    --faint: #6b7481;
+    --rule: #323a45;
+    --well: #181c22;
+    --edge: rgb(255 255 255 / 0.045);
+    --focus: #65aaff;
+    --danger: #f0857c;
+    --ok: #6ccb94;
+    --warn: #e3b25c;
+    --progress: #65aaff;
+    --accent: #2f6ff0;
+    --accent-deep: #1f5bd6;
+    --accent-ink: #8dbeff;
+    --accent-soft: rgb(101 170 255 / 0.14);
+    --shadow-soft: 3px 3px 8px rgb(0 0 0 / 0.38), -2px -2px 6px rgb(255 255 255 / 0.03);
+    --shadow: 6px 6px 16px rgb(0 0 0 / 0.42), -5px -5px 14px rgb(255 255 255 / 0.03);
+    --shadow-lift: 10px 10px 26px rgb(0 0 0 / 0.55), -6px -6px 18px rgb(255 255 255 / 0.03);
+    --inset: inset 3px 3px 7px rgb(0 0 0 / 0.45), inset -2px -2px 6px rgb(255 255 255 / 0.04);
+    --shadow-accent: 3px 5px 12px rgb(0 0 0 / 0.4), inset 1px 2px 3px rgb(150 209 255 / 0.4),
+      inset -1px -2px 4px rgb(0 30 120 / 0.4);
+    --scrim: rgb(8 10 14 / 0.6);
   }
 }
 
@@ -58,8 +81,33 @@
   --color-warn: var(--warn);
   --color-progress: var(--progress);
   --color-signal: var(--signal);
-  --font-sans: "Overpass Variable", system-ui, sans-serif;
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-color: var(--on-color);
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Anda surfaces: raised (soft relief), pressed (inset field), cobalt (primary action) */
+@utility raised {
+  background-color: var(--panel);
+  box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--edge);
+}
+
+@utility pressed {
+  background-color: var(--well);
+  box-shadow: var(--inset);
+}
+
+@utility cobalt {
+  background-color: var(--accent);
+  color: var(--on-color);
+  box-shadow: var(--shadow-accent);
+  &:hover:not(:disabled) {
+    background-color: var(--accent-deep);
+  }
 }
 
 html {
@@ -68,13 +116,13 @@ html {
   -webkit-tap-highlight-color: transparent;
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  caret-color: var(--ink);
+  caret-color: var(--accent);
   scrollbar-color: var(--faint) transparent;
   scrollbar-width: thin;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--signal) 55%, transparent);
+  background: color-mix(in srgb, var(--signal) 40%, transparent);
   color: var(--ink);
 }
 
@@ -86,6 +134,8 @@ button {
 
 button {
   cursor: pointer;
+  transition-property: color, background-color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
 }
 
 h1,
@@ -96,13 +146,13 @@ h2 {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .sheet {
   background: var(--panel);
-  border-radius: 22px;
-  box-shadow: var(--shadow);
+  border-radius: 26px;
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--edge);
 }
 
 /* "You are here" halo around the train */

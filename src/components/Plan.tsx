@@ -46,7 +46,7 @@ export default function Plan({
   return (
     <div className="space-y-9">
       <header className="px-1">
-        <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">The line</h1>
+        <h1 className="text-[32px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">The line</h1>
         <p className="mt-1.5 text-[15px] font-semibold text-soft">
           <Count id="plan-done" value={done} className="text-ink" /> of {DAYS.length} stops done, Dec 17 to Mar 22
         </p>
@@ -74,7 +74,7 @@ export default function Plan({
       {phaseStats.map((p, pi) => (
         <section key={p.name} id={anchor(p.name)} className="scroll-mt-2">
           <div className="sticky top-0 z-10 -mx-4 flex items-baseline justify-between bg-paper/85 px-5 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-7 lg:mx-0 lg:px-1">
-            <h2 className="flex items-center gap-2.5 text-[19px] font-extrabold tracking-[-0.01em]">
+            <h2 className="flex items-center gap-2.5 text-[19px] font-bold tracking-[-0.01em]">
               <span className="h-2 w-5 rounded-full" style={{ background: p.color }} />
               {p.name}
             </h2>
@@ -123,11 +123,11 @@ export default function Plan({
                     >
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-x-2 text-sm">
-                          <span className={isToday ? "font-extrabold" : "font-semibold text-soft"}>
+                          <span className={isToday ? "font-bold" : "font-semibold text-soft"}>
                             {isToday ? "Today" : fmt(d.date, { weekday: "short", month: "short", day: "numeric" })}
                           </span>
                           {d.assessment && (
-                            <span className="rounded-full px-2 text-[12px] font-bold" style={{ color: p.color, background: tint(p.color, 14) }}>
+                            <span className="rounded-full px-2 text-[12px] font-semibold" style={{ color: p.color, background: tint(p.color, 14) }}>
                               Assessment
                             </span>
                           )}

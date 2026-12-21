@@ -48,7 +48,7 @@ export default function Goals({
   return (
     <div className="space-y-8">
       <header className="px-1">
-        <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">Milestones</h1>
+        <h1 className="text-[30px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">Milestones</h1>
         <p className="mt-1.5 text-[15px] font-semibold text-soft">
           <Count id="goals-done" value={done} className="text-ink" /> of {GOALS.length} reached
           {next && (
@@ -125,9 +125,9 @@ function Row({
 
   return (
     <li className="grid grid-cols-[48px_minmax(0,1fr)] items-start gap-x-3 gap-y-2.5 px-4 py-4 sm:grid-cols-[52px_minmax(0,1fr)_auto] sm:px-5">
-      <span className={`pt-0.5 text-[13px] font-bold uppercase leading-tight ${i.flag === "overdue" ? "text-danger" : "text-soft"}`}>
+      <span className={`pt-0.5 text-[13px] font-semibold uppercase leading-tight ${i.flag === "overdue" ? "text-danger" : "text-soft"}`}>
         {fmt(g.by, { month: "short" })}
-        <span className={`block text-[24px] font-extrabold normal-case leading-none tracking-[-0.02em] ${i.flag === "overdue" ? "" : "text-ink"}`}>
+        <span className={`block text-[24px] font-bold normal-case leading-none tracking-[-0.02em] ${i.flag === "overdue" ? "" : "text-ink"}`}>
           {fmt(g.by, { day: "numeric" })}
         </span>
       </span>
@@ -169,14 +169,14 @@ function Row({
           </Suggest>
         )}
         {i.flag === "risk" && (
-          <p className="mt-2 text-[13px] font-bold text-warn">Behind schedule with a week to go. Catch up on its stops first.</p>
+          <p className="mt-2 text-[13px] font-semibold text-warn">Behind schedule with a week to go. Catch up on its stops first.</p>
         )}
       </div>
 
       <button
         onClick={(e) => set(g.id, ORDER[(ORDER.indexOf(s) + 1) % ORDER.length], e.currentTarget)}
         aria-label={`${g.title}: ${s}. Change status`}
-        className="col-start-2 mt-0.5 flex items-center gap-1.5 justify-self-start whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-bold transition-[background-color,color] duration-300 sm:col-start-3"
+        className="col-start-2 mt-0.5 flex items-center gap-1.5 justify-self-start whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition-[background-color,color] duration-300 sm:col-start-3"
         style={LOOK[s]}
       >
         {s === "Done" && (
@@ -209,7 +209,7 @@ function Suggest({
       </span>
       <button
         onClick={(e) => onAccept(e.currentTarget)}
-        className="rounded-full px-2.5 py-1 text-[13px] font-bold text-paper transition-transform active:scale-95"
+        className="rounded-full px-2.5 py-1 text-[13px] font-semibold text-on-color transition-transform active:scale-95"
         style={{ background: c }}
       >
         {action}

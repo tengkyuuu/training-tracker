@@ -270,10 +270,10 @@ export function Segmented<T extends string>({
 }) {
   const i = Math.max(0, options.indexOf(value));
   return (
-    <div role="radiogroup" aria-label={label} className="relative flex rounded-[12px] bg-well p-1">
+    <div role="radiogroup" aria-label={label} className="relative flex rounded-full pressed p-1">
       <span
         aria-hidden
-        className="absolute bottom-1 top-1 rounded-[9px] bg-raised shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition-transform duration-300 ease-out-expo will-change-transform"
+        className="absolute bottom-1 top-1 rounded-full bg-raised shadow-[var(--shadow-soft)] transition-transform duration-300 ease-out-expo will-change-transform"
         style={{ left: 4, width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${i * 100}%)` }}
       />
       {options.map((o) => (
@@ -283,12 +283,12 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o}
           onClick={() => onChange(o)}
-          className={`relative flex-1 rounded-[9px] px-2 py-1.5 text-[14px] transition-colors duration-200 ${
-            value === o ? "font-bold text-ink" : "font-semibold text-soft hover:text-ink"
+          className={`relative flex-1 rounded-full px-2 py-1.5 text-[14px] transition-colors duration-200 ${
+            value === o ? "font-semibold text-accent-ink" : "font-medium text-soft hover:text-ink"
           }`}
         >
           {o}
-          {counts?.[o] != null && <span className="ml-1.5 text-[12px] font-bold text-soft">{counts[o]}</span>}
+          {counts?.[o] != null && <span className="ml-1.5 text-[12px] font-semibold text-soft">{counts[o]}</span>}
         </button>
       ))}
     </div>
@@ -298,23 +298,22 @@ export function Segmented<T extends string>({
 export function Heading({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
-      <h2 className="text-[17px] font-bold tracking-[-0.01em]">{children}</h2>
-      {aside && <span className="text-[13px] font-semibold text-soft">{aside}</span>}
+      <h2 className="text-[19px] font-bold tracking-[-0.025em]">{children}</h2>
+      {aside && <span className="text-[13px] font-medium text-soft">{aside}</span>}
     </div>
   );
 }
 
 const TONE = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--danger)", neutral: "var(--soft)" } as const;
 
-/** A compact status pill: a dot plus a short reading, toned by meaning. */
+/** A compact status pill in Anda's raised style: the reading is in the words, the tone in the icon. */
 export function Pill({ tone = "neutral", children, icon }: { tone?: keyof typeof TONE; children: React.ReactNode; icon?: React.ReactNode }) {
   const c = TONE[tone];
   return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[13px] font-bold"
-      style={{ color: c, background: `color-mix(in srgb, ${c} 12%, transparent)` }}
-    >
-      {icon ?? <span className="size-1.5 rounded-full" style={{ background: c }} />}
+    <span className="raised inline-flex items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3 text-[13px] font-semibold text-ink">
+      <span className="grid place-items-center" style={{ color: c }}>
+        {icon ?? <span className="size-1.5 rounded-full" style={{ background: c }} />}
+      </span>
       {children}
     </span>
   );
@@ -322,7 +321,7 @@ export function Pill({ tone = "neutral", children, icon }: { tone?: keyof typeof
 
 export function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="grid h-5 min-w-5 place-items-center rounded-[6px] border border-rule bg-panel px-1 font-sans text-[11px] font-bold text-soft">
+    <kbd className="grid h-5 min-w-5 place-items-center rounded-[6px] border border-rule bg-panel px-1 font-sans text-[11px] font-semibold text-soft">
       {children}
     </kbd>
   );
