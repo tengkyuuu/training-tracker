@@ -1,444 +1,72 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T00:00:00Z",
+  "generatedAt": "2026-12-21T00:00:00Z",
   "title": "Design System: Training Line",
   "extensions": {
     "colorMeta": {
-      "ink": {
-        "role": "primary",
-        "displayName": "Near-Black Ink",
-        "canonical": "oklch(22.7% 0.004 286)",
-        "dark": "#f5f5f7",
-        "tonalRamp": [
-          "#0b0b0d",
-          "#262628",
-          "#454547",
-          "#666668",
-          "#89898b",
-          "#adadb0",
-          "#d1d1d3",
-          "#eeeef1"
-        ]
-      },
-      "paper": {
-        "role": "neutral",
-        "displayName": "Cool Paper",
-        "canonical": "oklch(96.3% 0.007 286)",
-        "dark": "#000000",
-        "tonalRamp": [
-          "#0b0b0e",
-          "#26262a",
-          "#454548",
-          "#66666a",
-          "#89898d",
-          "#adadb2",
-          "#d0d0d5",
-          "#eeeef3"
-        ]
-      },
-      "panel": {
-        "role": "neutral",
-        "displayName": "Sheet White",
-        "canonical": "oklch(100% 0 0)",
-        "dark": "#1c1c1e",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#262626",
-          "#454545",
-          "#666666",
-          "#898989",
-          "#aeaeae",
-          "#d1d1d1",
-          "#eeeeee"
-        ]
-      },
-      "raised": {
-        "role": "neutral",
-        "displayName": "Raised",
-        "canonical": "oklch(100% 0 0)",
-        "dark": "#48484c",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#262626",
-          "#454545",
-          "#666666",
-          "#898989",
-          "#aeaeae",
-          "#d1d1d1",
-          "#eeeeee"
-        ]
-      },
-      "soft": {
-        "role": "neutral",
-        "displayName": "Soft Grey",
-        "canonical": "oklch(53.3% 0.009 286)",
-        "dark": "#9a9aa1",
-        "tonalRamp": [
-          "#0b0b0f",
-          "#26262b",
-          "#44444a",
-          "#65656b",
-          "#88888f",
-          "#adadb4",
-          "#d0d0d7",
-          "#eeeef5"
-        ]
-      },
-      "faint": {
-        "role": "neutral",
-        "displayName": "Faint Grey",
-        "canonical": "oklch(75.2% 0.006 286)",
-        "dark": "#5a5a5f",
-        "tonalRamp": [
-          "#0b0b0d",
-          "#262629",
-          "#454548",
-          "#666669",
-          "#89898c",
-          "#adadb1",
-          "#d0d0d5",
-          "#eeeef2"
-        ]
-      },
-      "rule": {
-        "role": "neutral",
-        "displayName": "Rule",
-        "canonical": "oklch(91.7% 0.007 286)",
-        "dark": "#2c2c2e",
-        "tonalRamp": [
-          "#0b0b0e",
-          "#26262a",
-          "#454449",
-          "#66666a",
-          "#89898d",
-          "#adadb2",
-          "#d0d0d5",
-          "#eeeef3"
-        ]
-      },
-      "well": {
-        "role": "neutral",
-        "displayName": "Well",
-        "canonical": "oklch(94.1% 0.007 286)",
-        "dark": "#2c2c2e",
-        "tonalRamp": [
-          "#0b0b0e",
-          "#26262a",
-          "#454449",
-          "#66666a",
-          "#89898d",
-          "#adadb2",
-          "#d0d0d5",
-          "#eeeef3"
-        ]
-      },
-      "danger": {
-        "role": "neutral",
-        "displayName": "Danger Red",
-        "canonical": "oklch(51.6% 0.210 25)",
-        "dark": "#ff6b6b",
-        "tonalRamp": [
-          "#350000",
-          "#640000",
-          "#950000",
-          "#c20018",
-          "#ed403f",
-          "#ff6b64",
-          "#ff978c",
-          "#ffbcaf"
-        ]
-      },
-      "signal": {
-        "role": "tertiary",
-        "displayName": "Signal Yellow",
-        "canonical": "oklch(86.5% 0.177 90)",
-        "tonalRamp": [
-          "#200000",
-          "#431a00",
-          "#693900",
-          "#8d5c00",
-          "#b28100",
-          "#d9a700",
-          "#fccb1e",
-          "#ffea66"
-        ]
-      },
-      "phase-java-core": {
-        "role": "secondary",
-        "displayName": "Signal Orange (Java Core)",
-        "canonical": "oklch(67.7% 0.174 51)",
-        "tonalRamp": [
-          "#2f0000",
-          "#590000",
-          "#860c00",
-          "#ae3b00",
-          "#d86200",
-          "#ff8833",
-          "#ffad61",
-          "#ffcf8b"
-        ]
-      },
-      "phase-codility": {
-        "role": "secondary",
-        "displayName": "Line Red (Codility)",
-        "canonical": "oklch(57.0% 0.207 22)",
-        "tonalRamp": [
-          "#350000",
-          "#630000",
-          "#940000",
-          "#c00027",
-          "#ec414b",
-          "#ff6c6f",
-          "#ff9795",
-          "#ffbcb8"
-        ]
-      },
-      "phase-spring": {
-        "role": "secondary",
-        "displayName": "Garden Green (Spring)",
-        "canonical": "oklch(61.7% 0.141 153)",
-        "tonalRamp": [
-          "#001600",
-          "#003600",
-          "#00591c",
-          "#007c3d",
-          "#2fa160",
-          "#5cc784",
-          "#81eca6",
-          "#a5ffc5"
-        ]
-      },
-      "phase-microservices": {
-        "role": "secondary",
-        "displayName": "Deep Teal (Microservices)",
-        "canonical": "oklch(58.1% 0.097 194)",
-        "tonalRamp": [
-          "#001417",
-          "#003335",
-          "#005455",
-          "#007777",
-          "#2a9b9b",
-          "#58c1c1",
-          "#7ee5e4",
-          "#9cffff"
-        ]
-      },
-      "phase-fed-core": {
-        "role": "secondary",
-        "displayName": "Route Blue (FED Core)",
-        "canonical": "oklch(51.9% 0.171 260)",
-        "tonalRamp": [
-          "#000042",
-          "#00186f",
-          "#003b9e",
-          "#2260c6",
-          "#4786ef",
-          "#6bacff",
-          "#8fd0ff",
-          "#b2efff"
-        ]
-      },
-      "phase-react": {
-        "role": "secondary",
-        "displayName": "Violet (React)",
-        "canonical": "oklch(53.9% 0.196 295)",
-        "tonalRamp": [
-          "#170040",
-          "#33006e",
-          "#53159f",
-          "#7342c7",
-          "#9568f0",
-          "#ba8fff",
-          "#dcb5ff",
-          "#f8d6ff"
-        ]
-      },
-      "phase-ai-comms": {
-        "role": "secondary",
-        "displayName": "Slate Grey (AI + Comms)",
-        "canonical": "oklch(60.5% 0.025 263)",
-        "tonalRamp": [
-          "#060b16",
-          "#202733",
-          "#3e4553",
-          "#5f6675",
-          "#818999",
-          "#a6aebe",
-          "#c9d1e2",
-          "#e6efff"
-        ]
-      },
-      "ok": {
-        "role": "status",
-        "displayName": "OK Green",
-        "canonical": "#1f7a36",
-        "dark": "#3ddc6a"
-      },
-      "warn": {
-        "role": "status",
-        "displayName": "Warn Amber",
-        "canonical": "#975400",
-        "dark": "#ffb340"
-      },
-      "progress": {
-        "role": "status",
-        "displayName": "Progress Blue",
-        "canonical": "#0058c4",
-        "dark": "#6aa8ff"
-      },
-      "on-color": {
-        "role": "neutral",
-        "displayName": "On Color",
-        "canonical": "#ffffff"
-      }
+      "accent": { "role": "primary", "displayName": "Cobalt", "canonical": "oklch(51.8% 0.228 262)", "dark": "#2f6ff0" },
+      "accent-deep": { "role": "primary", "displayName": "Cobalt Deep (hover)", "canonical": "oklch(44.0% 0.194 262)", "dark": "#1f5bd6" },
+      "accent-ink": { "role": "primary", "displayName": "Cobalt Ink", "canonical": "oklch(44.0% 0.194 262)", "dark": "#8dbeff" },
+      "accent-soft": { "role": "primary", "displayName": "Cobalt Soft", "canonical": "oklch(94.4% 0.020 260)", "dark": "rgb(101 170 255 / 0.14)" },
+      "ink": { "role": "neutral", "displayName": "Charcoal Ink", "canonical": "oklch(28.3% 0.017 256)", "dark": "#eeece7" },
+      "paper": { "role": "neutral", "displayName": "Ivory Paper", "canonical": "oklch(95.9% 0.010 87)", "dark": "#1b2027" },
+      "panel": { "role": "neutral", "displayName": "Panel", "canonical": "oklch(95.6% 0.009 85)", "dark": "#232931" },
+      "raised": { "role": "neutral", "displayName": "Raised", "canonical": "oklch(97.7% 0.006 85)", "dark": "#2e353f" },
+      "soft": { "role": "neutral", "displayName": "Soft", "canonical": "oklch(46.1% 0.024 258)", "dark": "#a3abb6" },
+      "faint": { "role": "neutral", "displayName": "Faint", "canonical": "oklch(68.0% 0.017 257)", "dark": "#6b7481" },
+      "rule": { "role": "neutral", "displayName": "Rule", "canonical": "oklch(90.4% 0.013 87)", "dark": "#323a45" },
+      "well": { "role": "neutral", "displayName": "Well", "canonical": "oklch(94.0% 0.003 85)", "dark": "#181c22" },
+      "danger": { "role": "neutral", "displayName": "Danger", "canonical": "oklch(53.2% 0.156 27)", "dark": "#f0857c" },
+      "on-color": { "role": "neutral", "displayName": "On Color", "canonical": "#ffffff" },
+      "signal": { "role": "tertiary", "displayName": "Signal Blue", "canonical": "oklch(72.9% 0.143 255)" },
+      "lamp": { "role": "tertiary", "displayName": "Lamp", "canonical": "oklch(83.4% 0.141 85)" },
+      "ok": { "role": "status", "displayName": "OK", "canonical": "#28744b", "dark": "#6ccb94" },
+      "warn": { "role": "status", "displayName": "Warn", "canonical": "#866019", "dark": "#e3b25c" },
+      "progress": { "role": "status", "displayName": "Progress (cobalt)", "canonical": "#0758e8", "dark": "#65aaff" },
+      "phase-java-core": { "role": "secondary", "displayName": "Signal Orange (Java Core)", "canonical": "oklch(67.7% 0.174 51)", "tonalRamp": ["#2f0000", "#590000", "#860c00", "#ae3b00", "#d86200", "#ff8833", "#ffad61", "#ffcf8b"] },
+      "phase-codility": { "role": "secondary", "displayName": "Line Red (Codility)", "canonical": "oklch(57.0% 0.207 22)", "tonalRamp": ["#350000", "#630000", "#940000", "#c00027", "#ec414b", "#ff6c6f", "#ff9795", "#ffbcb8"] },
+      "phase-spring": { "role": "secondary", "displayName": "Garden Green (Spring)", "canonical": "oklch(61.7% 0.141 153)", "tonalRamp": ["#001600", "#003600", "#00591c", "#007c3d", "#2fa160", "#5cc784", "#81eca6", "#a5ffc5"] },
+      "phase-microservices": { "role": "secondary", "displayName": "Deep Teal (Microservices)", "canonical": "oklch(58.1% 0.097 194)", "tonalRamp": ["#001417", "#003335", "#005455", "#007777", "#2a9b9b", "#58c1c1", "#7ee5e4", "#9cffff"] },
+      "phase-fed-core": { "role": "secondary", "displayName": "Route Blue (FED Core)", "canonical": "oklch(51.9% 0.171 260)", "tonalRamp": ["#000042", "#00186f", "#003b9e", "#2260c6", "#4786ef", "#6bacff", "#8fd0ff", "#b2efff"] },
+      "phase-react": { "role": "secondary", "displayName": "Violet (React)", "canonical": "oklch(53.9% 0.196 295)", "tonalRamp": ["#170040", "#33006e", "#53159f", "#7342c7", "#9568f0", "#ba8fff", "#dcb5ff", "#f8d6ff"] },
+      "phase-ai-comms": { "role": "secondary", "displayName": "Slate Grey (AI + Comms)", "canonical": "oklch(60.5% 0.025 263)", "tonalRamp": ["#060b16", "#202733", "#3e4553", "#5f6675", "#818999", "#a6aebe", "#c9d1e2", "#e6efff"] }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "One h1 per view; 32px below 640px, 44px above. On Today, the station countdown sentence with number and station in phase color."
-      },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Section headings above sheets and the day sheet heading."
-      },
-      "metric": {
-        "displayName": "Metric",
-        "purpose": "Ring legend figures; larger figures at 24px and 30px follow the same weight and tracking."
-      },
-      "body-lg": {
-        "displayName": "Body Large",
-        "purpose": "Checklist item text; 400 soft with line-through when checked."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Descriptions, notes, habits, secondary lines."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Task-part labels in phase color, legend names, pills and chips. Sentence case."
-      },
-      "tab-label": {
-        "displayName": "Tab Label",
-        "purpose": "Mobile tab bar only."
-      }
+      "display": { "displayName": "Display", "purpose": "One h1 per view; 36px below 640px, 52px above. On Today, the charcoal countdown sentence with the station name underlined in its phase color." },
+      "headline": { "displayName": "Headline", "purpose": "Up next task title and the all-caught-up line." },
+      "title": { "displayName": "Title", "purpose": "Section headings above sheets and sheet headings." },
+      "metric": { "displayName": "Metric", "purpose": "Ring legend figures; denominator 14px 600 soft." },
+      "body-lg": { "displayName": "Body Large", "purpose": "Checklist item text; 400 soft with line-through when checked." },
+      "body": { "displayName": "Body", "purpose": "Descriptions, notes, habits, secondary lines." },
+      "label": { "displayName": "Label", "purpose": "Status pills, chips, phase labels (12px on task parts and legends). Sentence case." },
+      "tab-label": { "displayName": "Tab Label", "purpose": "Mobile tab bar." }
     },
     "shadows": [
-      {
-        "name": "sheet",
-        "value": "0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12)",
-        "dark": "0 0 0 1px rgb(255 255 255 / 0.04)",
-        "purpose": "Every resting sheet, sidebar indicator, phase jump pills, today/expanded Line rows."
-      },
-      {
-        "name": "lift",
-        "value": "0 2px 6px rgb(0 0 0 / 0.06), 0 18px 40px -16px rgb(0 0 0 / 0.22)",
-        "dark": "0 0 0 1px rgb(255 255 255 / 0.06), 0 18px 40px -16px rgb(0 0 0 / 0.8)",
-        "purpose": "Floating chrome: mobile tab bar and dialog."
-      },
-      {
-        "name": "thumb",
-        "value": "0 1px 3px rgb(0 0 0 / 0.12)",
-        "purpose": "Segmented-control thumb."
-      },
-      {
-        "name": "today-marker",
-        "value": "0 0 0 3px var(--paper), 0 0 0 6px var(--signal)",
-        "purpose": "Today's stop on the Line view."
-      },
-      {
-        "name": "scrim",
-        "value": "rgb(28 28 30 / 0.36) with 2px backdrop blur",
-        "dark": "rgb(0 0 0 / 0.6)",
-        "purpose": "Behind the Backup dialog."
-      }
+      { "name": "soft", "value": "3px 3px 7px rgb(167 163 154 / 0.22), -3px -3px 7px rgb(255 255 255 / 0.94), inset 0 0 0 1px var(--edge)", "dark": "3px 3px 8px rgb(0 0 0 / 0.38), -2px -2px 6px rgb(255 255 255 / 0.03), inset 0 0 0 1px rgb(255 255 255 / 0.045)", "purpose": "The `raised` utility: status pills, unselected chips, secondary buttons, nav indicators, segmented thumb." },
+      { "name": "sheet", "value": "6px 6px 14px rgb(167 163 154 / 0.25), -6px -6px 14px rgb(255 255 255 / 0.94), inset 0 0 0 1px var(--edge)", "dark": "6px 6px 16px rgb(0 0 0 / 0.42), -5px -5px 14px rgb(255 255 255 / 0.03), inset 0 0 0 1px rgb(255 255 255 / 0.045)", "purpose": "Every `.sheet` (26px) and phase jump pills." },
+      { "name": "lift", "value": "8px 8px 20px rgb(167 163 154 / 0.3), -8px -8px 20px rgb(255 255 255 / 0.94)", "dark": "10px 10px 26px rgb(0 0 0 / 0.55), -6px -6px 18px rgb(255 255 255 / 0.03)", "purpose": "Floating chrome: mobile tab bar, dialogs, floating mock button." },
+      { "name": "inset", "value": "inset 3px 3px 7px rgb(164 164 164 / 0.24), inset -3px -3px 7px rgb(255 255 255 / 0.9)", "dark": "inset 3px 3px 7px rgb(0 0 0 / 0.45), inset -2px -2px 6px rgb(255 255 255 / 0.04)", "purpose": "The `pressed` utility over well: inputs, segmented track, today's week cell, review tiles." },
+      { "name": "cobalt-bevel", "value": "3px 5px 9px rgb(16 64 145 / 0.24), inset 1px 2px 3px rgb(150 209 255 / 0.55), inset -1px -2px 4px rgb(0 44 163 / 0.35)", "dark": "3px 5px 12px rgb(0 0 0 / 0.4), inset 1px 2px 3px rgb(150 209 255 / 0.4), inset -1px -2px 4px rgb(0 30 120 / 0.4)", "purpose": "The `cobalt` utility: every cobalt fill." },
+      { "name": "scrim", "value": "rgb(36 42 50 / 0.36)", "dark": "rgb(8 10 14 / 0.6)", "purpose": "Behind dialogs." }
     ],
     "motion": [
-      {
-        "name": "ease-out-expo",
-        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Default easing for CSS transitions (indicators, bars, segmented) and GSAP 'expo.out'."
-      },
-      {
-        "name": "view-enter",
-        "value": "opacity 0 -> 1, y 14px -> 0, 0.55s, stagger 0.05s, expo.out",
-        "purpose": "Children of a view on tab change."
-      },
-      {
-        "name": "nav-indicator",
-        "value": "transform 500ms ease-out-expo",
-        "purpose": "Sidebar and tab bar selection indicator."
-      },
-      {
-        "name": "segmented-thumb",
-        "value": "transform 300ms ease-out-expo",
-        "purpose": "Segmented-control thumb."
-      },
-      {
-        "name": "check-fill",
-        "value": "scale 0 -> 1, 0.42s, back.out(2.4); tick draw 0.3s delay 0.1s power2.out; button bounce from 0.86, 0.5s back.out(3)",
-        "purpose": "Checking a task."
-      },
-      {
-        "name": "ring-sweep",
-        "value": "1.1s expo.out, 90ms stagger per ring",
-        "purpose": "Concentric rings sweeping to value."
-      },
-      {
-        "name": "count-roll",
-        "value": "0.9s expo.out",
-        "purpose": "Numbers rolling up to value."
-      },
-      {
-        "name": "train-arrive",
-        "value": "1.5s expo.out; stations pop back.out(2) staggered 90ms",
-        "purpose": "Metro line on load."
-      },
-      {
-        "name": "train-hop",
-        "value": "x 0.7s power2.inOut with 0.35s yoyo arc",
-        "purpose": "Train moving to the next stop when today is complete."
-      },
-      {
-        "name": "halo",
-        "value": "scale 0.6 -> 1.9, opacity 0.55 -> 0, 2.4s ease-out-expo infinite",
-        "purpose": "The only looping animation: 'you are here'."
-      },
-      {
-        "name": "burst-small",
-        "value": "12 round particles, 46px spread, ~0.65s",
-        "purpose": "One check."
-      },
-      {
-        "name": "burst-big",
-        "value": "46 particles, 220px spread, arc up then fall, ~1.9s",
-        "purpose": "A finished day, station or milestone."
-      },
-      {
-        "name": "dialog-enter",
-        "value": "y 40px, scale 0.98, 0.5s expo.out; scrim fade 0.3s",
-        "purpose": "Backup dialog."
-      },
-      {
-        "name": "reduced-motion",
-        "value": "transitions 0.01ms, halo off, GSAP sets final states, no bursts",
-        "purpose": "prefers-reduced-motion: reduce."
-      }
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Default easing for CSS transitions and GSAP 'expo.out'." },
+      { "name": "durations", "value": "DUR fast 0.18s, base 0.32s, slow 0.6s, hero 1.2s", "purpose": "All GSAP durations." },
+      { "name": "button", "value": "color, background-color, box-shadow, transform, opacity 180ms", "purpose": "Every button." },
+      { "name": "nav-indicator", "value": "transform 500ms ease-out-expo", "purpose": "Sidebar and tab bar raised indicator." },
+      { "name": "segmented-thumb", "value": "transform 300ms ease-out-expo", "purpose": "Segmented-control thumb." },
+      { "name": "check-fill", "value": "scale 0.2 -> 1, 0.32s back.out(1.6); tick draw 0.24s power2.out at 0.08s; button 0.92 -> 1, 0.6s elastic.out(1, 0.6)", "purpose": "Checking a task." },
+      { "name": "ring-sweep", "value": "1.2s expo.out, 80ms stagger on intro; 0.8s on change", "purpose": "Concentric rings sweeping to value." },
+      { "name": "count-roll", "value": "1s expo.out on intro, 0.6s on change", "purpose": "Numbers rolling up to value." },
+      { "name": "halo", "value": "scale 0.55 -> 1.7, opacity 0.5 -> 0, 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite", "purpose": "The only looping animation: 'you are here'." },
+      { "name": "burst-small", "value": "10 particles, 40px spread", "purpose": "One check." },
+      { "name": "burst-big", "value": "36 particles, 190px spread, arc up then fall", "purpose": "A finished day, station or milestone." },
+      { "name": "reduced-motion", "value": "transitions 0.01ms, halo off, GSAP sets final states, no bursts", "purpose": "prefers-reduced-motion: reduce." }
     ],
     "breakpoints": [
-      {
-        "name": "sm",
-        "value": "640px",
-        "purpose": "Full metro line replaces the compact window; display grows to 44px."
-      },
-      {
-        "name": "lg",
-        "value": "1024px",
-        "purpose": "Sidebar (232px) replaces the floating tab bar; Today splits 1.3fr / 1fr."
-      },
-      {
-        "name": "container",
-        "value": "1180px"
-      }
+      { "name": "sm", "value": "640px", "purpose": "Full metro line replaces the compact window; display grows to 52px." },
+      { "name": "lg", "value": "1024px", "purpose": "Sidebar (232px) replaces the floating tab bar; Today splits 1.3fr / 1fr." },
+      { "name": "container", "value": "1180px" }
     ]
   },
   "components": [
@@ -446,57 +74,73 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Ink-filled full-width action; one per sheet or dialog.",
+      "description": "Cobalt fill with the Anda bevel; one per sheet or dialog.",
       "html": "<button class=\"ds-btn-primary\">Download backup</button>",
-      "css": ".ds-btn-primary { width: 100%; background: var(--ink, #1c1c1e); color: var(--paper, #f2f2f7); font-family: 'Overpass Variable', system-ui, sans-serif; font-size: 16px; font-weight: 700; padding: 14px 0; border: none; border-radius: 14px; cursor: pointer; transition: transform 0.15s; } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #1c1c1e); outline-offset: 3px; } .ds-btn-primary:disabled { opacity: 0.25; }"
+      "css": ".ds-btn-primary { width: 100%; background: var(--accent, #0758e8); color: #fff; font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 16px; font-weight: 700; padding: 14px 0; border: none; border-radius: 14px; cursor: pointer; box-shadow: 3px 5px 9px rgb(16 64 145 / 0.24), inset 1px 2px 3px rgb(150 209 255 / 0.55), inset -1px -2px 4px rgb(0 44 163 / 0.35); transition: background-color 180ms, transform 180ms; } .ds-btn-primary:hover { background: var(--accent-deep, #0645bb); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #0758e8); outline-offset: 3px; } .ds-btn-primary:disabled { opacity: 0.25; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Well-filled alternative to the primary action.",
+      "description": "Raised panel with cobalt-ink text.",
       "html": "<button class=\"ds-btn-secondary\">Restore backup</button>",
-      "css": ".ds-btn-secondary { width: 100%; background: var(--well, #ebebf0); color: var(--ink, #1c1c1e); font-family: 'Overpass Variable', system-ui, sans-serif; font-size: 16px; font-weight: 700; padding: 14px 0; border: none; border-radius: 14px; cursor: pointer; transition: transform 0.15s; } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus, #1c1c1e); outline-offset: 3px; }"
+      "css": ".ds-btn-secondary { width: 100%; background: var(--panel, #f3f0ea); color: var(--accent-ink, #0645bb); font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 16px; font-weight: 700; padding: 14px 0; border: none; border-radius: 14px; cursor: pointer; box-shadow: 3px 3px 7px rgb(167 163 154 / 0.22), -3px -3px 7px rgb(255 255 255 / 0.94), inset 0 0 0 1px rgb(255 254 251 / 0.9); transition: transform 180ms; } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus, #0758e8); outline-offset: 3px; }"
     },
     {
       "name": "Result Chips",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Pill toggles; selected is ink, unselected is well.",
+      "description": "Pill toggles; selected is cobalt, unselected is raised.",
       "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\" aria-pressed=\"true\">Solved</button><button class=\"ds-chip\" aria-pressed=\"false\">With help</button><button class=\"ds-chip\" aria-pressed=\"false\">Not yet</button></div>",
-      "css": ".ds-chips { display: flex; gap: 6px; font-family: 'Overpass Variable', system-ui, sans-serif; } .ds-chip { border: none; border-radius: 9999px; padding: 4px 10px; font-size: 13px; background: var(--well, #ebebf0); color: var(--soft, #6c6c72); cursor: pointer; transition: color 0.2s, background-color 0.2s; } .ds-chip:hover { color: var(--ink, #1c1c1e); } .ds-chip-on { background: var(--ink, #1c1c1e); color: var(--paper, #f2f2f7); font-weight: 700; } .ds-chip-on:hover { color: var(--paper, #f2f2f7); } .ds-chip:focus-visible { outline: 2px solid var(--focus, #1c1c1e); outline-offset: 3px; }"
+      "css": ".ds-chips { display: flex; gap: 6px; font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-chip { border: none; border-radius: 9999px; padding: 4px 10px; font-size: 13px; background: var(--panel, #f3f0ea); color: var(--soft, #505966); box-shadow: 3px 3px 7px rgb(167 163 154 / 0.22), -3px -3px 7px rgb(255 255 255 / 0.94); cursor: pointer; transition: color 180ms, background-color 180ms; } .ds-chip:hover { color: var(--ink, #242a32); } .ds-chip-on, .ds-chip-on:hover { background: var(--accent, #0758e8); color: #fff; font-weight: 700; box-shadow: 3px 5px 9px rgb(16 64 145 / 0.24), inset 1px 2px 3px rgb(150 209 255 / 0.55), inset -1px -2px 4px rgb(0 44 163 / 0.35); } .ds-chip:focus-visible { outline: 2px solid var(--focus, #0758e8); outline-offset: 3px; }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Raised neutral pill; the tone lives in the icon and the words.",
+      "html": "<span class=\"ds-pill\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"#28744b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 0 2 1 3 2 3 0-3-.5-5.5.5-8z\"/></svg>4-day streak</span>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border-radius: 9999px; background: var(--panel, #f3f0ea); color: var(--ink, #242a32); font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 13px; font-weight: 600; box-shadow: 3px 3px 7px rgb(167 163 154 / 0.22), -3px -3px 7px rgb(255 255 255 / 0.94), inset 0 0 0 1px rgb(255 254 251 / 0.9); }"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input-field",
-      "description": "Recessed well field that lifts to panel with an ink border on focus.",
+      "description": "Pressed well field that lifts to panel with a cobalt border on focus.",
       "html": "<input class=\"ds-input\" placeholder=\"Problem name\" />",
-      "css": ".ds-input { width: 100%; font-family: 'Overpass Variable', system-ui, sans-serif; font-size: 16px; color: var(--ink, #1c1c1e); background: var(--well, #ebebf0); border: 1px solid transparent; border-radius: 12px; padding: 12px 14px; outline: none; transition: border-color 0.2s, background-color 0.2s; } .ds-input::placeholder { color: var(--soft, #6c6c72); } .ds-input:focus { border-color: var(--ink, #1c1c1e); background: var(--panel, #ffffff); }"
+      "css": ".ds-input { width: 100%; font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 16px; color: var(--ink, #242a32); caret-color: var(--accent, #0758e8); background: var(--well, #ecebe9); box-shadow: inset 3px 3px 7px rgb(164 164 164 / 0.24), inset -3px -3px 7px rgb(255 255 255 / 0.9); border: 1px solid transparent; border-radius: 12px; padding: 12px 14px; outline: none; transition: border-color 200ms, background-color 200ms; } .ds-input::placeholder { color: var(--soft, #505966); } .ds-input:focus { border-color: var(--accent, #0758e8); background: var(--panel, #f3f0ea); }"
     },
     {
       "name": "Segmented Control",
       "kind": "nav",
       "refersTo": "segmented",
-      "description": "Well track with a raised sliding thumb.",
+      "description": "Pressed pill track with a raised sliding pill thumb; selected label in cobalt ink.",
       "html": "<div class=\"ds-seg\" role=\"radiogroup\"><span class=\"ds-seg-thumb\"></span><button class=\"ds-seg-opt ds-seg-on\" role=\"radio\" aria-checked=\"true\">LeetCode</button><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">Codility</button></div>",
-      "css": ".ds-seg { position: relative; display: flex; background: var(--well, #ebebf0); border-radius: 12px; padding: 4px; font-family: 'Overpass Variable', system-ui, sans-serif; } .ds-seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border-radius: 9px; background: var(--raised, #ffffff); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seg-opt { position: relative; flex: 1; border: none; background: none; border-radius: 9px; padding: 8px; font-size: 15px; color: var(--soft, #6c6c72); cursor: pointer; transition: color 0.2s; } .ds-seg-opt:hover { color: var(--ink, #1c1c1e); } .ds-seg-on { color: var(--ink, #1c1c1e); font-weight: 700; } .ds-seg-opt:focus-visible { outline: 2px solid var(--focus, #1c1c1e); outline-offset: 3px; }"
+      "css": ".ds-seg { position: relative; display: flex; background: var(--well, #ecebe9); box-shadow: inset 3px 3px 7px rgb(164 164 164 / 0.24), inset -3px -3px 7px rgb(255 255 255 / 0.9); border-radius: 9999px; padding: 4px; font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border-radius: 9999px; background: var(--raised, #f9f7f3); box-shadow: 3px 3px 7px rgb(167 163 154 / 0.22), -3px -3px 7px rgb(255 255 255 / 0.94); transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seg-opt { position: relative; flex: 1; border: none; background: none; border-radius: 9999px; padding: 6px 8px; font-size: 14px; font-weight: 500; color: var(--soft, #505966); cursor: pointer; transition: color 200ms; } .ds-seg-opt:hover { color: var(--ink, #242a32); } .ds-seg-on, .ds-seg-on:hover { color: var(--accent-ink, #0645bb); font-weight: 600; } .ds-seg-opt:focus-visible { outline: 2px solid var(--focus, #0758e8); outline-offset: 3px; }"
     },
     {
       "name": "Mobile Tab Bar",
       "kind": "nav",
       "refersTo": "tab-bar",
-      "description": "Floating glass bar with a sliding well indicator.",
-      "html": "<nav class=\"ds-tabs\"><span class=\"ds-tabs-ind\"></span><button class=\"ds-tab ds-tab-on\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M2 12h6M16 12h6\"/></svg>Today</button><button class=\"ds-tab\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M6 3v18\"/><circle cx=\"6\" cy=\"6\" r=\"2.2\"/><circle cx=\"6\" cy=\"18\" r=\"2.2\"/><path d=\"M12 6h8M12 18h8M12 12h5\"/></svg>Line</button><button class=\"ds-tab\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 21V4M5 4h11l-2 4 2 4H5\"/></svg>Milestones</button><button class=\"ds-tab\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14\"/></svg>Problems</button></nav>",
-      "css": ".ds-tabs { position: relative; display: flex; max-width: 448px; padding: 6px; border-radius: 24px; background: color-mix(in srgb, var(--panel, #ffffff) 85%, transparent); backdrop-filter: blur(24px); box-shadow: var(--shadow-lift, 0 2px 6px rgb(0 0 0 / 0.06), 0 18px 40px -16px rgb(0 0 0 / 0.22)); font-family: 'Overpass Variable', system-ui, sans-serif; } .ds-tabs-ind { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4); border-radius: 18px; background: var(--well, #ebebf0); transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border: none; background: none; font-size: 11px; font-weight: 700; color: var(--soft, #6c6c72); cursor: pointer; transition: color 0.2s; } .ds-tab:hover, .ds-tab-on { color: var(--ink, #1c1c1e); } .ds-tab:focus-visible { outline: 2px solid var(--focus, #1c1c1e); outline-offset: 3px; border-radius: 10px; }"
+      "description": "Floating 28px glass bar with a sliding raised indicator; active label in cobalt ink.",
+      "html": "<nav class=\"ds-tabs\"><span class=\"ds-tabs-ind\"></span><button class=\"ds-tab ds-tab-on\">Today</button><button class=\"ds-tab\">Line</button><button class=\"ds-tab\">Milestones</button><button class=\"ds-tab\">Problems</button></nav>",
+      "css": ".ds-tabs { position: relative; display: flex; max-width: 448px; padding: 6px; border-radius: 28px; background: color-mix(in srgb, var(--panel, #f3f0ea) 90%, transparent); backdrop-filter: blur(24px); box-shadow: 8px 8px 20px rgb(167 163 154 / 0.3), -8px -8px 20px rgb(255 255 255 / 0.94), inset 0 0 0 1px rgb(255 254 251 / 0.9); font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-tabs-ind { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4); border-radius: 22px; background: var(--panel, #f3f0ea); box-shadow: 3px 3px 7px rgb(167 163 154 / 0.22), -3px -3px 7px rgb(255 255 255 / 0.94); transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab { position: relative; flex: 1; padding: 8px 0; border: none; background: none; font-size: 11px; font-weight: 600; color: var(--soft, #505966); cursor: pointer; transition: color 180ms; } .ds-tab-on { color: var(--accent-ink, #0645bb); } .ds-tab:focus-visible { outline: 2px solid var(--focus, #0758e8); outline-offset: 3px; border-radius: 12px; }"
     },
     {
       "name": "Sheet",
       "kind": "card",
       "refersTo": "sheet",
-      "description": "The one container: white 22px sheet with the ambient sheet shadow.",
+      "description": "The one container: a 26px panel raised by the paired sheet shadow and an edge hairline.",
       "html": "<div class=\"ds-sheet\"><p class=\"ds-sheet-title\">Next stop</p><p class=\"ds-sheet-body\">Fundamentals of OOP in Java; Working with Classes and Interfaces</p></div>",
-      "css": ".ds-sheet { background: var(--panel, #ffffff); border-radius: 22px; padding: 20px; box-shadow: var(--shadow, 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12)); font-family: 'Overpass Variable', system-ui, sans-serif; color: var(--ink, #1c1c1e); } .ds-sheet-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; } .ds-sheet-body { margin: 6px 0 0; font-size: 15px; line-height: 1.375; color: var(--soft, #6c6c72); }"
+      "css": ".ds-sheet { background: var(--panel, #f3f0ea); border-radius: 26px; padding: 20px; box-shadow: 6px 6px 14px rgb(167 163 154 / 0.25), -6px -6px 14px rgb(255 255 255 / 0.94), inset 0 0 0 1px rgb(255 254 251 / 0.9); font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; color: var(--ink, #242a32); } .ds-sheet-title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.025em; } .ds-sheet-body { margin: 6px 0 0; font-size: 15px; line-height: 1.375; color: var(--soft, #505966); }"
+    },
+    {
+      "name": "Logo Tile",
+      "kind": "custom",
+      "refersTo": "logo-tile",
+      "description": "40px cobalt launcher tile carrying a white line and station.",
+      "html": "<span class=\"ds-logo\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M3 12h18\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M3 12h9\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"4.6\" fill=\"#0758e8\" stroke=\"#fff\" stroke-width=\"2.6\"/></svg></span>",
+      "css": ".ds-logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--accent, #0758e8); box-shadow: 3px 5px 9px rgb(16 64 145 / 0.24), inset 1px 2px 3px rgb(150 209 255 / 0.55), inset -1px -2px 4px rgb(0 44 163 / 0.35); }"
     },
     {
       "name": "Check",
@@ -504,65 +148,45 @@
       "refersTo": "check",
       "description": "Things-style round check in the phase color; springs full and draws its tick when checked.",
       "html": "<div class=\"ds-checks\"><button class=\"ds-check\" role=\"checkbox\" aria-checked=\"false\" style=\"--c:#e8710a\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><button class=\"ds-check ds-check-on\" role=\"checkbox\" aria-checked=\"true\" style=\"--c:#2563c9\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button></div>",
-      "css": ".ds-checks { display: flex; gap: 16px; } .ds-check { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border: none; border-radius: 9999px; background: transparent; box-shadow: inset 0 0 0 2px var(--c); cursor: pointer; transition: background-color 0.15s, transform 0.42s cubic-bezier(0.34, 1.8, 0.64, 1); } .ds-check svg { opacity: 0; } .ds-check:hover { background: color-mix(in srgb, var(--c) 14%, transparent); } .ds-check-on { background: var(--c); } .ds-check-on:hover { background: var(--c); } .ds-check-on svg { opacity: 1; } .ds-check:active { transform: scale(0.86); } .ds-check:focus-visible { outline: 2px solid var(--focus, #1c1c1e); outline-offset: 3px; }"
+      "css": ".ds-checks { display: flex; gap: 16px; } .ds-check { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border: none; border-radius: 9999px; background: transparent; box-shadow: inset 0 0 0 2px var(--c); cursor: pointer; transition: background-color 150ms, transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); } .ds-check svg { opacity: 0; } .ds-check:hover { background: color-mix(in srgb, var(--c) 14%, transparent); } .ds-check-on, .ds-check-on:hover { background: var(--c); } .ds-check-on svg { opacity: 1; } .ds-check:active { transform: scale(0.92); } .ds-check:focus-visible { outline: 2px solid var(--focus, #0758e8); outline-offset: 3px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Metro Line",
-    "overview": "The whole program is one transit line drawn across the top of the app. Phases are colored line segments, days are stops, assessments are stations, and a small dark train with a yellow halo marks where you are. Everything else (rings, checklists, milestones, problem log) sits below the line on quiet rounded sheets and borrows its color from the phase you are in.\n\nThe craft bar is Apple Fitness and Things 3: a cool off-white ground with white sheets in light mode, true black with graphite sheets in dark mode, one sans family set heavy for headlines and numbers, round Things-style checks, and Fitness-style concentric rings. Density is calm: one column on phones, a 232px sidebar plus a two-column content grid on laptops, 36px between sections.\n\nMotion is the reward layer. The train glides to today on load, rings sweep closed, counts roll up, checks fill with a spring and draw their tick, and finishing a day fires a confetti burst in the phase color while the train hops to the next stop. Reduced motion removes all of it and lands on final states.",
+    "northStar": "The Metro Line, in Anda's soft relief",
+    "overview": "The whole program is one transit line drawn across the top of the Today view. Phases are colored line segments, days are stops, assessments are stations, and a small cobalt train with a warm lamp and a pale-blue halo marks where you are. Everything else sits below the line on softly raised ivory sheets and borrows its hue from the phase you are in.\n\nThe visual world is the user's own system, Anda Soft / System: ivory paper, surfaces lifted by a paired light-and-dark shadow, fields and tracks pressed into the paper, one cobalt for every action and selection, charcoal type in Plus Jakarta Sans. Dark mode is Anda's charcoal night: the same relief turned down, never black.\n\nMotion is the reward layer. The train glides to today on load, rings sweep closed, counts roll up, checks fill with a spring and draw their tick, and finishing a day fires a burst in the phase color while the train hops to the next stop. Reduced motion removes all of it and lands on final states.",
     "keyCharacteristics": [
-      "The metro line is the hero of the first viewport; nothing competes with it for saturation.",
-      "Seven phase colors carry all wayfinding; neutrals carry everything else.",
-      "Ink-filled buttons, well-filled secondary controls, white sheets with a whisper shadow.",
-      "Heavy Overpass (800) for headlines and figures, tabular numerals everywhere.",
+      "The metro line is the hero of the first viewport; the charcoal headline above it names the next station, underlined in that station's phase color.",
+      "Seven phase colors carry all wayfinding; cobalt carries all action and selection; warm neutrals carry everything else.",
+      "Raised surfaces (sheets, pills, controls) and pressed surfaces (fields, tracks, today's cell) are the only two depths at rest.",
+      "Plus Jakarta Sans at 700 for headlines and figures, tabular numerals everywhere.",
       "Spring and expo-out motion on every state change that means progress."
     ],
     "rules": [
-      {
-        "name": "The Phase Owns the Hue Rule",
-        "body": "A saturated color on screen names a phase. Day sheets, checks, labels, banners, and the Today ring take the color of the day's phase; nothing picks a hue for decoration.",
-        "section": "colors"
-      },
-      {
-        "name": "The Tint, Don't Invent Rule",
-        "body": "Softer variants are `color-mix` tints of the phase color at the fixed steps above, never new hex values.",
-        "section": "colors"
-      },
-      {
-        "name": "The Ink Acts Rule",
-        "body": "Primary actions are ink on paper text. Color marks progress; ink marks what you can press next.",
-        "section": "colors"
-      },
-      {
-        "name": "The Weight Carries It Rule",
-        "body": "Hierarchy comes from weight (400 / 600 / 700 / 800) and size inside one family. No second typeface.",
-        "section": "typography"
-      },
-      {
-        "name": "The Departures Board Rule",
-        "body": "Every count, date and figure uses tabular numerals and rolls up to its value rather than appearing.",
-        "section": "typography"
-      },
-      {
-        "name": "The Float Earns Glass Rule",
-        "body": "Blur and the lift shadow belong to things that hover over scrolling content. Resting sheets get the sheet shadow and nothing more.",
-        "section": "elevation"
-      }
+      { "name": "The One Cobalt Rule", "body": "Cobalt is the only action and selection color. Anything you can press next, or anything currently chosen, is cobalt fill or cobalt ink. Phases never act; cobalt never names a phase.", "section": "colors" },
+      { "name": "The Phase Owns the Hue Rule", "body": "Any other saturated color names a phase or a status token. Components read a token or a phase, never a hard-coded hex.", "section": "colors" },
+      { "name": "The Tint, Don't Invent Rule", "body": "Softer phase variants are `color-mix` tints at 12%, 16%, 22% or 26%, never new hex values.", "section": "colors" },
+      { "name": "The Seven Hundred Ceiling Rule", "body": "700 is the heaviest weight. Emphasis beyond that comes from size, tracking and the phase underline, not from 800 or a second face.", "section": "typography" },
+      { "name": "The Departures Board Rule", "body": "Every count, date and figure uses tabular numerals and rolls up to its value rather than appearing.", "section": "typography" },
+      { "name": "The Raised Acts, Pressed Holds Rule", "body": "Things you read or press are raised; things that hold a value (fields, tracks, the current cell) are pressed. A selection indicator is a raised piece sliding inside a pressed or bare track.", "section": "elevation" },
+      { "name": "The Float Earns Glass Rule", "body": "Backdrop blur and the lift shadow belong only to things that hover over scrolling content. Resting sheets get the sheet shadow and nothing more.", "section": "elevation" }
     ],
     "dos": [
-      "**Do** take every saturated color from the phase of the thing shown, and derive softer variants as `color-mix` tints at 14-16%, 18%, 24% or 30%.",
-      "**Do** use ink-filled 14px-radius buttons for the one primary action in a sheet and well-filled ones for the alternative.",
-      "**Do** put content on 22px panel sheets with the sheet shadow, 20px padding and 36px between sections.",
-      "**Do** set headlines and figures in Overpass 800 with negative tracking and tabular numerals, and roll counts up rather than snapping them.",
-      "**Do** animate progress with expo-out (`cubic-bezier(0.16, 1, 0.3, 1)`) and springs on checks, and land every animation on its final state under reduced motion.",
-      "**Do** keep the metro line full width at the top of the Today view, with the train halo in signal yellow as the only pulsing element."
+      "**Do** make every primary action and every selection cobalt (fill with the bevel, or cobalt-ink text on a raised piece), and nothing else cobalt.",
+      "**Do** build surfaces from the two depths: `raised` / `.sheet` for things you read or press, `pressed` for fields, tracks and the current cell.",
+      "**Do** keep status pills raised and neutral, with the tone in the icon and the words.",
+      "**Do** take every other saturated color from the phase of the thing shown, as solid or as `color-mix` tints at 12%, 16%, 22% or 26%.",
+      "**Do** set the hero in charcoal Plus Jakarta Sans 700 with the station name underlined in its phase color, and roll counts up rather than snapping them.",
+      "**Do** keep dark mode as Anda's charcoal night (#1b2027 paper, #232931 panels, darker wells) with the same relief turned down.",
+      "**Do** animate progress with expo-out and springs on checks, and land every animation on its final state under reduced motion."
     ],
     "donts": [
-      "**Don't** introduce a second typeface or a non-phase accent color for decoration.",
-      "**Don't** use signal yellow for anything but \"now\" (the train, today's marker, selection, confetti).",
-      "**Don't** fire more than one confetti burst per completion, or burst on anything that is not a completion.",
+      "**Don't** use a phase color, ink, or a status color as an action fill.",
+      "**Don't** tint a status pill's background or color its text; a pill's tone is its icon.",
+      "**Don't** draw flat bordered cards or use a single drop shadow; relief is always the paired light/dark shadow plus the edge hairline.",
+      "**Don't** go pure black in dark mode, or above weight 700, or introduce a second typeface.",
+      "**Don't** use signal blue or the lamp for anything but \"now\" (the train, its halo, selection, bursts).",
       "**Don't** put blur or the lift shadow on resting sheets; they belong to floating chrome.",
-      "**Don't** fill a day sheet with equal-weight dashboard cards; one sheet per job, with the metro line above them."
+      "**Don't** fire more than one burst per completion, or burst on anything that is not a completion."
     ]
   }
 }

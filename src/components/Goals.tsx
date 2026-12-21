@@ -10,10 +10,17 @@ import { Count, Icon, Pill, Segmented, icons } from "./ui";
 const ORDER: GoalStatus[] = ["Not started", "In progress", "Done"];
 const OK = "var(--ok)";
 const PROGRESS = "var(--progress)";
-const LOOK: Record<GoalStatus, React.CSSProperties> = {
-  "Not started": { background: "var(--well)", color: "var(--soft)" },
-  "In progress": { background: `color-mix(in srgb, ${PROGRESS} 16%, transparent)`, color: PROGRESS },
-  Done: { background: `color-mix(in srgb, ${OK} 18%, transparent)`, color: OK },
+/** Anda status pill: raised and neutral; the state is in the mark and the words. */
+const MARK: Record<GoalStatus, React.ReactNode> = {
+  "Not started": <span className="size-2.5 rounded-full" style={{ boxShadow: "inset 0 0 0 1.5px var(--faint)" }} />,
+  "In progress": (
+    <span className="size-2.5 rounded-full" style={{ background: `conic-gradient(${PROGRESS} 0 50%, transparent 0)`, boxShadow: `inset 0 0 0 1.5px ${PROGRESS}` }} />
+  ),
+  Done: (
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke={OK} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  ),
 };
 const FILTERS = ["Open", "Done", "All"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -176,14 +183,9 @@ function Row({
       <button
         onClick={(e) => set(g.id, ORDER[(ORDER.indexOf(s) + 1) % ORDER.length], e.currentTarget)}
         aria-label={`${g.title}: ${s}. Change status`}
-        className="col-start-2 mt-0.5 flex items-center gap-1.5 justify-self-start whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition-[background-color,color] duration-300 sm:col-start-3"
-        style={LOOK[s]}
+        className="col-start-2 mt-0.5 flex items-center gap-1.5 raised justify-self-start whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold text-ink transition-[background-color,color] duration-300 sm:col-start-3"
       >
-        {s === "Done" && (
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-        )}
+        {MARK[s]}
         {s}
       </button>
     </li>
