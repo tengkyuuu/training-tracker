@@ -216,7 +216,7 @@ export function Reminders({ sync }: { sync: Sync }) {
           <button
             onClick={turnOn}
             disabled={busy}
-            className="mt-3 w-full rounded-[14px] cobalt py-3 font-bold transition-transform active:scale-[0.98] disabled:opacity-50"
+            className="mt-3 w-full rounded-[14px] cobalt py-3 font-bold transition-transform active:scale-[0.98]"
           >
             {busy ? "Turning on…" : "Turn on reminders"}
           </button>

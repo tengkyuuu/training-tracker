@@ -191,7 +191,7 @@ export default function Problems({
               ref={submitRef}
               type="submit"
               disabled={!name.trim()}
-              className="w-full rounded-[14px] cobalt py-3.5 text-[16px] font-bold transition-[opacity,transform] active:scale-[0.98] disabled:opacity-25"
+              className="w-full rounded-[14px] cobalt py-3.5 text-[16px] font-bold transition-[opacity,transform] active:scale-[0.98]"
             >
               Log problem
             </button>

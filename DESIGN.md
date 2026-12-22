@@ -182,8 +182,8 @@ Motion is the reward layer. The train glides to today on load, rings sweep close
 Anda's warm ivory neutrals with a single cobalt action color, a seven-color transit palette for phases, and a pale signal blue plus a warm lamp for "you are here".
 
 ### Primary
-- **Cobalt** (`accent` #0758e8, hover `accent-deep` #0645bb): the one action and selection color. Primary buttons, selected result chips, the logo tile, the train body, the caret, the focus ring (`--focus`). Cobalt fills always carry the Anda bevel (`--shadow-accent`: a soft blue drop plus an inner highlight and inner shade). Dark mode uses #2f6ff0 / #1f5bd6.
-- **Cobalt Ink** (`accent-ink` #0645bb, dark #8dbeff): cobalt as text. Selected nav items, the segmented thumb's label, secondary buttons, inline links ("Review"), today's weekday letter.
+- **Cobalt** (`accent` #0758e8, hover `accent-deep` #0645bb): the one action and selection color. Primary buttons, selected result chips, the logo tile, the train body, the caret, the focus ring (`--focus`). Cobalt fills always carry the Anda bevel (`--shadow-accent`: a soft blue drop plus an inner highlight and inner shade). Dark mode uses #2b6bef / #1f5bd6.
+- **Cobalt Ink** (`accent-ink` #0645bb, dark #94c3ff): cobalt as text. Selected nav items, the segmented thumb's label, secondary buttons, inline links ("Review"), today's weekday letter.
 - **Cobalt Soft** (`accent-soft` #e5edfa, dark 14% signal): reserved tint for cobalt-on-surface washes.
 
 ### Secondary
@@ -194,17 +194,20 @@ Anda's warm ivory neutrals with a single cobalt action color, a seven-color tran
 - **Lamp** (`lamp` #f2c14e): the train's headlamp only. The one warm note in the chrome.
 
 ### Neutral
-- **Ivory Paper** (`paper` #f4f1ea): app ground; dark #1b2027.
-- **Panel** (`panel` #f3f0ea): every raised surface (sheets, pills, chips, nav indicators, dialog); dark #232931. Panel sits almost on paper's value: the shadow, not a tone step, makes it a surface.
-- **Raised** (`raised` #f9f7f3): the segmented-control thumb, one notch lighter than panel; dark #2e353f.
-- **Charcoal Ink** (`ink` #242a32): all primary text, the hero headline, terminus bars, station names; dark #eeece7.
-- **Soft** (`soft` #505966): secondary text, unselected tabs and chips, placeholders; dark #a3abb6.
-- **Faint** (`faint` #9299a3): habit bullets, rest-day numerals, the scrollbar thumb, the Line ring's track; dark #6b7481.
-- **Rule** (`rule` #e3dfd6): 1px dividers inside sheets and the dashed empty-state border; dark #323a45.
-- **Well** (`well` #ecebe9): the fill of every pressed surface; dark #181c22 (darker than paper, so wells read as sunk in both modes).
+- **Ivory Paper** (`paper` #f4f1ea): app ground; dark #14171c.
+- **Panel** (`panel` #f3f0ea): every raised surface (sheets, pills, chips, nav indicators, dialog); dark #20252c. Panel sits almost on paper's value: the shadow, not a tone step, makes it a surface.
+- **Raised** (`raised` #f9f7f3): the segmented-control thumb, one notch lighter than panel; dark #37404c.
+- **Charcoal Ink** (`ink` #242a32): all primary text, the hero headline, terminus bars, station names; dark #f1efea.
+- **Soft** (`soft` #505966): secondary text, unselected tabs and chips, placeholders; dark #b0b8c3.
+- **Faint** (`faint` #9299a3): habit bullets, rest-day numerals, the scrollbar thumb, the Line ring's track; dark #7a8492.
+- **Rule** (`rule` #e3dfd6): 1px dividers inside sheets and the dashed empty-state border; dark #353d48.
+- **Well** (`well` #ecebe9): the fill of every pressed surface; dark #171b20 (darker than panel, so wells read as sunk in both modes).
 - **Edge** (`--edge`, 90% ivory-white; dark 4.5% white): the 1px inset hairline on every raised surface.
 - **Danger** (`danger` #b53e36): missed-stop dot, "Past due", delete actions, overdue flags; dark #f0857c.
 - **On Color** (`on-color` #ffffff): text and ticks on cobalt or phase fills.
+
+### Dark mode
+Set by `data-theme` on `<html>`, from the saved choice (sun/moon button, or Light / Dark / System in the profile sheet) or the system. The seven line colors are tokens (`--line-java`, `--line-codility` and so on) with brighter dark values: java #ff9a4a, codility #ff7482, spring #55cf8c, micro #3cc7c4, fed #6fa8ff, react #b196ff, ai #aab4c3. Marks on top of a line color use `--on-phase` (white on ivory, charcoal at night). Unfilled rings and bars use `track()`: tinted on ivory, near neutral on charcoal, so they never turn brown.
 
 ### Status
 Muted, Anda-tuned values, each darker in light mode for contrast on ivory and brighter in dark.
@@ -299,7 +302,7 @@ Raised and soft, pressed rather than hovered.
 - **Inline notes:** the day sheet's notes textarea is borderless and transparent, separated only by a rule.
 
 ### Navigation
-- **Logo:** a 40px `cobalt` tile at 13px radius carrying a white line and station glyph, beside "Training Line" (18px 700) and a 12px soft subline.
+- **Logo:** a 40px `cobalt` tile at 13px radius carrying the white mark (public/mark.png) glyph, beside "Training Line" (18px 700) and a 12px soft subline.
 - **Desktop sidebar:** 44px pill rows (22px stroke icon, 15px label); a single `raised` pill indicator slides between rows over 500ms expo-out; the active row is 600 cobalt ink with a thicker icon stroke, others 500 soft. Number-key hints appear on hover.
 - **Mobile:** a floating tab bar (28px radius, 90% panel, xl blur, lift shadow) of four equal columns (icon over 11px label); a `raised` 22px indicator slides behind the active tab, whose label turns cobalt ink.
 - **Segmented control:** a `pressed` pill track with a `raised` pill thumb sliding over 300ms; selected label 600 cobalt ink, others 500 soft.
@@ -343,7 +346,7 @@ All reasoning lives in `src/lib/insights.ts` (pure functions), so every screen g
 - **Do** keep status pills raised and neutral, with the tone in the icon and the words.
 - **Do** take every other saturated color from the phase of the thing shown, as solid or as `color-mix` tints at 12%, 16%, 22% or 26%.
 - **Do** set the hero in charcoal Plus Jakarta Sans 700 with the station name underlined in its phase color, and roll counts up rather than snapping them.
-- **Do** keep dark mode as Anda's charcoal night (#1b2027 paper, #232931 panels, darker wells) with the same relief turned down.
+- **Do** keep dark mode as Anda's charcoal night (#14171c paper, #20252c panels, darker wells) with the same relief turned down.
 - **Do** animate progress with expo-out and springs on checks, and land every animation on its final state under reduced motion.
 
 ### Don't:

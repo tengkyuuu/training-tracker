@@ -12,6 +12,8 @@ A small tracker for my 13-week BED Java + FED React training. The whole program 
 - **Sync:** turn it on under Sync & backup and scan the QR code with your other device. No account: a private code links them, and changes merge per checkmark, so edits on two devices never overwrite each other
 - **Reminders:** with sync on, turn them on under Sync & backup. A morning note with today's plan (or catch-up, or "timed mock today"), an evening nudge only if today still has open tasks, and a Sunday summary of your week. On iPhone, install the app first
 - **Week review:** tap **Review** next to This week on Today. Stops, tasks, problems and mocks for the week, what went well, what slipped, and the focus for next week, plus an optional AI coach note
+- **Profile:** tap the avatar to add your photo, name, role, team, location and a short note. It syncs with your progress when sync is on; photos are cropped and shrunk on your device first
+- **Light and dark:** the sun/moon button switches themes on this device; the profile sheet also has System
 - **Install:** add it to your home screen or dock; it opens full screen and works offline
 - **Shortcuts:** on a laptop, keys 1 to 4 switch sections
 

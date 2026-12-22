@@ -17,13 +17,13 @@ export type Day = {
 };
 
 export const PHASES: { name: Phase; color: string }[] = [
-  { name: "Java Core", color: "#e8710a" },
-  { name: "Codility", color: "#d62839" },
-  { name: "Spring", color: "#2a9d5c" },
-  { name: "Microservices", color: "#0e8c8c" },
-  { name: "FED Core", color: "#2563c9" },
-  { name: "React", color: "#7b4bd1" },
-  { name: "AI + Comms", color: "#7a8291" },
+  { name: "Java Core", color: "var(--line-java)" },
+  { name: "Codility", color: "var(--line-codility)" },
+  { name: "Spring", color: "var(--line-spring)" },
+  { name: "Microservices", color: "var(--line-micro)" },
+  { name: "FED Core", color: "var(--line-fed)" },
+  { name: "React", color: "var(--line-react)" },
+  { name: "AI + Comms", color: "var(--line-ai)" },
 ];
 
 /** Practice problems are Codility prep, so they wear the Codility phase color. */
@@ -31,9 +31,13 @@ export const PROBLEMS_COLOR = PHASES.find((p) => p.name === "Codility")!.color;
 
 /** Celebration colors pulled from the system: the moment's own hue plus signal yellow. */
 export const SIGNAL = "var(--signal)";
-export const ON_COLOR = "var(--on-color)";
+export const ON_COLOR = "var(--on-phase)";
 
-export const tint =(c: string, pct = 14) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
+/** A quiet wash of a color. The base keeps washes from going muddy on charcoal. */
+export const tint = (c: string, pct = 14) => `color-mix(in srgb, ${c} ${pct}%, var(--track-base))`;
+
+/** The unfilled part of a progress bar or ring: tinted on ivory, near neutral on charcoal. */
+export const track = (c: string) => `color-mix(in srgb, ${c} var(--track-pct), var(--track-base))`;
 
 export const phaseStyle = (p: Phase) => PHASES.find((x) => x.name === p)!;
 

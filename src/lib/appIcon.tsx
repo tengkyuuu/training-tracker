@@ -1,27 +1,21 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
+// read once at build: the icon routes are prerendered, so the server never needs this file
+const mark = readFileSync(join(process.cwd(), "public/mark.png"), "base64");
+
 /**
- * The app icon, in Anda's launcher style: a cobalt tile carrying an ivory line and station.
- * Full-bleed so it also works as a maskable icon (everything sits inside the central safe zone).
+ * The app icon: the white mark (public/mark.png) on Anda's cobalt tile. Full-bleed, with the
+ * mark inside the central safe zone, so it also works as a maskable icon.
  */
 export function appIcon(px: number) {
-  const bar = Math.round(px * 0.18);
-  const ring = Math.round(px * 0.42);
+  const size = Math.round(px * (px <= 32 ? 0.8 : 0.6));
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#0758e8" }}>
-        <div style={{ position: "absolute", left: px * 0.14, width: px * 0.72, height: bar, borderRadius: bar, background: "rgba(244, 241, 234, 0.5)", display: "flex" }} />
-        <div style={{ position: "absolute", left: px * 0.14, width: px * 0.36, height: bar, borderRadius: bar, background: "#f4f1ea", display: "flex" }} />
-        <div
-          style={{
-            width: ring,
-            height: ring,
-            borderRadius: ring,
-            background: "#0758e8",
-            border: `${Math.round(px * 0.075)}px solid #f4f1ea`,
-            display: "flex",
-          }}
-        />
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        <img src={`data:image/png;base64,${mark}`} width={size} height={size} />
       </div>
     ),
     { width: px, height: px },

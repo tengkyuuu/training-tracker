@@ -178,7 +178,7 @@ export function Rings({
         const { r, C } = geo[i];
         return (
           <g key={ring.label} fill="none" strokeWidth={stroke}>
-            <circle cx={c} cy={c} r={r} stroke={`color-mix(in srgb, ${ring.color} 16%, transparent)`} />
+            <circle cx={c} cy={c} r={r} stroke={`color-mix(in srgb, ${ring.color} var(--track-pct), var(--track-base))`} />
             {ring.segments ? (
               <>
                 {ring.segments.map((s, j) => (
@@ -243,7 +243,7 @@ export function Bar({ parts, height = 8 }: { parts: { color: string; share: numb
           key={i}
           title={p.label}
           className="relative h-full overflow-hidden rounded-full"
-          style={{ flexGrow: p.share, flexBasis: 0, background: `color-mix(in srgb, ${p.color} 16%, transparent)` }}
+          style={{ flexGrow: p.share, flexBasis: 0, background: `color-mix(in srgb, ${p.color} var(--track-pct), var(--track-base))` }}
         >
           <div
             className="absolute inset-0 origin-left rounded-full transition-transform duration-700 ease-out-expo will-change-transform"

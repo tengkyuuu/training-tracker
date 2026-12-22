@@ -6,7 +6,7 @@
  * Dark mode is Anda's charcoal night: same relief, turned down.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --paper: #f4f1ea;
   --panel: #f3f0ea;
   --raised: #f9f7f3;
@@ -28,6 +28,20 @@
   --on-color: #ffffff;
   --signal: #65aaff;
   --lamp: #f2c14e;
+  /* the seven line colors, tuned per theme */
+  --line-java: #e8710a;
+  --line-codility: #d62839;
+  --line-spring: #2a9d5c;
+  --line-micro: #0e8c8c;
+  --line-fed: #2563c9;
+  --line-react: #7b4bd1;
+  --line-ai: #7a8291;
+  --on-phase: #ffffff;
+  --track-base: transparent;
+  --track-pct: 16%;
+  --line-pct: 22%;
+  --line-base: var(--paper);
+  --dot: rgb(36 42 50 / 0.3);
   --shadow-soft: 3px 3px 7px rgb(167 163 154 / 0.22), -3px -3px 7px rgb(255 255 255 / 0.94);
   --shadow: 6px 6px 14px rgb(167 163 154 / 0.25), -6px -6px 14px rgb(255 255 255 / 0.94);
   --shadow-lift: 8px 8px 20px rgb(167 163 154 / 0.3), -8px -8px 20px rgb(255 255 255 / 0.94);
@@ -37,34 +51,47 @@
   --scrim: rgb(36 42 50 / 0.36);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1b2027;
-    --panel: #232931;
-    --raised: #2e353f;
-    --ink: #eeece7;
-    --soft: #a3abb6;
-    --faint: #6b7481;
-    --rule: #323a45;
-    --well: #181c22;
-    --edge: rgb(255 255 255 / 0.045);
-    --focus: #65aaff;
-    --danger: #f0857c;
-    --ok: #6ccb94;
-    --warn: #e3b25c;
-    --progress: #65aaff;
-    --accent: #2f6ff0;
-    --accent-deep: #1f5bd6;
-    --accent-ink: #8dbeff;
-    --accent-soft: rgb(101 170 255 / 0.14);
-    --shadow-soft: 3px 3px 8px rgb(0 0 0 / 0.38), -2px -2px 6px rgb(255 255 255 / 0.03);
-    --shadow: 6px 6px 16px rgb(0 0 0 / 0.42), -5px -5px 14px rgb(255 255 255 / 0.03);
-    --shadow-lift: 10px 10px 26px rgb(0 0 0 / 0.55), -6px -6px 18px rgb(255 255 255 / 0.03);
-    --inset: inset 3px 3px 7px rgb(0 0 0 / 0.45), inset -2px -2px 6px rgb(255 255 255 / 0.04);
-    --shadow-accent: 3px 5px 12px rgb(0 0 0 / 0.4), inset 1px 2px 3px rgb(150 209 255 / 0.4),
-      inset -1px -2px 4px rgb(0 30 120 / 0.4);
-    --scrim: rgb(8 10 14 / 0.6);
-  }
+/* The theme script in layout.tsx sets data-theme from the saved choice or the system. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #14171c;
+  --panel: #20252c;
+  --raised: #37404c;
+  --ink: #f1efea;
+  --soft: #b0b8c3;
+  --faint: #7a8492;
+  --rule: #353d48;
+  --well: #171b20;
+  --edge: rgb(255 255 255 / 0.07);
+  --focus: #7db6ff;
+  --danger: #ff8f86;
+  --ok: #63d195;
+  --warn: #f0bd62;
+  --progress: #7db6ff;
+  --accent: #2b6bef;
+  --accent-deep: #1f5bd6;
+  --accent-ink: #94c3ff;
+  --accent-soft: rgb(125 182 255 / 0.16);
+  --signal: #7db6ff;
+  --line-java: #ff9a4a;
+  --line-codility: #ff7482;
+  --line-spring: #55cf8c;
+  --line-micro: #3cc7c4;
+  --line-fed: #6fa8ff;
+  --line-react: #b196ff;
+  --line-ai: #aab4c3;
+  --on-phase: #14171c;
+  --track-base: rgb(255 255 255 / 0.1);
+  --track-pct: 6%;
+  --line-pct: 14%;
+  --line-base: #39424e;
+  --dot: rgb(241 239 234 / 0.5);
+  --shadow-soft: 2px 3px 8px rgb(0 0 0 / 0.36);
+  --shadow: 4px 8px 20px rgb(0 0 0 / 0.32);
+  --shadow-lift: 6px 14px 34px rgb(0 0 0 / 0.55);
+  --inset: inset 2px 2px 6px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  --shadow-accent: 2px 4px 12px rgb(0 0 0 / 0.35), inset 0 1px 1px rgb(190 220 255 / 0.35);
+  --scrim: rgb(5 7 10 / 0.66);
 }
 
 @theme inline {
@@ -86,6 +113,7 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-on-color: var(--on-color);
+  --color-on-phase: var(--on-phase);
   --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -107,6 +135,12 @@
   box-shadow: var(--shadow-accent);
   &:hover:not(:disabled) {
     background-color: var(--accent-deep);
+  }
+  &:disabled {
+    background-color: var(--well);
+    color: var(--soft);
+    box-shadow: var(--inset);
+    cursor: not-allowed;
   }
 }
 

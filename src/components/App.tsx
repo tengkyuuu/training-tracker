@@ -6,6 +6,8 @@ import { todayKey, useStore, type Mock, type Part, type Problem } from "@/lib/st
 import { activeMock, isMockText, taskMinutes, topicOf, type Pick } from "@/lib/mock";
 import { MockCard, MockRunner, MockSetup } from "./Mock";
 import { CODE_RE, normalizeCode } from "@/lib/sync";
+import { Avatar, ProfileSheet, ThemeButton } from "./Profile";
+import { syncTheme } from "@/lib/theme";
 import { JoinPrompt, SyncButton, SyncSheet } from "./SyncSheet";
 import { WeekReview } from "./WeekReview";
 import { gsap, reducedMotion, useGSAP } from "@/lib/motion";
@@ -42,20 +44,17 @@ function Icon({ children, bold }: { children: React.ReactNode; bold?: boolean })
   );
 }
 
-/** Anda-style launcher tile: a raised cobalt square carrying an ivory line and station. */
+/** Anda-style launcher tile: a raised cobalt square carrying the white mark. */
 function Logo() {
   return (
     <span className="flex items-center gap-3">
       <span className="cobalt grid size-10 place-items-center rounded-[13px]">
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
-          <path d="M3 12h18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
-          <path d="M3 12h9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="12" cy="12" r="4.6" fill="var(--accent)" stroke="currentColor" strokeWidth="2.6" />
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mark.png" alt="" width={26} height={26} />
       </span>
       <span className="leading-tight">
         <span className="block text-[18px] font-bold tracking-[-0.03em]">Training Line</span>
-        <span className="block text-[12px] font-medium text-soft">BED Java + FED React</span>
+        <span className="hidden text-[12px] font-medium text-soft sm:block">BED Java + FED React</span>
       </span>
     </span>
   );
@@ -72,11 +71,13 @@ export default function App() {
   const [mockSetup, setMockSetup] = useState(false);
   const [mockOpen, setMockOpen] = useState(true);
   const [review, setReview] = useState(false);
+  const [profile, setProfile] = useState(false);
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setToday(todayKey());
+    syncTheme();
     const saved = sessionStorage.getItem("tab") as Tab | null;
     if (saved) setTab(saved);
 
@@ -185,7 +186,7 @@ export default function App() {
   // laptop shortcuts: 1 to 4 switch sections
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || menu || mockSetup || (active && mockOpen)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || menu || profile || mockSetup || (active && mockOpen)) return;
       const t = e.target as HTMLElement;
       if (t.closest("input, textarea, select, [contenteditable]")) return;
       const n = Number(e.key);
@@ -233,13 +234,37 @@ export default function App() {
           })}
         </nav>
         <SyncButton sync={sync} onClick={() => setMenu(true)} />
+        <div className="mt-2 flex items-center gap-2 border-t border-rule pt-4">
+          <button
+            onClick={() => setProfile(true)}
+            aria-label={state.profile.name ? `Your profile, ${state.profile.name}` : "Set up your profile"}
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-full py-1.5 pl-2 pr-3 text-left hover:bg-panel"
+          >
+            <Avatar profile={state.profile} size={40} />
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-[15px] font-semibold">{state.profile.name || "Your profile"}</span>
+              <span className="block truncate text-[12px] font-medium text-soft">{state.profile.role || "Add your photo"}</span>
+            </span>
+          </button>
+          <ThemeButton />
+        </div>
       </aside>
 
       <div className="px-4 pb-36 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:px-0 lg:pb-16 lg:pt-10">
         {/* mobile header */}
         <div className="flex items-center justify-between px-1 pb-5 lg:hidden">
           <Logo />
-          <SyncButton compact sync={sync} onClick={() => setMenu(true)} />
+          <div className="flex items-center gap-2">
+            <SyncButton compact sync={sync} onClick={() => setMenu(true)} />
+            <ThemeButton />
+            <button
+              onClick={() => setProfile(true)}
+              aria-label={state.profile.name ? `Your profile, ${state.profile.name}` : "Set up your profile"}
+              className="rounded-full"
+            >
+              <Avatar profile={state.profile} size={40} />
+            </button>
+          </div>
         </div>
 
         <main ref={main}>
@@ -337,6 +362,15 @@ export default function App() {
             setReview(false);
             setMenu(true);
           }}
+        />
+      )}
+      {profile && (
+        <ProfileSheet
+          state={state}
+          today={today}
+          synced={!!sync.code}
+          change={(patch) => update((s) => ({ ...s, profile: { ...s.profile, ...patch } }))}
+          close={() => setProfile(false)}
         />
       )}
       {menu && <SyncSheet state={state} replace={replace} sync={sync} close={() => setMenu(false)} />}

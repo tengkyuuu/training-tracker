@@ -41,13 +41,19 @@ export type Mock = {
   saved: boolean;
 };
 
+/** Who this tracker belongs to. Every field is optional; the photo is a small data URL. */
+export type Profile = { name?: string; role?: string; team?: string; location?: string; about?: string; photo?: string };
+
 export type State = {
   checks: Record<string, Partial<Record<Part, boolean>>>;
   notes: Record<string, string>;
   goals: Record<string, GoalStatus>;
   problems: Problem[];
   mocks: Record<string, Mock>;
+  profile: Profile;
 };
+
+export type Progress = Omit<State, "profile"> & { profile?: Profile };
 
 /** v1: the plain state (still written, so an older build can read it). v2: the sync doc. */
 const KEY = "training-tracker:v1";
@@ -234,7 +240,8 @@ export function useStore() {
     disconnect: engine.disconnect,
     now: () => void engine.syncNow(),
   };
-  const replace = (s: State) => engine.update(() => ({ ...EMPTY_STATE, ...s }));
+  // a backup from before profiles existed (or an erase) leaves the profile alone
+  const replace = (s: Progress) => engine.update((prev) => ({ ...EMPTY_STATE, profile: prev.profile, ...s }));
 
   return { state, ready, update: engine.update, replace, sync };
 }

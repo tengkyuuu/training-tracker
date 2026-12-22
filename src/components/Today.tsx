@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ASSESSMENTS, DAYS, END, HABITS, ON_COLOR, PHASES, PROBLEMS_COLOR, SIGNAL, START, phaseStyle, tint, type Day, type Phase } from "@/lib/plan";
+import { ASSESSMENTS, DAYS, END, HABITS, ON_COLOR, PHASES, PROBLEMS_COLOR, SIGNAL, START, phaseStyle, tint, track, type Day, type Phase } from "@/lib/plan";
 import { daysBetween, fmt, type Part, type State } from "@/lib/store";
 import { DUR, EASE, burst, gsap, reducedMotion, useGSAP } from "@/lib/motion";
 import {
@@ -454,7 +454,7 @@ function ReadinessCard({ state, today, goPhase }: { state: State; today: string;
                   {part.done}/{part.total}
                 </span>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full" style={{ background: tint(color, 16) }}>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full" style={{ background: track(color) }}>
                 <div
                   className="h-full origin-left rounded-full transition-transform duration-700 ease-out-expo will-change-transform"
                   style={{ background: color, transform: `scaleX(${part.total ? part.done / part.total : 0})` }}
@@ -569,7 +569,7 @@ export function DayDetail({
       was.current = done;
       const banner = root.current!.querySelector(".complete");
       if (done) {
-        burst(root.current!.querySelector(".celebrate"), [color, SIGNAL, ON_COLOR, color], "big");
+        burst(root.current!.querySelector(".celebrate"), [color, SIGNAL, "var(--on-color)", color], "big");
         if (banner && !reducedMotion()) {
           gsap
             .timeline()

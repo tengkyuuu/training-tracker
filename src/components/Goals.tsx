@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GOALS, PHASES, SIGNAL, tint, type GoalStatus } from "@/lib/plan";
+import { GOALS, PHASES, SIGNAL, tint, track, type GoalStatus } from "@/lib/plan";
 import { fmt, type State } from "@/lib/store";
 import { burst, gsap, reducedMotion } from "@/lib/motion";
 import { goalInsight, type GoalInsight } from "@/lib/insights";
@@ -151,7 +151,7 @@ function Row({
               </span>
               <span className={i.flag === "overdue" ? "font-bold text-danger" : "text-soft"}>{due(i.daysLeft)}</span>
             </div>
-            <div className="relative mt-1.5 h-1.5 overflow-hidden rounded-full" style={{ background: tint(i.color, 16) }}>
+            <div className="relative mt-1.5 h-1.5 overflow-hidden rounded-full" style={{ background: track(i.color) }}>
               <div
                 className="absolute inset-0 origin-left rounded-full transition-transform duration-700 ease-out-expo will-change-transform"
                 style={{ background: i.color, transform: `scaleX(${ratio})` }}
@@ -211,7 +211,7 @@ function Suggest({
       </span>
       <button
         onClick={(e) => onAccept(e.currentTarget)}
-        className="rounded-full px-2.5 py-1 text-[13px] font-semibold text-on-color transition-transform active:scale-95"
+        className="rounded-full px-2.5 py-1 text-[13px] font-semibold text-on-phase transition-transform active:scale-95"
         style={{ background: c }}
       >
         {action}

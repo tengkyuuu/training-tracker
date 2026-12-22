@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { renderSVG } from "uqr";
-import type { State, Sync, SyncStatus } from "@/lib/store";
+import type { Progress, State, Sync, SyncStatus } from "@/lib/store";
 import { CODE_RE, newCode, normalizeCode, prettyCode } from "@/lib/sync";
 import { EASE, gsap, reducedMotion, useGSAP } from "@/lib/motion";
 import { Reminders } from "./Reminders";
@@ -44,15 +44,19 @@ export function SyncButton({ sync, onClick, compact }: { sync: Sync; onClick: ()
     <button
       onClick={onClick}
       aria-label={`Sync and backup: ${l.label}`}
-      className="flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-bold text-soft transition-colors hover:bg-panel hover:text-ink"
+      className="raised relative grid size-10 place-items-center rounded-full text-soft hover:text-ink"
     >
-      <Dot status={sync.status} />
-      {sync.status === "off" ? "Sync" : l.label}
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.3A3.9 3.9 0 0 1 17.4 18.5z" />
+      </svg>
+      <span className="absolute -right-0.5 -top-0.5 grid size-3.5 place-items-center rounded-full bg-paper">
+        <Dot status={sync.status} />
+      </span>
     </button>
   ) : (
     <button
       onClick={onClick}
-      className="mt-auto flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[15px] font-bold text-soft transition-colors hover:bg-panel hover:text-ink"
+      className="mt-auto flex items-center gap-3 rounded-full px-4 py-2 text-left text-[15px] font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
     >
       <span className="grid size-[22px] place-items-center">
         <Dot status={sync.status} />
@@ -114,7 +118,7 @@ export function SyncSheet({
   close,
 }: {
   state: State;
-  replace: (s: State) => void;
+  replace: (s: Progress) => void;
   sync: Sync;
   close: () => void;
 }) {
@@ -245,7 +249,7 @@ export function SyncSheet({
                     />
                     <button
                       disabled={!CODE_RE.test(typed)}
-                      className="shrink-0 rounded-[12px] cobalt px-4 font-bold transition-opacity disabled:opacity-25"
+                      className="shrink-0 rounded-[12px] cobalt px-4 font-bold transition-opacity"
                     >
                       Link
                     </button>

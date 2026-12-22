@@ -122,7 +122,7 @@ export default function Route({
 
         <g strokeWidth={S.stroke} strokeLinecap="round">
           {segs.map((s, i) => (
-            <line key={i} x1={s.x1} x2={s.x2} y1={Y} y2={Y} stroke={`color-mix(in srgb, ${s.color} 22%, var(--paper))`} />
+            <line key={i} x1={s.x1} x2={s.x2} y1={Y} y2={Y} stroke={`color-mix(in srgb, ${s.color} var(--line-pct), var(--line-base))`} />
           ))}
         </g>
         <g strokeWidth={S.stroke} strokeLinecap="round" clipPath={`url(#${clip})`}>
@@ -143,7 +143,7 @@ export default function Route({
                 cx={x(d.date)}
                 cy={Y}
                 r={done ? 4.4 : 3.2}
-                fill={done ? ON_COLOR : missed ? "none" : `color-mix(in srgb, ${ON_COLOR} 50%, transparent)`}
+                fill={done ? ON_COLOR : missed ? "none" : "var(--dot)"}
                 stroke={missed ? ON_COLOR : "none"}
                 strokeWidth={missed ? 1.8 : 0}
               />

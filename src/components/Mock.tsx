@@ -169,7 +169,7 @@ export function MockSetup({
         <button
           onClick={() => start(picks, f.minutes)}
           disabled={!picks.length}
-          className="start mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] cobalt py-3.5 font-bold transition-transform active:scale-[0.98] disabled:opacity-25"
+          className="start mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] cobalt py-3.5 font-bold transition-transform active:scale-[0.98]"
         >
           <Icon size={17} width={2.4}>
             <circle cx="12" cy="13" r="8" />
@@ -335,7 +335,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
               <li key={t.name} className="sheet flex flex-wrap items-center gap-3 p-4">
                 <span
                   className="grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-bold transition-colors"
-                  style={isDone ? { background: "var(--ok)", color: "var(--on-color)" } : { background: tint(RED, 14), color: RED }}
+                  style={isDone ? { background: "var(--ok)", color: "var(--on-phase)" } : { background: tint(RED, 14), color: RED }}
                 >
                   {isDone ? (
                     <Icon size={15} width={3}>
@@ -487,7 +487,7 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
               burst(saveRef.current, [RED, SIGNAL, "var(--ok)"], score >= 80 ? "big" : "small");
               save(draft);
             }}
-            className="w-full rounded-[14px] cobalt py-3.5 font-bold transition-[opacity,transform] active:scale-[0.98] disabled:opacity-25"
+            className="w-full rounded-[14px] cobalt py-3.5 font-bold transition-[opacity,transform] active:scale-[0.98]"
           >
             Save results
           </button>
