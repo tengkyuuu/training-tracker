@@ -28,7 +28,7 @@ function deriveKeys() {
 let keys: { publicKey: string; privateKey: string } | null = null;
 export const vapid = () => (keys ??= deriveKeys());
 
-const SUBJECT = process.env.VAPID_SUBJECT ?? "https://training-tracker-rho-weld.vercel.app";
+const SUBJECT = process.env.VAPID_SUBJECT ?? "https://training-tracker-teng.vercel.app";
 
 /* ---------- subscriptions ---------- */
 

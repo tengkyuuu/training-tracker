@@ -16,7 +16,7 @@ jobs:
     steps:
       - name: Send due reminders
         env:
-          APP_URL: ${{ vars.APP_URL || 'https://training-tracker-rho-weld.vercel.app' }}
+          APP_URL: ${{ vars.APP_URL || 'https://training-tracker-teng.vercel.app' }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           auth=()
