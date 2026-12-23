@@ -264,7 +264,7 @@ export function Reminders({ sync }: { sync: Sync }) {
             Turn off
           </button>
         </div>
-        <p className="mt-2 text-[12.5px] leading-snug text-soft">Times are in {tz().replace(/_/g, " ")}. Reminders can arrive up to 15 minutes late.</p>
+        <p className="mt-2 text-[12.5px] leading-snug text-soft">Times are in {tz().replace(/_/g, " ")}. Reminders usually arrive within an hour of the time you pick.</p>
       </>
     );
   }

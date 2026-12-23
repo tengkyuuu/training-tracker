@@ -29,6 +29,8 @@ export function Check({
       const tick = root.current!.querySelector(".tick");
       const changed = prev.current !== on;
       prev.current = on;
+      // a quick tick and untick must not leave the older animation running, or it wins
+      gsap.killTweensOf([fill, tick, root.current]);
       if (!changed || reducedMotion()) {
         gsap.set(fill, { scale: on ? 1 : 0 });
         gsap.set(tick, { strokeDashoffset: on ? 0 : 1 });
@@ -43,7 +45,8 @@ export function Check({
       } else {
         gsap.timeline()
           .to(tick, { strokeDashoffset: 1, duration: 0.12, ease: "power2.in" })
-          .to(fill, { scale: 0, duration: DUR.fast, ease: "power2.in" }, 0.04);
+          .to(fill, { scale: 0, duration: DUR.fast, ease: "power2.in" }, 0.04)
+          .to(root.current, { scale: 1, duration: DUR.fast }, 0);
       }
     },
     { dependencies: [on], scope: root },

@@ -29,6 +29,7 @@ export default function Problems({
   remove,
   setResult,
   mocks,
+  assignment,
 }: {
   state: State;
   today: string;
@@ -37,6 +38,7 @@ export default function Problems({
   setResult: (id: string, r: Result) => void;
   /** the timed mocks card, rendered by the app so it can open the mock */
   mocks: React.ReactNode;
+  assignment: React.ReactNode;
 }) {
   const [name, setName] = useState("");
   const [platform, setPlatform] = useState<Platform>("Codility");
@@ -116,6 +118,8 @@ export default function Problems({
           )}
         </div>
       </header>
+
+      {assignment}
 
       {st.total > 0 && <Stats st={st} />}
 

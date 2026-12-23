@@ -17,7 +17,9 @@ import {
   week,
   type NextAction,
 } from "@/lib/insights";
+import { assignmentProgress } from "@/lib/assignment";
 import { isMockText } from "@/lib/mock";
+import { AssignmentToday } from "./Assignment";
 import Route from "./Route";
 import { Check, Count, Heading, Icon, PARTS, Pill, Rings, icons, isDone, partsOf } from "./ui";
 
@@ -60,6 +62,10 @@ export default function Today({
   const pc = pace(state, today);
   const st = streak(state, today);
   const pp = problemPace(state, today);
+  const hw = assignmentProgress(state, today);
+  // the assignment's problems count toward the 40, so the steeper of the two rates covers both
+  const hwRate = hw.left && hw.daysLeft >= 0 ? hw.perDay : 0;
+  const dailyNeed = hwRate >= pp.needed ? String(hwRate) : pp.needed.toFixed(1);
   const missed = missedDays(state, today);
 
   const doneDays = DAYS.filter((d) => isDone(d, state)).length;
@@ -108,7 +114,7 @@ export default function Today({
             {pp.left === 0
               ? `${PROBLEM_TARGET} problems done`
               : pp.daysLeft > 0
-                ? `${pp.needed.toFixed(1)} problems a day needed`
+                ? `${dailyNeed} ${dailyNeed === "1" ? "problem" : "problems"} a day needed`
                 : `${pp.left} problems short`}
           </Pill>
         </div>
@@ -174,6 +180,8 @@ export default function Today({
               <Legend label="Problems" color={PROBLEMS_COLOR} value={pp.solved} of={PROBLEM_TARGET} unit="solved" id="lg-prob" />
             </dl>
           </section>
+
+          <AssignmentToday state={state} today={today} open={goProblems} />
 
           <ReadinessCard state={state} today={today} goPhase={goPhase} />
 

@@ -107,7 +107,7 @@ export default function Goals({
         <div className="rounded-[22px] border-2 border-dashed border-rule px-5 py-7 text-center">
           <p className="font-bold">{filter === "Done" ? "None reached yet" : "Every milestone reached"}</p>
           <p className="mt-1 text-[15px] text-soft">
-            {filter === "Done" ? "Your first is due Jan 8: finish the Java Core courses a week early." : "That's the whole program. Well done."}
+            {filter === "Done" ? "Your first is due Jan 6: the CodingBat assignment." : "That's the whole program. Well done."}
           </p>
         </div>
       )}
@@ -172,11 +172,11 @@ function Row({
         )}
         {i.flag === "started" && (
           <Suggest tone="progress" onAccept={(el) => set(g.id, "In progress", el)} action="Set in progress">
-            You&rsquo;ve started this on the line.
+            You&rsquo;ve started this one.
           </Suggest>
         )}
         {i.flag === "risk" && (
-          <p className="mt-2 text-[13px] font-semibold text-warn">Behind schedule with a week to go. Catch up on its stops first.</p>
+          <p className="mt-2 text-[13px] font-semibold text-warn">Behind schedule with a week or less to go.</p>
         )}
       </div>
 

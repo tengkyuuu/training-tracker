@@ -6,7 +6,8 @@ import { runTick } from "@/lib/tick";
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /**
- * GET /api/push/tick sends every reminder that's due. A scheduler calls it every 15 minutes.
+ * GET /api/push/tick sends every reminder that's due. Vercel Cron calls it about twice an hour
+ * (vercel.json), and a GitHub Action is the backup.
  * It's idempotent, and if CRON_SECRET is set it must be sent as a Bearer token.
  */
 export async function GET(request: Request) {

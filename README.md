@@ -6,8 +6,9 @@ A small tracker for my 13-week BED Java + FED React training. The whole program 
 
 - **Today:** where you are on the line, plus what to do about it: pace (ahead or behind), streak, one "Up next" action, this week at a glance, readiness for the next assessment, and a catch-up list for missed days
 - **Line:** every stop from Dec 17 to Mar 22; tap one to check it off or catch up
-- **Milestones:** 13 goals with due dates. Each shows the progress the tracker can see on the line, flags anything overdue or at risk, and suggests when to mark it in progress or reached
+- **Milestones:** 14 goals with due dates. Each shows the progress the tracker can see on the line, flags anything overdue or at risk, and suggests when to mark it in progress or reached
 - **Problems:** log Codility, LeetCode and CodingBat problems. Shows the pace you need for 40 by Jan 15 and when you will get there at your current rate, a 14-day chart, solve rate, weakest topics, and problems due for a retry
+- **CodingBat assignment:** 39 problems due Jan 6 (5 each from String-2 and Array-2, all of String-3, Array-3 and Logic-2). Tick them on Problems, with links to each one; every tick is logged and counts toward the 40
 - **Timed mocks:** rehearse the Codility assessment. The app picks unseen Codility lesson tasks (one easier, then harder ones, favoring your weakest topic), runs a clock you can't pause, then logs each task with its score. Misses come back as retries, and mocks count toward Codility readiness
 - **Sync:** turn it on under Sync & backup and scan the QR code with your other device. No account: a private code links them, and changes merge per checkmark, so edits on two devices never overwrite each other
 - **Reminders:** with sync on, turn them on under Sync & backup. A morning note with today's plan (or catch-up, or "timed mock today"), an evening nudge only if today still has open tasks, and a Sunday summary of your week. On iPhone, install the app first
@@ -47,7 +48,7 @@ Sync uses Upstash Redis through Vercel (Storage → Upstash for Redis, connected
 
 Reminders are Web Push notifications, worked out on the server from the synced progress (`src/lib/remind.ts`). The VAPID keys are derived from the storage token, so there's nothing to configure; set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` to use your own.
 
-A scheduled GitHub Action (`.github/workflows/reminders.yml`) calls `/api/push/tick` every 15 minutes. The endpoint is idempotent: each reminder goes out once, and a late run still sends within two hours of the chosen time. To lock it down, set the same random `CRON_SECRET` in Vercel (environment variables) and in GitHub (repository secrets). GitHub pauses scheduled workflows after 60 days without a commit; re-enable it from the Actions tab if that happens.
+Vercel Cron (`vercel.json`) calls `/api/push/tick` about twice an hour. Free Vercel plans only allow daily jobs, each run at some point within its hour, so there are 48 of them: two for every hour of the day (UTC). A GitHub Action (`.github/workflows/reminders.yml`) is the backup; GitHub often delays scheduled runs by hours. The endpoint is idempotent: each reminder goes out once, and a late run still sends within two hours of the chosen time. To lock it down, set the same random `CRON_SECRET` in Vercel (environment variables) and in GitHub (repository secrets). GitHub pauses scheduled workflows after 60 days without a commit; re-enable it from the Actions tab if that happens.
 
 ## AI coach note
 

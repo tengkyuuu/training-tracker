@@ -137,6 +137,7 @@ export const ASSESSMENTS: { name: string; phase: Phase; start: string; end: stri
 export type GoalStatus = "Not started" | "In progress" | "Done";
 
 export const GOALS: { id: string; title: string; by: string; measure?: string }[] = [
+  { id: "g14", title: "Finish the CodingBat assignment", by: "2027-01-06", measure: "5 each from String-2 and Array-2, all of String-3, Array-3 and Logic-2" },
   { id: "g1", title: "Finish all Java Core courses a week early", by: "2027-01-08", measure: "Every Week 1 to 3 course checked off" },
   { id: "g2", title: "Solve 40+ practice problems", by: "2027-01-15", measure: "40 solved in the problem log and 3 timed mocks done" },
   { id: "g3", title: "Ship the Ledger Java project", by: "2027-01-15", measure: "OOP, collections, JDBC, JUnit 5 and 2 design patterns, with passing tests" },

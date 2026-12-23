@@ -3,6 +3,7 @@
  * Pure functions, no React, so every screen reads the same answers.
  */
 import { ASSESSMENTS, DAYS, GOALS, PROBLEMS_COLOR, START, phaseStyle, type Day, type Phase } from "./plan";
+import { ASSIGNMENT, assignmentProgress } from "./assignment";
 import { daysBetween } from "./dates";
 import type { Part, Problem, State } from "./store";
 
@@ -180,10 +181,11 @@ export type GoalInsight = {
   color: string;
 };
 
-type GoalLink = { phase?: Phase; part?: Part; problems?: true; unit: string };
+type GoalLink = { phase?: Phase; part?: Part; problems?: true; assignment?: true; unit: string };
 
 /** What on the line counts toward each milestone. */
 const GOAL_LINKS: Record<string, GoalLink> = {
+  g14: { assignment: true, unit: "problems" },
   g1: { phase: "Java Core", part: "course", unit: "courses" },
   g2: { problems: true, unit: "solved" },
   g3: { phase: "Java Core", unit: "Java Core stops" },
@@ -205,7 +207,11 @@ export function goalInsight(g: (typeof GOALS)[number], s: State, today: string):
   let evidence: GoalInsight["evidence"] = null;
   let expected = 0;
 
-  if (link?.problems) {
+  if (link?.assignment) {
+    const a = assignmentProgress(s, today);
+    evidence = { done: a.done, total: a.total, unit: link.unit };
+    expected = Math.min(1, Math.max(0, daysBetween(ASSIGNMENT.from, today) / daysBetween(ASSIGNMENT.from, g.by)));
+  } else if (link?.problems) {
     const solved = s.problems.filter((p) => p.result === "Solved").length;
     evidence = { done: Math.min(solved, PROBLEM_TARGET), total: PROBLEM_TARGET, unit: link.unit };
     const span = daysBetween(START, g.by);
@@ -227,7 +233,7 @@ export function goalInsight(g: (typeof GOALS)[number], s: State, today: string):
     else if (evidence && daysLeft <= 7 && ratio < expected - 0.15) flag = "risk";
     else if (status === "Not started" && evidence && evidence.done > 0) flag = "started";
   }
-  const color = link?.problems ? PROBLEMS_COLOR : link?.phase ? phaseStyle(link.phase).color : "var(--soft)";
+  const color = link?.problems || link?.assignment ? PROBLEMS_COLOR : link?.phase ? phaseStyle(link.phase).color : "var(--soft)";
   return { evidence, daysLeft, expected, flag, color };
 }
 

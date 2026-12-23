@@ -6,6 +6,8 @@ import { todayKey, useStore, type Mock, type Part, type Problem } from "@/lib/st
 import { activeMock, isMockText, taskMinutes, topicOf, type Pick } from "@/lib/mock";
 import { MockCard, MockRunner, MockSetup } from "./Mock";
 import { CODE_RE, normalizeCode } from "@/lib/sync";
+import { AssignmentCard } from "./Assignment";
+import { toggleTask } from "@/lib/assignment";
 import { Avatar, ProfileSheet, ThemeButton } from "./Profile";
 import { syncTheme } from "@/lib/theme";
 import { JoinPrompt, SyncButton, SyncSheet } from "./SyncSheet";
@@ -301,6 +303,16 @@ export default function App() {
                 add={(p) => update((s) => ({ ...s, problems: [...s.problems, p] }))}
                 remove={(id) => update((s) => ({ ...s, problems: s.problems.filter((p) => p.id !== id) }))}
                 setResult={setResult}
+                assignment={
+                  <AssignmentCard
+                    state={state}
+                    today={today}
+                    toggle={(set, task) => {
+                      const id = crypto.randomUUID();
+                      update((s) => ({ ...s, problems: toggleTask(s.problems, set, task, today, id) }));
+                    }}
+                  />
+                }
                 mocks={<MockCard state={state} today={today} openMock={openMock} active={active} />}
               />
             )}

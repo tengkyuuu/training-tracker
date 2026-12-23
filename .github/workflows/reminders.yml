@@ -1,6 +1,7 @@
 name: Reminders
 
-# Calls the app every 15 minutes so due reminders go out. The endpoint is idempotent:
+# Backup for the Vercel cron jobs in vercel.json. GitHub often delays scheduled runs by hours,
+# so this alone is not enough to send reminders on time. The endpoint is idempotent:
 # each reminder is sent once, and a late run still sends within two hours of the chosen time.
 on:
   schedule:

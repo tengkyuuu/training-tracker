@@ -3,6 +3,7 @@
  * A reminder is skipped when there's nothing useful to say (all done, a rest day, before the start).
  */
 import { ASSESSMENTS, DAYS, START } from "./plan";
+import { assignmentProgress } from "./assignment";
 import { daysBetween } from "./dates";
 import type { State } from "./store";
 import { missedDays, openParts, pace, partLabel, retryList, streak } from "./insights";
@@ -17,6 +18,14 @@ const clip = (s: string, n = 90) => (s.length > n ? s.slice(0, n - 1).trimEnd() 
 const end = (s: string) => (/[.!?…]$/.test(s) ? s : s + ".");
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
+/** One line about the CodingBat assignment, while it's still open. */
+function assignmentLine(s: State, today: string) {
+  const a = assignmentProgress(s, today);
+  if (!a.left || a.daysLeft < -7) return null;
+  const due = a.daysLeft < 0 ? "overdue" : a.daysLeft === 0 ? "due today" : `${plural(a.daysLeft, "day")} to go`;
+  return a.daysLeft > 0 ? `CodingBat: ${a.perDay} today, ${a.left} left, ${due}.` : `CodingBat: ${a.left} left, ${due}.`;
+}
+
 /** Morning: today's plan, framed by where you stand. */
 export function morningNote(s: State, today: string): Note | null {
   if (today < START) return null;
@@ -24,7 +33,10 @@ export function morningNote(s: State, today: string): Note | null {
   const station = ASSESSMENTS.find((a) => a.end >= today);
   const away = station ? daysBetween(today, station.start) : null;
 
+  const hw = assignmentLine(s, today);
+
   if (!day) {
+    if (hw) return { title: "No stop today", body: hw, url: "/", tag: `morning-${today}` };
     const retry = retryList(s, today)[0];
     return retry
       ? { title: "Rest day", body: `If you have 20 minutes, retry ${retry.name}.`, url: "/", tag: `morning-${today}` }
@@ -41,7 +53,8 @@ export function morningNote(s: State, today: string): Note | null {
   }
 
   const open = openParts(day, s);
-  if (!open.length) return null; // already done (maybe ahead of time)
+  // already done (maybe ahead of time)
+  if (!open.length) return hw ? { title: "CodingBat today", body: hw, url: "/", tag: `morning-${today}` } : null;
 
   if ((["course", "stretch", "practice"] as const).some((p) => isMockText(day[p]))) {
     return {
@@ -57,6 +70,7 @@ export function morningNote(s: State, today: string): Note | null {
   let body = `${end(clip(day.course, 70))} ${plural(open.length, "task")} today.`;
   if (missed) body += ` ${plural(missed, "stop")} to catch up too.`;
   else if (away !== null && away > 0 && away <= 7) body += ` ${station!.name} in ${plural(away, "day")}.`;
+  if (hw) body += ` ${hw}`;
   return { title: pc.diff < 0 ? "Today, plus a catch-up" : "Today on the line", body, url: "/", tag: `morning-${today}` };
 }
 
