@@ -19,7 +19,7 @@ const LOOK: Record<Result, string> = {
 };
 
 const field =
-  "w-full rounded-[12px] border border-transparent pressed px-3.5 py-3 text-[16px] outline-none transition-[border-color,background-color] duration-200 placeholder:text-soft focus:border-accent focus:bg-panel";
+  "w-full rounded-[12px] border border-transparent pressed px-3.5 py-3 text-lead outline-none transition-[border-color,background-color] duration-200 placeholder:text-soft focus:border-accent focus:bg-panel";
 
 export default function Problems({
   state,
@@ -82,17 +82,17 @@ export default function Problems({
 
   return (
     <div className="space-y-9">
-      <header className="flex items-center gap-5 px-1 sm:gap-7">
-        <div className="relative grid shrink-0 place-items-center">
+      <header className="flex items-center gap-4 px-1 sm:gap-7">
+        <div className="relative grid shrink-0 place-items-center max-sm:[&_svg]:size-[92px]">
           <Rings id="rings-problems" size={116} stroke={16} rings={[{ label: "Solved", value: solved / TARGET, color: INK }]} />
           <span className="absolute text-center leading-none">
-            <Count id="problems-solved" value={solved} className="block text-[30px] font-bold tracking-[-0.03em]" />
-            <span className="text-[12px] font-semibold text-soft">of {TARGET}</span>
+            <Count id="problems-solved" value={solved} className="block text-[26px] font-bold sm:text-[30px] tracking-[-0.03em]" />
+            <span className="text-tiny font-semibold text-soft">of {TARGET}</span>
           </span>
         </div>
         <div className="min-w-0">
-          <h1 className="text-[32px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">Problems</h1>
-          <p className="mt-1.5 text-[15px] font-semibold leading-snug text-soft">
+          <h1 className="text-page font-bold leading-[1.05] tracking-[-0.03em]">Problems</h1>
+          <p className="mt-1.5 text-body font-semibold leading-snug text-soft">
             {st.left === 0
               ? `Target hit. Keep one or two a day to stay sharp.`
               : st.daysLeft > 0
@@ -139,7 +139,7 @@ export default function Problems({
               />
             </label>
             {dupe && (
-              <p className="px-1 text-[13px] font-semibold text-soft">
+              <p className="px-1 text-meta font-semibold text-soft">
                 <Icon size={13}>{icons.retry}</Icon>{" "}
                 Logged {fmt(dupe.date, { month: "short", day: "numeric" })} as{" "}
                 <span className="font-bold" style={{ color: LOOK[dupe.result] }}>
@@ -182,7 +182,7 @@ export default function Problems({
               <button
                 type="button"
                 onClick={() => setMore(true)}
-                className="flex items-center gap-1.5 px-1 text-[15px] font-bold text-soft transition-colors hover:text-ink"
+                className="flex items-center gap-1.5 px-1 text-body font-bold text-soft transition-colors hover:text-ink"
               >
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
                   <path d="M12 5v14M5 12h14" />
@@ -194,12 +194,12 @@ export default function Problems({
               ref={submitRef}
               type="submit"
               disabled={!name.trim()}
-              className="w-full rounded-[14px] cobalt py-3.5 text-[16px] font-bold transition-[opacity,transform] active:scale-[0.98]"
+              className="w-full rounded-[14px] cobalt py-3.5 text-lead font-bold transition-[opacity,transform] active:scale-[0.98]"
             >
               Log problem
             </button>
             {saved && (
-              <p role="status" className="text-center text-sm font-semibold text-soft">
+              <p role="status" className="text-center text-note font-semibold text-soft">
                 Logged {saved}.
               </p>
             )}
@@ -216,7 +216,7 @@ export default function Problems({
                 {st.weak.map((t) => (
                   <li key={t.topic} className="flex items-center justify-between gap-3 py-3">
                     <p className="min-w-0 truncate font-bold">{t.topic}</p>
-                    <span className="shrink-0 text-sm font-semibold text-soft">
+                    <span className="shrink-0 text-note font-semibold text-soft">
                       {t.solved} of {t.total} solved
                     </span>
                   </li>
@@ -233,7 +233,7 @@ export default function Problems({
                   <li key={p.id} className="flex items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
                       <p className="truncate font-bold">{p.name}</p>
-                      <p className="text-sm text-soft">
+                      <p className="text-note text-soft">
                         {p.platform}, {p.result.toLowerCase()} {daysBetween(p.date, today)} days ago
                       </p>
                     </div>
@@ -242,7 +242,7 @@ export default function Problems({
                         burst(e.currentTarget, [INK, SIGNAL, MID]);
                         setResult(p.id, "Solved");
                       }}
-                      className="shrink-0 rounded-full cobalt px-3.5 py-1.5 text-sm font-bold transition-transform active:scale-95"
+                      className="shrink-0 rounded-full cobalt px-3.5 py-1.5 text-note font-bold transition-transform active:scale-95"
                     >
                       Mark solved
                     </button>
@@ -263,18 +263,18 @@ export default function Problems({
                         <span className="size-2.5 shrink-0 rounded-full" style={{ background: LOOK[p.result] }} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-bold">{p.name}</p>
-                          <p className="text-sm text-soft">
+                          <p className="text-note text-soft">
                             {fmt(p.date, { month: "short", day: "numeric" })}, {p.platform}
                             {p.topic && `, ${p.topic}`}
                             {p.minutes ? `, ${p.minutes} min` : ""}
                           </p>
                         </div>
-                        <span className="shrink-0 text-sm font-bold" style={{ color: LOOK[p.result] }}>
+                        <span className="shrink-0 text-note font-bold" style={{ color: LOOK[p.result] }}>
                           {p.result}
                         </span>
                       </summary>
                       <div className="mt-3 space-y-3 pl-5">
-                        {p.learned && <p className="text-[15px]">{p.learned}</p>}
+                        {p.learned && <p className="text-body">{p.learned}</p>}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex gap-1.5">
                             {RESULTS.map((r) => (
@@ -282,7 +282,7 @@ export default function Problems({
                                 key={r}
                                 onClick={() => setResult(p.id, r)}
                                 aria-pressed={p.result === r}
-                                className={`rounded-full px-2.5 py-1 text-[13px] transition-colors ${
+                                className={`rounded-full px-2.5 py-1 text-meta transition-colors ${
                                   p.result === r ? "cobalt font-bold" : "raised text-soft hover:text-ink"
                                 }`}
                               >
@@ -290,7 +290,7 @@ export default function Problems({
                               </button>
                             ))}
                           </div>
-                          <button onClick={() => remove(p.id)} className="text-[13px] font-semibold text-danger">
+                          <button onClick={() => remove(p.id)} className="text-meta font-semibold text-danger">
                             Delete
                           </button>
                         </div>
@@ -302,7 +302,7 @@ export default function Problems({
             ) : (
               <div className="rounded-[22px] border-2 border-dashed border-rule px-5 py-7 text-center">
                 <p className="font-bold">Nothing logged yet</p>
-                <p className="mt-1 text-[15px] text-soft">Do Codility Lesson 1, BinaryGap, and log it here.</p>
+                <p className="mt-1 text-body text-soft">Do Codility Lesson 1, BinaryGap, and log it here.</p>
               </div>
             )}
           </section>
@@ -318,8 +318,8 @@ function Stats({ st }: { st: ReturnType<typeof problemStats> }) {
     <section aria-label="Your numbers" className="sheet grid gap-5 p-5 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div>
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[15px] font-bold">Last 14 days</h2>
-          <span className="flex items-center gap-3 text-[12px] font-semibold text-soft">
+          <h2 className="text-body font-bold">Last 14 days</h2>
+          <span className="flex items-center gap-3 text-tiny font-semibold text-soft">
             <span className="flex items-center gap-1">
               <span className="size-2 rounded-full" style={{ background: INK }} /> Solved
             </span>
@@ -343,7 +343,7 @@ function Stats({ st }: { st: ReturnType<typeof problemStats> }) {
             );
           })}
         </div>
-        <div className="mt-1.5 flex justify-between text-[11px] font-semibold text-soft">
+        <div className="mt-1.5 flex justify-between text-tiny font-semibold text-soft">
           <span>{fmt(st.days[0].date, { month: "short", day: "numeric" })}</span>
           <span>Today</span>
         </div>
@@ -360,8 +360,8 @@ function Stats({ st }: { st: ReturnType<typeof problemStats> }) {
 function Stat({ label, value, small }: { label: string; value: string; small?: boolean }) {
   return (
     <div className="min-w-0 sm:flex sm:items-baseline sm:justify-between sm:gap-3">
-      <dt className="text-[12px] font-semibold text-soft">{label}</dt>
-      <dd className={`font-bold tracking-[-0.01em] ${small ? "text-[13px] leading-snug" : "text-[18px]"}`}>{value}</dd>
+      <dt className="text-tiny font-semibold text-soft">{label}</dt>
+      <dd className={`font-bold tracking-[-0.01em] ${small ? "text-body leading-snug" : "text-head"}`}>{value}</dd>
     </div>
   );
 }

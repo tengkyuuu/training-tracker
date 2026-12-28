@@ -39,7 +39,7 @@ export function AssignmentCard({ state, today, toggle }: { state: State; today: 
       <Heading aside={`${a.done} of ${a.total}, due ${by}`}>CodingBat assignment</Heading>
       <div className="sheet px-5 py-5">
         <Bar value={a.done / a.total} />
-        <p className={`mt-2.5 text-[14px] font-semibold ${a.left && a.daysLeft < 0 ? "text-danger" : "text-soft"}`}>
+        <p className={`mt-2.5 text-note font-semibold ${a.left && a.daysLeft < 0 ? "text-danger" : "text-soft"}`}>
           {status(a)}. Ticking one logs it as solved, so it counts toward your 40 too.
         </p>
         <div className="mt-3 divide-y divide-rule">
@@ -48,12 +48,12 @@ export function AssignmentCard({ state, today, toggle }: { state: State; today: 
               <summary className="flex cursor-pointer list-none items-center gap-4 py-3.5">
                 <span className="w-24 shrink-0">
                   <span className="block font-bold leading-tight">{s.name}</span>
-                  <span className="text-[13px] font-medium text-soft">{s.pick ? `Any ${s.need}` : `All ${s.need}`}</span>
+                  <span className="text-meta font-medium text-soft">{s.pick ? `Any ${s.need}` : `All ${s.need}`}</span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <Bar value={s.done / s.need} />
                 </span>
-                <span className="shrink-0 text-[14px] font-semibold text-soft">
+                <span className="shrink-0 text-note font-semibold text-soft">
                   <span className="text-ink">{s.done}</span>/{s.need}
                 </span>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="shrink-0 text-soft transition-transform duration-300 group-open:rotate-180" aria-hidden>
@@ -70,7 +70,7 @@ export function AssignmentCard({ state, today, toggle }: { state: State; today: 
                         href={t.url}
                         target="_blank"
                         rel="noreferrer"
-                        className={`flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 text-[15px] font-medium hover:text-accent-ink ${on ? "text-soft" : ""}`}
+                        className={`flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 text-body font-medium hover:text-accent-ink ${on ? "text-soft" : ""}`}
                       >
                         <span className="truncate">{t.name}</span>
                         <span className="shrink-0 text-soft">
@@ -97,27 +97,27 @@ export function AssignmentToday({ state, today, open }: { state: State; today: s
   return (
     <section aria-label="CodingBat assignment" className="sheet p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[17px] font-bold tracking-[-0.025em]">CodingBat assignment</h2>
-        <span className="shrink-0 text-[14px] font-semibold text-soft">
+        <h2 className="text-lead font-bold tracking-[-0.025em]">CodingBat assignment</h2>
+        <span className="shrink-0 text-note font-semibold text-soft">
           <span className="text-ink">{a.done}</span>/{a.total}
         </span>
       </div>
       <div className="mt-3">
         <Bar value={a.done / a.total} />
       </div>
-      <p className={`mt-2.5 text-[14px] font-medium ${a.daysLeft < 0 ? "text-danger" : "text-soft"}`}>{status(a)}</p>
+      <p className={`mt-2.5 text-note font-medium ${a.daysLeft < 0 ? "text-danger" : "text-soft"}`}>{status(a)}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <a
           href={a.next.task.url}
           target="_blank"
           rel="noreferrer"
-          className="raised flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[14px] font-semibold text-accent-ink active:scale-[0.97]"
+          className="raised flex items-center gap-1.5 rounded-full px-4 py-2.5 text-note font-semibold text-accent-ink active:scale-[0.97]"
         >
           {a.next.set}: {a.next.task.name}
           <External />
           <span className="sr-only">, opens CodingBat</span>
         </a>
-        <button onClick={open} className="rounded-full px-3 py-2.5 text-[14px] font-semibold text-soft hover:text-ink">
+        <button onClick={open} className="rounded-full px-3 py-2.5 text-note font-semibold text-soft hover:text-ink">
           See all
         </button>
       </div>

@@ -103,16 +103,16 @@ export function MockSetup({
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold text-soft">
+            <p className="text-meta font-semibold text-soft">
               Mock {n}
             </p>
-            <h2 id="mock-title" className="text-[22px] font-bold tracking-[-0.02em]">
+            <h2 id="mock-title" className="text-title font-bold tracking-[-0.02em]">
               Timed mock
             </h2>
           </div>
           <Close onClick={close} />
         </div>
-        <p className="mt-1 text-[15px] leading-snug text-soft">
+        <p className="mt-1 text-body leading-snug text-soft">
           A rehearsal for the Codility assessment: tasks you haven&rsquo;t done, and a clock you can&rsquo;t pause.
         </p>
 
@@ -131,19 +131,19 @@ export function MockSetup({
         <ol className="mt-4 divide-y divide-rule rounded-[18px] bg-well/60 px-4">
           {picks.map((p, i) => (
             <li key={i} className={`pick-${i} flex items-center gap-3 py-3`}>
-              <span className="grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold" style={{ background: tint(INK, 14), color: INK }}>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full text-meta font-semibold" style={{ background: tint(INK, 14), color: INK }}>
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{p.name}</p>
-                <p className="truncate text-[13px] text-soft">
+                <p className="truncate text-meta text-soft">
                   Lesson {p.lesson}, {topicOf(p.lesson)}
                   {p.seen === "retry" ? ", a retry" : p.seen === "solved" ? ", done before" : ""}
                 </p>
               </div>
               <button
                 onClick={() => swap(i)}
-                className="flex shrink-0 items-center gap-1 rounded-full bg-panel px-3 py-1.5 text-[13px] font-semibold text-soft shadow-[var(--shadow)] transition-colors hover:text-ink"
+                className="flex shrink-0 items-center gap-1 rounded-full bg-panel px-3 py-1.5 text-meta font-semibold text-soft shadow-[var(--shadow)] transition-colors hover:text-ink"
               >
                 <Icon size={13}>{icons.retry}</Icon>
                 Swap
@@ -152,7 +152,7 @@ export function MockSetup({
           ))}
         </ol>
 
-        <ul className="mt-4 space-y-2 text-[14px] leading-snug">
+        <ul className="mt-4 space-y-2 text-note leading-snug">
           {[
             "Don't open the tasks before you start. Each one opens in Codility from here.",
             "No AI and no searching for answers, just like the real thing.",
@@ -221,7 +221,7 @@ export function MockRunner({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] right-4 z-30 flex items-center gap-2.5 rounded-full cobalt py-2.5 pl-3.5 pr-4 text-[15px] font-bold shadow-[var(--shadow-lift)] transition-transform active:scale-95 lg:bottom-6 lg:right-6"
+        className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] right-4 z-30 flex items-center gap-2.5 rounded-full cobalt py-2.5 pl-3.5 pr-4 text-body font-bold shadow-[var(--shadow-lift)] transition-transform active:scale-95 lg:bottom-6 lg:right-6"
         aria-label={reviewing ? "Open the mock review" : `Open the timed mock, ${clock(left)} left`}
       >
         <span className="relative flex size-2.5">
@@ -288,12 +288,12 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
       <div className="ov-body mx-auto flex min-h-full max-w-xl flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold text-soft">
+            <p className="text-meta font-semibold text-soft">
               Timed mock
             </p>
-            <p className="text-[14px] font-semibold text-soft">No AI. No searching for answers.</p>
+            <p className="text-note font-semibold text-soft">No AI. No searching for answers.</p>
           </div>
-          <button data-autofocus onClick={hide} className="rounded-full raised text-accent-ink px-4 py-2 text-[14px] font-bold transition-transform active:scale-95">
+          <button data-autofocus onClick={hide} className="rounded-full raised text-accent-ink px-4 py-2 text-note font-bold transition-transform active:scale-95">
             Hide
           </button>
         </div>
@@ -318,12 +318,12 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
             <p className="text-[46px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[52px]" style={{ color: mins <= 10 ? color : undefined }}>
               {clock(left)}
             </p>
-            <p className="mt-1.5 text-[14px] font-semibold text-soft">
+            <p className="mt-1.5 text-note font-semibold text-soft">
               left of {mock.limit} min, {done}/{mock.tasks.length} done
             </p>
           </div>
         </div>
-        <p role="status" aria-live="polite" className="-mt-3 mb-3 min-h-5 text-center text-[14px] font-bold" style={{ color }}>
+        <p role="status" aria-live="polite" className="-mt-3 mb-3 min-h-5 text-center text-note font-bold" style={{ color }}>
           {nudge}
         </p>
 
@@ -333,7 +333,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
             return (
               <li key={t.name} className="sheet flex flex-wrap items-center gap-3 p-4">
                 <span
-                  className="grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-bold transition-colors"
+                  className="grid size-8 shrink-0 place-items-center rounded-full text-note font-bold transition-colors"
                   style={isDone ? { background: INK, color: "var(--paper)" } : { background: tint(INK, 14), color: INK }}
                 >
                   {isDone ? (
@@ -346,7 +346,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className={`truncate font-bold ${isDone ? "text-soft line-through decoration-2" : ""}`}>{t.name}</p>
-                  <p className="truncate text-[13px] text-soft">
+                  <p className="truncate text-meta text-soft">
                     {isDone ? `Done at ${Math.max(1, Math.round(t.doneAt! / 60_000))} min` : `Lesson ${t.lesson}, ${topicOf(t.lesson)}`}
                   </p>
                 </div>
@@ -356,14 +356,14 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
                     href={taskUrl(t)}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex flex-1 items-center justify-center gap-1 rounded-full raised text-accent-ink px-3 py-2 text-[14px] font-semibold transition-transform active:scale-95 sm:flex-none sm:py-1.5 sm:text-[13px]"
+                    className="flex flex-1 items-center justify-center gap-1 rounded-full raised text-accent-ink px-3 py-2 text-note font-semibold transition-transform active:scale-95 sm:flex-none sm:py-1.5"
                   >
                     Open task {external}
                   </a>
                   <button
                     onClick={(e) => mark(i, e)}
                     aria-pressed={isDone}
-                    className={`flex-1 rounded-full px-3 py-2 text-[14px] font-semibold transition-transform active:scale-95 sm:flex-none sm:py-1.5 sm:text-[13px] ${
+                    className={`flex-1 rounded-full px-3 py-2 text-note font-semibold transition-transform active:scale-95 sm:flex-none sm:py-1.5 ${
                       isDone ? "raised text-soft" : "cobalt"
                     }`}
                   >
@@ -390,7 +390,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
           </button>
           <button
             onClick={() => confirm("Throw this mock away? Nothing from it is saved.") && discard()}
-            className="w-full py-2 text-[14px] font-bold text-danger"
+            className="w-full py-2 text-note font-bold text-danger"
           >
             Discard mock
           </button>
@@ -416,13 +416,13 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
   return (
     <div ref={root} role="dialog" aria-modal="true" aria-labelledby="review-title" className="fixed inset-0 z-40 overflow-y-auto bg-paper">
       <div className="ov-body mx-auto max-w-xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <p className="text-[13px] font-semibold text-soft">
+        <p className="text-meta font-semibold text-soft">
           {timeUp ? "Time's up" : "Mock finished"}
         </p>
         <h2 id="review-title" className="text-[28px] font-bold leading-tight tracking-[-0.03em]">
           How did it go?
         </h2>
-        <p className="mt-1 text-[15px] text-soft">
+        <p className="mt-1 text-body text-soft">
           You used {usedMinutes(mock)} of {mock.limit} min. Submit in Codility, then enter what it scored.
         </p>
 
@@ -432,12 +432,12 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{t.name}</p>
-                  <p className="text-[13px] text-soft">
+                  <p className="text-meta text-soft">
                     {topicOf(t.lesson)}
                     {mins[i] ? `, ${mins[i]} min` : ", not finished"}
                   </p>
                 </div>
-                <a href={taskUrl(t)} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-soft hover:text-ink">
+                <a href={taskUrl(t)} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 text-meta font-semibold text-soft hover:text-ink">
                   Task {external}
                 </a>
               </div>
@@ -453,16 +453,16 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
                     }}
                     inputMode="numeric"
                     placeholder="Score"
-                    className="w-full bg-transparent py-2.5 text-[16px] outline-none placeholder:text-soft"
+                    className="w-full bg-transparent py-2.5 text-lead outline-none placeholder:text-soft"
                   />
-                  <span className="text-[14px] font-bold text-soft">%</span>
+                  <span className="text-note font-bold text-soft">%</span>
                 </label>
                 <input
                   value={t.learned}
                   onChange={(e) => set(i, { learned: e.target.value })}
                   placeholder="What tripped you up?"
                   aria-label={`Notes for ${t.name}`}
-                  className="min-w-0 flex-1 rounded-[12px] pressed px-3 py-2.5 text-[16px] outline-none placeholder:text-soft focus:ring-2 focus:ring-accent"
+                  className="min-w-0 flex-1 rounded-[12px] pressed px-3 py-2.5 text-lead outline-none placeholder:text-soft focus:ring-2 focus:ring-accent"
                 />
               </div>
             </li>
@@ -470,10 +470,10 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
         </ol>
 
         <div className="mt-5 flex items-center justify-between px-1">
-          <span className="text-[15px] font-bold">Mock score</span>
+          <span className="text-body font-bold">Mock score</span>
           <Pill tone={ready ? scoreTone(score) : "neutral"}>{ready ? `${score}%` : "Pick a result for each task"}</Pill>
         </div>
-        <p className="mt-2 px-1 text-[13px] leading-snug text-soft">
+        <p className="mt-2 px-1 text-meta leading-snug text-soft">
           Saving logs each task in Problems. Anything not fully solved comes back as a retry in 3 days.
         </p>
 
@@ -490,7 +490,7 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
           >
             Save results
           </button>
-          <button onClick={() => confirm("Throw this mock away? Nothing from it is saved.") && discard()} className="w-full py-2 text-[14px] font-bold text-danger">
+          <button onClick={() => confirm("Throw this mock away? Nothing from it is saved.") && discard()} className="w-full py-2 text-note font-bold text-danger">
             Discard mock
           </button>
         </div>
@@ -526,7 +526,7 @@ export function MockCard({ state, today, openMock, active }: { state: State; tod
                       ? "Keep one going each week"
                       : "Rehearse the assessment"}
             </p>
-            <p className="text-[14px] text-soft">
+            <p className="text-note text-soft">
               {trend !== null
                 ? trend > 0
                   ? `Up ${trend} points since your first mock.`
@@ -538,7 +538,7 @@ export function MockCard({ state, today, openMock, active }: { state: State; tod
           </div>
           <button
             onClick={openMock}
-            className="shrink-0 rounded-full cobalt px-4 py-2 text-[14px] font-bold transition-transform active:scale-95"
+            className="shrink-0 rounded-full cobalt px-4 py-2 text-note font-bold transition-transform active:scale-95"
           >
             {active ? "Back to it" : "Start a mock"}
           </button>
@@ -551,13 +551,13 @@ export function MockCard({ state, today, openMock, active }: { state: State; tod
               return (
                 <li key={m.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-bold">
+                    <p className="text-note font-bold">
                       {short(m.date)}
                       <span className="font-semibold text-soft">
                         , {usedMinutes(m)} of {m.limit} min
                       </span>
                     </p>
-                    <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] text-soft">
+                    <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-meta text-soft">
                       {m.tasks.map((t) => (
                         <span key={t.name} className="inline-flex items-center gap-1.5">
                           <span className="size-2 rounded-full" style={{ background: t.result ? LOOK[t.result] : "var(--faint)" }} />

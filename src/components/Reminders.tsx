@@ -187,29 +187,29 @@ export function Reminders({ sync }: { sync: Sync }) {
 
   let body: React.ReactNode;
   if (!code) {
-    body = <p className="mt-1 text-[14px] leading-snug text-soft">Turn on sync first. Reminders are worked out from your synced progress, so they know what you&rsquo;ve already done.</p>;
+    body = <p className="mt-1 text-note leading-snug text-soft">Turn on sync first. Reminders are worked out from your synced progress, so they know what you&rsquo;ve already done.</p>;
   } else if (env === "checking") {
-    body = <p className="mt-1 text-[14px] text-soft">Checking this device&hellip;</p>;
+    body = <p className="mt-1 text-note text-soft">Checking this device&hellip;</p>;
   } else if (env === "ios-install") {
     body = (
-      <p className="mt-1 text-[14px] leading-snug text-soft">
+      <p className="mt-1 text-note leading-snug text-soft">
         On iPhone and iPad, reminders work in the installed app. Add Training Line to your Home Screen, open it from there, and
         turn reminders on.
       </p>
     );
   } else if (env === "unsupported") {
-    body = <p className="mt-1 text-[14px] leading-snug text-soft">This browser can&rsquo;t receive notifications. Try Chrome, Edge, Firefox or the installed app.</p>;
+    body = <p className="mt-1 text-note leading-snug text-soft">This browser can&rsquo;t receive notifications. Try Chrome, Edge, Firefox or the installed app.</p>;
   } else if (env === "no-worker") {
-    body = <p className="mt-1 text-[14px] leading-snug text-soft">Reminders need the app&rsquo;s offline worker, which runs on the live site. Open Training Line from its web address or the installed app.</p>;
+    body = <p className="mt-1 text-note leading-snug text-soft">Reminders need the app&rsquo;s offline worker, which runs on the live site. Open Training Line from its web address or the installed app.</p>;
   } else if (!sub) {
     body = (
       <>
-        <p className="mt-1 text-[14px] leading-snug text-soft">
+        <p className="mt-1 text-note leading-snug text-soft">
           A short note each morning with today&rsquo;s plan, a nudge in the evening only if something&rsquo;s still open, and
           your week on Sunday.
         </p>
         {perm === "denied" ? (
-          <p className="mt-2 text-[13px] font-semibold text-danger">
+          <p className="mt-2 text-meta font-semibold text-danger">
             Notifications are blocked for this site. Allow them in your browser or phone settings first.
           </p>
         ) : (
@@ -232,8 +232,8 @@ export function Reminders({ sync }: { sync: Sync }) {
             return (
               <li key={r.key} className="flex items-center gap-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-bold">{r.label}</p>
-                  <p className="text-[12.5px] leading-snug text-soft">{r.hint}</p>
+                  <p className="text-body font-bold">{r.label}</p>
+                  <p className="text-meta leading-snug text-soft">{r.hint}</p>
                 </div>
                 {on && (
                   <input
@@ -241,7 +241,7 @@ export function Reminders({ sync }: { sync: Sync }) {
                     value={prefs[r.key]!}
                     aria-label={`${r.label} time`}
                     onChange={(e) => e.target.value && change({ ...prefs, [r.key]: e.target.value })}
-                    className="rounded-[10px] raised text-accent-ink px-2 py-1.5 text-[14px] font-bold tabular-nums outline-none focus:ring-2 focus:ring-accent"
+                    className="rounded-[10px] raised text-accent-ink px-2 py-1.5 text-body font-bold tabular-nums outline-none focus:ring-2 focus:ring-accent"
                   />
                 )}
                 <Switch on={on} label={r.label} onChange={(v) => change({ ...prefs, [r.key]: v ? DEFAULTS[r.key] : null })} />
@@ -250,21 +250,21 @@ export function Reminders({ sync }: { sync: Sync }) {
           })}
           <li className="flex items-center gap-3 py-2.5">
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-bold">Sunday review</p>
-              <p className="text-[12.5px] leading-snug text-soft">Your week in one line, Sunday at 6 pm</p>
+              <p className="text-body font-bold">Sunday review</p>
+              <p className="text-meta leading-snug text-soft">Your week in one line, Sunday at 6 pm</p>
             </div>
             <Switch on={prefs.weekly} label="Sunday review" onChange={(v) => change({ ...prefs, weekly: v })} />
           </li>
         </ul>
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <button onClick={test} disabled={busy} className="rounded-[14px] raised text-accent-ink py-3 text-[15px] font-bold transition-transform active:scale-[0.98] disabled:opacity-50">
+          <button onClick={test} disabled={busy} className="rounded-[14px] raised text-accent-ink py-3 text-body font-bold transition-transform active:scale-[0.98] disabled:opacity-50">
             Send a test
           </button>
-          <button onClick={turnOff} disabled={busy} className="rounded-[14px] raised py-3 text-[15px] font-bold text-soft transition-transform active:scale-[0.98] disabled:opacity-50">
+          <button onClick={turnOff} disabled={busy} className="rounded-[14px] raised py-3 text-body font-bold text-soft transition-transform active:scale-[0.98] disabled:opacity-50">
             Turn off
           </button>
         </div>
-        <p className="mt-2 text-[12.5px] leading-snug text-soft">Times are in {tz().replace(/_/g, " ")}. Reminders usually arrive within an hour of the time you pick.</p>
+        <p className="mt-2 text-meta leading-snug text-soft">Times are in {tz().replace(/_/g, " ")}. Reminders usually arrive within an hour of the time you pick.</p>
       </>
     );
   }
@@ -274,7 +274,7 @@ export function Reminders({ sync }: { sync: Sync }) {
       <h3 className="font-bold">Reminders</h3>
       {body}
       {msg && (
-        <p role="status" className={`mt-2 text-[13px] font-semibold ${msg.bad ? "text-danger" : "text-soft"}`}>
+        <p role="status" className={`mt-2 text-meta font-semibold ${msg.bad ? "text-danger" : "text-soft"}`}>
           {msg.text}
         </p>
       )}

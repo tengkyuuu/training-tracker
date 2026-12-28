@@ -13,7 +13,7 @@ import { Avatar, ProfileSheet, ThemeButton } from "./Profile";
 import { syncTheme } from "@/lib/theme";
 import { JoinPrompt, SyncButton, SyncSheet } from "./SyncSheet";
 import { WeekReview } from "./WeekReview";
-import { gsap, reducedMotion, useGSAP } from "@/lib/motion";
+import { gsap, reducedMotion, useGSAP, markDrawn } from "@/lib/motion";
 import { Kbd, Mark } from "./ui";
 import Today from "./Today";
 import Plan from "./Plan";
@@ -51,9 +51,9 @@ function Logo({ small }: { small?: boolean }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <Mark size={38} />
-      <span className={small ? "sr-only" : "whitespace-nowrap leading-tight"}>
-        <span className="block text-[18px] font-bold tracking-[-0.03em]">Training Line</span>
-        <span className="hidden text-[12px] font-medium text-soft sm:block">BED Java + FED React</span>
+      <span className={small ? "sr-only" : "whitespace-nowrap leading-tight max-[359px]:sr-only"}>
+        <span className="block text-head font-bold tracking-[-0.03em]">Training Line</span>
+        <span className="hidden text-tiny font-medium text-soft sm:block">BED Java + FED React</span>
       </span>
     </span>
   );
@@ -136,6 +136,10 @@ export default function App() {
     },
     { dependencies: [tab, ready, today], scope: main },
   );
+
+  useEffect(() => {
+    if (ready && today) markDrawn();
+  }, [ready, today]);
 
   const go = (t: Tab) => {
     if (t !== "plan") {
@@ -263,7 +267,7 @@ export default function App() {
                 onClick={() => go(t.id)}
                 aria-current={on ? "page" : undefined}
                 title={folded ? t.label : undefined}
-                className={`relative flex h-11 items-center overflow-hidden whitespace-nowrap gap-3 rounded-full px-4 text-[15px] transition-colors ${
+                className={`relative flex h-11 items-center overflow-hidden whitespace-nowrap gap-3 rounded-full px-4 text-body transition-colors ${
                   on ? "font-semibold text-accent-ink" : "font-medium text-soft hover:text-ink"
                 }`}
               >
@@ -289,8 +293,8 @@ export default function App() {
           >
             <Avatar profile={state.profile} size={40} />
             <span className={folded ? "sr-only" : "min-w-0 leading-tight"}>
-              <span className="block truncate text-[15px] font-semibold">{state.profile.name || "Your profile"}</span>
-              <span className="block truncate text-[12px] font-medium text-soft">{state.profile.role || "Add your photo"}</span>
+              <span className="block truncate text-body font-semibold">{state.profile.name || "Your profile"}</span>
+              <span className="block truncate text-tiny font-medium text-soft">{state.profile.role || "Add your photo"}</span>
             </span>
           </button>
           <ThemeButton />
@@ -384,7 +388,7 @@ export default function App() {
                 key={t.id}
                 onClick={() => go(t.id)}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
+                className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[12px] font-semibold transition-colors ${
                   on ? "text-accent-ink" : "text-soft"
                 }`}
               >

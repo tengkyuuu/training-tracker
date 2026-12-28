@@ -217,14 +217,16 @@ Status colors appear as icon and dot color inside raised pills, as text, and as 
 **Character:** Anda's one humanist-geometric family. Hierarchy comes from size and weight (400 / 500 / 600 / 700) and tight negative tracking at the top of the ramp; nothing goes above 700.
 
 ### Hierarchy
-- **Display** (700, 36px on phones, 52px from 640px, line-height 1.04, -0.045em, max 16ch on phones): one h1 per view. On Today it is the charcoal countdown sentence ("12 days to the Spring station."); the station name is underlined in ink (0.11em thick, 0.14em offset, skip-ink off), set like a map label.
+Sizes are roles, not pixels: `text-tiny, meta, note, body, lead, head, title, page` (tokens `--fs-*` in globals.css). From 640px they are 12, 13, 14, 15, 16, 19, 22, 44px. On phones each is one step larger: 13, 14, 15, 16, 17, 20, 24, 38px. Do not write a raw pixel size for ordinary text. Fields stay at 16px or more on phones, or iPhones zoom the page. The sizes below are the 640px values.
+
+- **Display** (700, 38px on phones, 52px from 640px, line-height 1.04, -0.045em, max 16ch on phones): one h1 per view. On Today it is the charcoal countdown sentence ("12 days to the Spring station."); the station name is underlined in ink (0.11em thick, 0.14em offset, skip-ink off), set like a map label.
 - **Headline** (700, 22px, -0.03em): the Up next task title and the "All caught up." line.
 - **Title** (700, 19px, -0.025em): section headings above sheets ("This week", "Next stop") and sheet headings; a 13px 500 soft aside sits on the baseline.
 - **Metric** (700, 20px, -0.03em): ring legend values; the denominator drops to 14px 600 soft.
 - **Body Large** (600, 16px, 1.375): the text of a checklist item; drops to 400 soft with a 1px line-through when checked.
 - **Body** (400, 15px, 1.375): descriptions, notes, habits, secondary lines.
 - **Label** (600, 13px): status pills, phase labels in soft (12px on task parts and legends), chips. Sentence case.
-- **Tab Label** (600, 11px): mobile tab bar; the week strip's narrow weekday letters use 11px 600 with 0.12em tracking.
+- **Tab Label** (600, 12px): mobile tab bar; the week strip's narrow weekday letters use `tiny` 600 with 0.12em tracking.
 
 ### Named Rules
 **The Seven Hundred Ceiling Rule.** 700 is the heaviest weight. Emphasis beyond that comes from size, tracking and the phase underline, not from 800 or a second face.
@@ -315,6 +317,9 @@ All reasoning lives in `src/lib/insights.ts` (pure functions), so every screen g
 - **Readiness** for the next assessment.
 - **Catch up**: up to three missed stops with inline checks.
 - Laptop shortcuts: keys 1 to 4 switch sections.
+
+### The opening
+Once per launch (`Splash.tsx`, `.splash` in globals.css): the line runs in with the blue marker, bends, stops at a station; the ring closes, the mark pops in, the name rises letter by letter; then the ring widens into a window onto the app. About 2.7s, a tap skips it. The entrance is CSS so it starts at first paint. Reduced motion shows the finished frame and leaves.
 
 ### Motion rules
 - Intros (marker arrival, ring sweep, number roll-up) play once per visit, keyed in `motion.ts`; returning to a tab shows the finished state, and only real changes animate after that.

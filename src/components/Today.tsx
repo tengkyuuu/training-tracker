@@ -83,7 +83,7 @@ export default function Today({
   return (
     <div className="space-y-8">
       <header className="px-1">
-        <h1 className="max-w-[16ch] text-[36px] font-bold leading-[1.04] tracking-[-0.045em] sm:max-w-none sm:text-[52px]">
+        <h1 className="max-w-[16ch] text-[38px] font-bold leading-[1.04] tracking-[-0.045em] sm:max-w-none sm:text-[52px]">
           {today < START ? (
             "The line opens on Dec 17."
           ) : today > END ? (
@@ -107,7 +107,7 @@ export default function Today({
             </>
           )}
         </h1>
-        <div className="mt-5 flex flex-wrap gap-2.5">
+        <div className="mt-5 flex flex-wrap gap-2">
           <Pill tone={pc.tone} icon={<Icon size={14}>{icons.pace}</Icon>}>
             {pc.label}
           </Pill>
@@ -161,8 +161,8 @@ export default function Today({
               />
             ) : (
               <div className="sheet px-5 py-5">
-                <h2 className="text-[19px] font-bold tracking-[-0.025em]">No stop today</h2>
-                <p className="mt-1 text-[15px] text-soft">Rest day. If you have energy, log one practice problem.</p>
+                <h2 className="text-head font-bold tracking-[-0.025em]">No stop today</h2>
+                <p className="mt-1 text-body text-soft">Rest day. If you have energy, log one practice problem.</p>
               </div>
             )}
           </section>
@@ -191,7 +191,7 @@ export default function Today({
                 <span className="mt-1 size-3.5 shrink-0 rounded-full" style={{ boxShadow: `inset 0 0 0 3px ${INK}` }} />
                 <span className="min-w-0">
                   <span className="block font-bold leading-snug">{next.course}</span>
-                  {next.stretch && <span className="mt-1 block text-[14px] leading-snug text-soft">{next.stretch}</span>}
+                  {next.stretch && <span className="mt-1 block text-note leading-snug text-soft">{next.stretch}</span>}
                 </span>
               </button>
             </section>
@@ -200,9 +200,9 @@ export default function Today({
       </div>
 
       <details className="sheet group px-5">
-        <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-[19px] font-bold tracking-[-0.025em]">
+        <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-head font-bold tracking-[-0.025em]">
           Daily habits
-          <span className="flex items-center gap-2 text-[13px] font-semibold text-soft">
+          <span className="flex items-center gap-2 text-meta font-semibold text-soft">
             {HABITS.length}
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="transition-transform duration-300 group-open:rotate-180" aria-hidden>
               <path d="M6 9l6 6 6-6" />
@@ -211,7 +211,7 @@ export default function Today({
         </summary>
         <ul className="grid pb-2 sm:grid-cols-2 sm:gap-x-8">
           {HABITS.map((h) => (
-            <li key={h} className="flex gap-3 border-t border-rule py-3 text-[15px] leading-snug">
+            <li key={h} className="flex gap-3 border-t border-rule py-3 text-body leading-snug">
               <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-faint" />
               {h}
             </li>
@@ -315,27 +315,27 @@ function UpNext({
   return (
     <section ref={root} aria-label="Up next" className="sheet relative overflow-hidden p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[19px] font-bold tracking-[-0.025em]">Up next</h2>
-        {action.kind === "today" && <span className="text-[13px] font-semibold text-soft">{short(today)}</span>}
+        <h2 className="text-head font-bold tracking-[-0.025em]">Up next</h2>
+        {action.kind === "today" && <span className="text-meta font-semibold text-soft">{short(today)}</span>}
       </div>
       <div className="un-body mt-3">
         {action.kind === "clear" ? (
           <>
-            <p className="text-[22px] font-bold leading-snug tracking-[-0.03em]">All caught up.</p>
-            <p className="mt-1 text-[15px] text-soft">Every stop is checked off through the end of the line. Enjoy the view.</p>
+            <p className="text-title font-bold leading-snug tracking-[-0.03em]">All caught up.</p>
+            <p className="mt-1 text-body text-soft">Every stop is checked off through the end of the line. Enjoy the view.</p>
           </>
         ) : (
           <>
-            <p className="text-[13px] font-semibold text-soft">
+            <p className="text-meta font-semibold text-soft">
               {label}
             </p>
-            <p className="mt-1.5 text-[22px] font-bold leading-[1.2] tracking-[-0.03em]">{title}</p>
-            <p className="mt-1.5 text-[14px] font-medium text-soft">{meta}</p>
+            <p className="mt-1.5 text-title font-bold leading-[1.2] tracking-[-0.03em]">{title}</p>
+            <p className="mt-1.5 text-note font-medium text-soft">{meta}</p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               {primary && (
                 <button
                   onClick={(e) => primary!.run(e.currentTarget)}
-                  className="cobalt inline-flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold transition-transform active:scale-[0.97]"
+                  className="cobalt inline-flex items-center gap-2 rounded-full px-5 py-3 text-body font-semibold transition-transform active:scale-[0.97]"
                 >
                   <Icon size={16} width={2.6}>
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -346,7 +346,7 @@ function UpNext({
               {secondary && (
                 <button
                   onClick={secondary.run}
-                  className="raised inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-[15px] font-semibold text-accent-ink transition-transform active:scale-[0.97]"
+                  className="raised inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-body font-semibold text-accent-ink transition-transform active:scale-[0.97]"
                 >
                   {secondary.text}
                   <Icon size={15}>{icons.arrow}</Icon>
@@ -397,10 +397,10 @@ function WeekStrip({ state, today, goDay, openReview }: { state: State; today: s
                   isToday ? "pressed" : c.day ? "hover:bg-well/60" : ""
                 }`}
               >
-                <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${isToday ? "text-accent-ink" : "text-soft"}`}>
+                <span className={`text-tiny font-semibold uppercase tracking-[0.12em] ${isToday ? "text-accent-ink" : "text-soft"}`}>
                   {fmt(c.date, { weekday: "narrow" })}
                 </span>
-                <span className={`text-[15px] font-bold ${c.day ? "" : "text-faint"}`}>{fmt(c.date, { day: "numeric" })}</span>
+                <span className={`text-body font-bold ${c.day ? "" : "text-faint"}`}>{fmt(c.date, { day: "numeric" })}</span>
                 <WeekDot state={c.state} />
               </button>
             </li>
@@ -443,15 +443,15 @@ function ReadinessCard({ state, today, goPhase }: { state: State; today: string;
       </Heading>
       <button onClick={() => goPhase(r.station.phase)} className="sheet block w-full p-5 text-left transition-transform active:scale-[0.99]">
         <div className="flex items-baseline gap-2">
-          <span className="text-[36px] font-bold leading-none tracking-[-0.045em]">
+          <span className="text-[38px] font-bold leading-none tracking-[-0.045em]">
             <Count id={`ready-${r.station.name}`} value={pctv} />%
           </span>
-          <span className="text-[14px] font-semibold text-soft">{pctv >= 80 ? "Ready to go" : pctv >= 40 ? "Building up" : "Early days"}</span>
+          <span className="text-note font-semibold text-soft">{pctv >= 80 ? "Ready to go" : pctv >= 40 ? "Building up" : "Early days"}</span>
         </div>
         <ul className="mt-4 space-y-3">
           {r.parts.map((part) => (
             <li key={part.label}>
-              <div className="flex justify-between text-[13px] font-semibold">
+              <div className="flex justify-between text-meta font-semibold">
                 <span>{part.label}</span>
                 <span className="text-soft">
                   {part.done}/{part.total}
@@ -509,8 +509,8 @@ function CatchUp({
           return (
             <li key={d.date} className="flex items-center gap-3 px-4 py-3 sm:px-5">
               <button onClick={() => goDay(d.date)} className="min-w-0 flex-1 text-left">
-                <span className="block text-[13px] font-semibold text-danger">{short(d.date)}</span>
-                <span className="block truncate text-[15px] font-semibold">{d.course}</span>
+                <span className="block text-meta font-semibold text-danger">{short(d.date)}</span>
+                <span className="block truncate text-body font-semibold">{d.course}</span>
               </button>
               <span className="flex shrink-0 gap-1.5">
                 {partsOf(d).map((part) => (
@@ -535,13 +535,13 @@ function CatchUp({
 function Legend({ label, color, value, of, unit, id }: { label: string; color: string; value: number; of: number; unit: string; id: string }) {
   return (
     <div>
-      <dt className="flex items-center gap-1.5 text-[12px] font-semibold text-soft">
+      <dt className="flex items-center gap-1.5 text-tiny font-semibold text-soft">
         <span className="size-2 rounded-full" style={{ background: color }} aria-hidden />
         {label}
       </dt>
-      <dd className="text-[20px] font-bold leading-tight tracking-[-0.03em]">
+      <dd className="text-head font-bold leading-tight tracking-[-0.03em]">
         <Count id={id} value={value} />
-        <span className="text-[14px] font-semibold text-soft">
+        <span className="text-note font-semibold text-soft">
           /{of} {unit}
         </span>
       </dd>
@@ -590,11 +590,11 @@ export function DayDetail({
       {heading && (
         <div className="flex items-center justify-between gap-3 px-5 pt-5">
           <div className="min-w-0">
-            <h2 className="text-[19px] font-bold tracking-[-0.025em]">{heading}</h2>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-soft">
+            <h2 className="text-head font-bold tracking-[-0.025em]">{heading}</h2>
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-meta font-semibold text-soft">
               {day.phase}
               {day.assessment && (
-                <span className="rounded-full px-2 py-0.5 text-[12px]" style={{ background: tint(color, 16) }}>
+                <span className="rounded-full px-2 py-0.5 text-tiny" style={{ background: tint(color, 16) }}>
                   Assessment
                 </span>
               )}
@@ -610,11 +610,11 @@ export function DayDetail({
           <li key={p.key} className="relative flex gap-4 py-3">
             <Check on={!!c[p.key]} onClick={() => toggle(day.date, p.key)} color={color} label={`${p.label}: ${day[p.key]}`} />
             <div className="min-w-0 pt-0.5">
-              <p className="text-[12px] font-semibold text-soft">
+              <p className="text-tiny font-semibold text-soft">
                 {p.label}
               </p>
               <p
-                className={`mt-0.5 text-[16px] leading-snug transition-[color,opacity] duration-300 ${
+                className={`mt-0.5 text-lead leading-snug transition-[color,opacity] duration-300 ${
                   c[p.key] ? "text-soft line-through decoration-1" : "font-semibold"
                 }`}
               >
@@ -634,13 +634,13 @@ export function DayDetail({
           onChange={(e) => setNote(day.date, e.target.value)}
           placeholder="Notes: what clicked, what didn't"
           rows={2}
-          className="w-full resize-none bg-transparent text-[15px] outline-none placeholder:text-soft"
+          className="w-full resize-none bg-transparent text-body outline-none placeholder:text-soft"
         />
       </label>
 
       {done && (
         <div className="complete overflow-hidden" style={{ background: tint(color, 12) }}>
-          <p className="flex items-center gap-2.5 px-5 py-3.5 text-[14px] font-bold" style={{ color }}>
+          <p className="flex items-center gap-2.5 px-5 py-3.5 text-note font-bold" style={{ color }}>
             <span className="seal grid size-6 place-items-center rounded-full" style={{ background: color }}>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke={ON_COLOR} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M5 12.5l4.5 4.5L19 7.5" />

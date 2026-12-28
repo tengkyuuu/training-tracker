@@ -71,14 +71,14 @@ export function SyncButton({
     <button
       onClick={onClick}
       title={small ? `Sync & backup: ${l.label}` : undefined}
-      className="flex min-h-11 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-left text-[15px] font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
+      className="flex min-h-11 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-left text-body font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
     >
       <span className="grid size-[22px] shrink-0 place-items-center">
         <Dot status={sync.status} />
       </span>
       <span className={small ? "sr-only" : ""}>
         Sync &amp; backup
-        <span className="block text-[12px] font-semibold">{l.label}</span>
+        <span className="block text-tiny font-semibold">{l.label}</span>
       </span>
     </button>
   );
@@ -183,7 +183,7 @@ export function SyncSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="sync-title" className="text-[22px] font-bold tracking-[-0.02em]">
+          <h2 id="sync-title" className="text-title font-bold tracking-[-0.02em]">
             Sync &amp; backup
           </h2>
           <button onClick={close} aria-label="Close" className="-mr-2 -mt-1 grid size-9 place-items-center rounded-full text-soft hover:bg-well hover:text-ink">
@@ -197,7 +197,7 @@ export function SyncSheet({
         <section className="mt-4">
           {!sync.code ? (
             <>
-              <p className="text-[15px] leading-snug text-soft">
+              <p className="text-body leading-snug text-soft">
                 {sync.off
                   ? "Sync is off on this device, so your progress is only saved here."
                   : "Sync turns on by itself with your first checkmark. Already using Training Line on another device? Link this one to it."}
@@ -223,7 +223,7 @@ export function SyncSheet({
                       onChange={(e) => setInput(e.target.value)}
                       placeholder="Paste a sync link or code"
                       aria-label="Sync link or code"
-                      className="min-w-0 flex-1 rounded-[12px] border border-transparent pressed px-3.5 py-3 text-[16px] outline-none transition-colors placeholder:text-soft focus:border-accent focus:bg-panel"
+                      className="min-w-0 flex-1 rounded-[12px] border border-transparent pressed px-3.5 py-3 text-lead outline-none transition-colors placeholder:text-soft focus:border-accent focus:bg-panel"
                     />
                     <button
                       disabled={!CODE_RE.test(typed)}
@@ -242,17 +242,17 @@ export function SyncSheet({
           ) : (
             <>
               <div className="flex items-center justify-between gap-3 rounded-[14px] pressed px-3.5 py-2.5">
-                <span className="flex items-center gap-2.5 text-[14px] font-bold">
+                <span className="flex items-center gap-2.5 text-note font-bold">
                   <Dot status={sync.status} />
                   {l.label}
                   {sync.status === "synced" && <span className="font-semibold text-soft">{ago(sync.lastSynced, now)}</span>}
                 </span>
-                <button onClick={sync.now} className="text-[13px] font-semibold text-soft hover:text-ink">
+                <button onClick={sync.now} className="text-meta font-semibold text-soft hover:text-ink">
                   Sync now
                 </button>
               </div>
               {sync.status === "unavailable" && (
-                <p className="mt-2 text-[13px] font-semibold text-danger">
+                <p className="mt-2 text-meta font-semibold text-danger">
                   Sync storage isn&rsquo;t connected on the server yet. Your progress is safe on this device and will sync once
                   it is.
                 </p>
@@ -266,20 +266,20 @@ export function SyncSheet({
                   dangerouslySetInnerHTML={{ __html: qr }}
                 />
                 <div className="min-w-0">
-                  <p className="text-[14px] font-semibold leading-snug">Scan this with your other device&rsquo;s camera, or send it the link.</p>
+                  <p className="text-note font-semibold leading-snug">Scan this with your other device&rsquo;s camera, or send it the link.</p>
                   <button
                     onClick={share}
-                    className="mt-2.5 rounded-full cobalt px-3.5 py-1.5 text-[13px] font-semibold transition-transform active:scale-95"
+                    className="mt-2.5 rounded-full cobalt px-3.5 py-1.5 text-meta font-semibold transition-transform active:scale-95"
                   >
                     {copied ? "Link copied" : "Share link"}
                   </button>
                 </div>
               </div>
-              <p className="mt-3 text-[13px] text-soft">
+              <p className="mt-3 text-meta text-soft">
                 Code <span className="font-bold tracking-wide text-ink">{prettyCode(sync.code)}</span>. Anyone with it can see and
                 change your progress, so keep it to your own devices.
               </p>
-              <button onClick={sync.disconnect} className="mt-2 text-[13px] font-semibold text-soft hover:text-danger">
+              <button onClick={sync.disconnect} className="mt-2 text-meta font-semibold text-soft hover:text-danger">
                 Stop syncing on this device
               </button>
             </>
@@ -291,7 +291,7 @@ export function SyncSheet({
         {!standalone && (
           <section className="mt-6 border-t border-rule pt-5">
             <h3 className="font-bold">Phone app</h3>
-            <p className="mt-1 text-[14px] leading-snug text-soft">Put Training Line on your home screen. It opens full screen, works offline and can send reminders.</p>
+            <p className="mt-1 text-note leading-snug text-soft">Put Training Line on your home screen. It opens full screen, works offline and can send reminders.</p>
             <button onClick={openInstall} className="mt-3 w-full rounded-[14px] raised text-accent-ink py-3 font-bold transition-transform active:scale-[0.98]">
               Get the app
             </button>
@@ -301,12 +301,12 @@ export function SyncSheet({
         {/* backup */}
         <section className="mt-6 border-t border-rule pt-5">
           <h3 className="font-bold">Backup file</h3>
-          <p className="mt-1 text-[14px] leading-snug text-soft">A copy you keep yourself, in case you ever need to start over.</p>
+          <p className="mt-1 text-note leading-snug text-soft">A copy you keep yourself, in case you ever need to start over.</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button onClick={download} className="rounded-[14px] raised text-accent-ink py-3 text-[15px] font-bold transition-transform active:scale-[0.98]">
+            <button onClick={download} className="rounded-[14px] raised text-accent-ink py-3 text-body font-bold transition-transform active:scale-[0.98]">
               Download
             </button>
-            <button onClick={() => fileRef.current?.click()} className="rounded-[14px] raised text-accent-ink py-3 text-[15px] font-bold transition-transform active:scale-[0.98]">
+            <button onClick={() => fileRef.current?.click()} className="rounded-[14px] raised text-accent-ink py-3 text-body font-bold transition-transform active:scale-[0.98]">
               Restore
             </button>
           </div>
@@ -319,12 +319,12 @@ export function SyncSheet({
                 setMsg("Progress erased.");
               }
             }}
-            className="mt-2 w-full py-2.5 text-sm font-bold text-danger"
+            className="mt-2 w-full py-2.5 text-note font-bold text-danger"
           >
             Erase all progress
           </button>
           {msg && (
-            <p role="status" className="text-center text-sm text-soft">
+            <p role="status" className="text-center text-note text-soft">
               {msg}
             </p>
           )}
@@ -348,15 +348,15 @@ export function JoinPrompt({ code, current, accept, dismiss }: { code: string; c
     <div ref={root} className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
       <div className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px]" />
       <div role="dialog" aria-modal="true" aria-labelledby="join-title" className="panel relative m-3 w-full max-w-md rounded-[28px] bg-panel p-6 shadow-[var(--shadow-lift)]">
-        <h2 id="join-title" className="text-[22px] font-bold tracking-[-0.02em]">
+        <h2 id="join-title" className="text-title font-bold tracking-[-0.02em]">
           Link this device?
         </h2>
-        <p className="mt-1.5 text-[15px] leading-snug text-soft">
+        <p className="mt-1.5 text-body leading-snug text-soft">
           {current
             ? "This device already syncs with a different code. Switching combines its progress into the new one."
             : "Progress on this device and on your other device will be combined, then kept in step from now on."}
         </p>
-        <p className="mt-3 text-[13px] text-soft">
+        <p className="mt-3 text-meta text-soft">
           Code <span className="font-bold tracking-wide text-ink">{prettyCode(code)}</span>
         </p>
         <div className="mt-5 space-y-2">

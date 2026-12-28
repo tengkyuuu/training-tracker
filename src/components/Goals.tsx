@@ -54,8 +54,8 @@ export default function Goals({
   return (
     <div className="space-y-8">
       <header className="px-1">
-        <h1 className="text-[30px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">Milestones</h1>
-        <p className="mt-1.5 text-[15px] font-semibold text-soft">
+        <h1 className="text-page font-bold leading-[1.08] tracking-[-0.03em]">Milestones</h1>
+        <p className="mt-1.5 text-body font-semibold text-soft">
           <Count id="goals-done" value={done} className="text-ink" /> of {GOALS.length} reached
           {next && (
             <>
@@ -105,7 +105,7 @@ export default function Goals({
       ) : (
         <div className="rounded-[22px] border-2 border-dashed border-rule px-5 py-7 text-center">
           <p className="font-bold">{filter === "Done" ? "None reached yet" : "Every milestone reached"}</p>
-          <p className="mt-1 text-[15px] text-soft">
+          <p className="mt-1 text-body text-soft">
             {filter === "Done" ? "Your first is due Jan 6: the CodingBat assignment." : "That's the whole program. Well done."}
           </p>
         </div>
@@ -131,20 +131,20 @@ function Row({
 
   return (
     <li className="grid grid-cols-[48px_minmax(0,1fr)] items-start gap-x-3 gap-y-2.5 px-4 py-4 sm:grid-cols-[52px_minmax(0,1fr)_auto] sm:px-5">
-      <span className={`pt-0.5 text-[13px] font-semibold uppercase leading-tight ${i.flag === "overdue" ? "text-danger" : "text-soft"}`}>
+      <span className={`pt-0.5 text-meta font-semibold uppercase leading-tight ${i.flag === "overdue" ? "text-danger" : "text-soft"}`}>
         {fmt(g.by, { month: "short" })}
-        <span className={`block text-[24px] font-bold normal-case leading-none tracking-[-0.02em] ${i.flag === "overdue" ? "" : "text-ink"}`}>
+        <span className={`block text-title font-bold normal-case leading-none tracking-[-0.02em] ${i.flag === "overdue" ? "" : "text-ink"}`}>
           {fmt(g.by, { day: "numeric" })}
         </span>
       </span>
 
       <div className="min-w-0">
         <p className={`font-bold leading-snug transition-colors duration-300 ${doneRow ? "text-soft line-through decoration-1" : ""}`}>{g.title}</p>
-        {g.measure && <p className="mt-1 text-[15px] leading-snug text-soft">{g.measure}</p>}
+        {g.measure && <p className="mt-1 text-body leading-snug text-soft">{g.measure}</p>}
 
         {!doneRow && ev && (
           <div className="mt-3 max-w-md">
-            <div className="flex justify-between text-[13px] font-semibold">
+            <div className="flex justify-between text-meta font-semibold">
               <span className="text-soft">
                 <span className="font-bold text-ink">{ev.done}</span> of {ev.total} {ev.unit}
               </span>
@@ -162,7 +162,7 @@ function Row({
             </div>
           </div>
         )}
-        {!doneRow && !ev && <p className={`mt-1.5 text-[13px] font-semibold ${i.flag === "overdue" ? "text-danger" : "text-soft"}`}>{due(i.daysLeft)}</p>}
+        {!doneRow && !ev && <p className={`mt-1.5 text-meta font-semibold ${i.flag === "overdue" ? "text-danger" : "text-soft"}`}>{due(i.daysLeft)}</p>}
 
         {i.flag === "ready" && (
           <Suggest tone="ok" onAccept={(el) => set(g.id, "Done", el)} action="Mark reached">
@@ -175,14 +175,14 @@ function Row({
           </Suggest>
         )}
         {i.flag === "risk" && (
-          <p className="mt-2 text-[13px] font-semibold text-danger">Behind schedule with a week or less to go.</p>
+          <p className="mt-2 text-meta font-semibold text-danger">Behind schedule with a week or less to go.</p>
         )}
       </div>
 
       <button
         onClick={(e) => set(g.id, ORDER[(ORDER.indexOf(s) + 1) % ORDER.length], e.currentTarget)}
         aria-label={`${g.title}: ${s}. Change status`}
-        className="col-start-2 mt-0.5 flex items-center gap-1.5 raised justify-self-start whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold text-ink transition-[background-color,color] duration-300 sm:col-start-3"
+        className="col-start-2 mt-0.5 flex items-center gap-1.5 raised justify-self-start whitespace-nowrap rounded-full px-3 py-1.5 text-meta font-semibold text-ink transition-[background-color,color] duration-300 sm:col-start-3"
       >
         {MARK[s]}
         {s}
@@ -205,12 +205,12 @@ function Suggest({
   const c = tone === "ok" ? INK : PROGRESS;
   return (
     <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[12px] px-3 py-2" style={{ background: tint(c, 10) }}>
-      <span className="text-[13px] font-semibold" style={{ color: c }}>
+      <span className="text-meta font-semibold" style={{ color: c }}>
         {children}
       </span>
       <button
         onClick={(e) => onAccept(e.currentTarget)}
-        className="rounded-full px-2.5 py-1 text-[13px] font-semibold text-paper transition-transform active:scale-95"
+        className="rounded-full px-2.5 py-1 text-meta font-semibold text-paper transition-transform active:scale-95"
         style={{ background: c }}
       >
         {action}

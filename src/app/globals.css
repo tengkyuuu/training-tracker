@@ -13,6 +13,15 @@
   --ink: #242a32;
   --soft: #505966;
   --faint: #9299a3;
+  /* type roles: one scale, a step larger on phones. Never below 16px in a field, or iPhones zoom the page */
+  --fs-tiny: 13px;
+  --fs-meta: 14px;
+  --fs-note: 15px;
+  --fs-body: 16px;
+  --fs-lead: 17px;
+  --fs-head: 20px;
+  --fs-title: 24px;
+  --fs-page: 38px;
   /* quieter tones of ink for charts and marks */
   --mid: #5f6670;
   --light: #878c93;
@@ -37,6 +46,19 @@
   --shadow-accent: 3px 5px 9px rgb(16 64 145 / 0.24), inset 1px 2px 3px rgb(150 209 255 / 0.55),
     inset -1px -2px 4px rgb(0 44 163 / 0.35);
   --scrim: rgb(36 42 50 / 0.36);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --fs-tiny: 12px;
+    --fs-meta: 13px;
+    --fs-note: 14px;
+    --fs-body: 15px;
+    --fs-lead: 16px;
+    --fs-head: 19px;
+    --fs-title: 22px;
+    --fs-page: 44px;
+  }
 }
 
 /* The theme script in layout.tsx sets data-theme from the saved choice or the system. */
@@ -88,6 +110,14 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-on-color: var(--on-color);
+  --text-tiny: var(--fs-tiny);
+  --text-meta: var(--fs-meta);
+  --text-note: var(--fs-note);
+  --text-body: var(--fs-body);
+  --text-lead: var(--fs-lead);
+  --text-head: var(--fs-head);
+  --text-title: var(--fs-title);
+  --text-page: var(--fs-page);
   --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -122,6 +152,8 @@ html {
   background: var(--paper);
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   caret-color: var(--accent);
@@ -134,16 +166,13 @@ html {
   color: var(--ink);
 }
 
-input,
-textarea,
-button {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-  transition-property: color, background-color, box-shadow, transform, opacity;
-  transition-duration: 180ms;
+/* in the base layer on purpose: unlayered, these would beat every text-size and transition class */
+@layer base {
+  button {
+    cursor: pointer;
+    transition-property: color, background-color, box-shadow, transform, opacity;
+    transition-duration: 180ms;
+  }
 }
 
 h1,
@@ -193,5 +222,147 @@ h2 {
   .halo {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* ---------- the opening ----------
+   Plays from the first paint, before any script: the line runs in, pulls up at a station, and the
+   station becomes the app's mark. Splash.tsx then opens the station onto the app. */
+.splash {
+  --run: 0.75s cubic-bezier(0.6, 0, 0.15, 1) 0.1s both;
+  --hole: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: var(--paper);
+  cursor: pointer;
+}
+.splash[data-open] {
+  -webkit-mask-image: radial-gradient(circle at 50% 44%, transparent var(--hole), #000 calc(var(--hole) + 1px));
+  mask-image: radial-gradient(circle at 50% 44%, transparent var(--hole), #000 calc(var(--hole) + 1px));
+}
+html[data-splash="off"] .splash {
+  display: none;
+}
+.splash-stage {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+}
+.splash-stage > * {
+  position: absolute;
+}
+.splash-line {
+  stroke-dasharray: 1;
+  animation: splash-draw var(--run);
+}
+.splash-ring {
+  stroke-dasharray: 1;
+  animation: splash-draw 0.5s cubic-bezier(0.3, 0, 0.1, 1) 0.62s both;
+}
+.splash-dot {
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 4px solid var(--paper);
+  background: var(--accent);
+  animation:
+    splash-ride var(--run),
+    splash-vanish 0.3s cubic-bezier(0.6, 0, 1, 0.6) 0.82s forwards;
+}
+.splash-wave {
+  left: -58px;
+  top: -58px;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: splash-wave 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.9s both;
+}
+.splash-mark {
+  left: -36px;
+  top: -38px;
+  animation: splash-pop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 0.9s backwards;
+}
+.splash-name {
+  top: 88px;
+  display: flex;
+  overflow: hidden;
+  white-space: pre;
+  transform: translateX(-50%);
+  padding: 4px 6px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.splash-name > span {
+  animation: splash-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(1s + var(--i) * 22ms) both;
+}
+@keyframes splash-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* the same bend as the drawn line, as points (x, y) from the center */
+@keyframes splash-ride {
+  0% {
+    transform: translate(-260px, -44px);
+  }
+  39.7% {
+    transform: translate(-150px, -44px);
+  }
+  61.8% {
+    transform: translate(-106px, 0);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes splash-vanish {
+  to {
+    scale: 0;
+  }
+}
+@keyframes splash-wave {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+@keyframes splash-pop {
+  from {
+    transform: scale(0.2) rotate(-14deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes splash-rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash * {
+    animation: none !important;
+  }
+  .splash-dot,
+  .splash-wave {
+    display: none;
   }
 }

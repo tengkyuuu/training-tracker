@@ -46,8 +46,8 @@ export default function Plan({
   return (
     <div className="space-y-9">
       <header className="px-1">
-        <h1 className="text-[32px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">The line</h1>
-        <p className="mt-1.5 text-[15px] font-semibold text-soft">
+        <h1 className="text-page font-bold leading-[1.05] tracking-[-0.03em]">The line</h1>
+        <p className="mt-1.5 text-body font-semibold text-soft">
           <Count id="plan-done" value={done} className="text-ink" /> of {DAYS.length} stops done, Dec 17 to Mar 22
         </p>
         <div className="mt-4">
@@ -58,7 +58,7 @@ export default function Plan({
             <li key={p.name}>
               <a
                 href={`#${anchor(p.name)}`}
-                className="flex items-center gap-2 rounded-full bg-panel px-3.5 py-1.5 text-[14px] font-bold shadow-[var(--shadow)] transition-transform hover:-translate-y-px active:scale-95"
+                className="flex items-center gap-2 rounded-full bg-panel px-3.5 py-1.5 text-note font-bold shadow-[var(--shadow)] transition-transform hover:-translate-y-px active:scale-95"
               >
                 {p.name}
                 <span className="font-semibold text-soft">
@@ -73,10 +73,10 @@ export default function Plan({
       {phaseStats.map((p, pi) => (
         <section key={p.name} id={anchor(p.name)} className="scroll-mt-2">
           <div className="sticky top-0 z-10 -mx-4 flex items-baseline justify-between bg-paper/85 px-5 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-7 lg:mx-0 lg:px-1">
-            <h2 className="text-[19px] font-bold tracking-[-0.01em]">
+            <h2 className="text-head font-bold tracking-[-0.01em]">
               {p.name}
             </h2>
-            <span className="text-sm font-semibold text-soft">
+            <span className="text-note font-semibold text-soft">
               {p.n} of {p.days.length} done
             </span>
           </div>
@@ -120,19 +120,19 @@ export default function Plan({
                       }`}
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-x-2 text-sm">
+                        <span className="flex flex-wrap items-center gap-x-2 text-note">
                           <span className={isToday ? "font-bold" : "font-semibold text-soft"}>
                             {isToday ? "Today" : fmt(d.date, { weekday: "short", month: "short", day: "numeric" })}
                           </span>
                           {d.assessment && (
-                            <span className="rounded-full px-2 text-[12px] font-semibold" style={{ color: INK, background: tint(INK, 14) }}>
+                            <span className="rounded-full px-2 text-tiny font-semibold" style={{ color: INK, background: tint(INK, 14) }}>
                               Assessment
                             </span>
                           )}
                           {missed && <span className="font-bold text-danger">Not finished</span>}
                         </span>
                         <span
-                          className={`mt-0.5 block text-[16px] leading-snug transition-colors ${
+                          className={`mt-0.5 block text-lead leading-snug transition-colors ${
                             dDone ? "text-soft line-through decoration-1" : "font-bold"
                           }`}
                         >

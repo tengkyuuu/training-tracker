@@ -114,7 +114,7 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
         <div className="rv">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 id="review-title" className="text-[22px] font-bold tracking-[-0.02em]">
+              <h2 id="review-title" className="text-title font-bold tracking-[-0.02em]">
                 Week review
               </h2>
               <div className="mt-1 flex items-center gap-1">
@@ -128,7 +128,7 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
                     <path d="M15 6l-6 6 6 6" />
                   </svg>
                 </button>
-                <span className="min-w-[7.5rem] text-center text-[14px] font-bold tabular-nums text-soft" aria-live="polite">
+                <span className="min-w-[7.5rem] text-center text-note font-bold tabular-nums text-soft" aria-live="polite">
                   {r.current ? "This week" : range}
                 </span>
                 <button
@@ -152,7 +152,7 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
 
           <div className="rv-week">
             {!started ? (
-              <p className="mt-5 rounded-[18px] pressed p-4 text-[15px] leading-snug text-soft">
+              <p className="mt-5 rounded-[18px] pressed p-4 text-body leading-snug text-soft">
                 Nothing on the line this week yet. Your first stop is {fmt(START, { weekday: "long", month: "long", day: "numeric" })}.
               </p>
             ) : (
@@ -160,18 +160,18 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
                 <dl className="mt-5 grid grid-cols-4 gap-2">
                   {tiles.map((t) => (
                     <div key={t.label} className="rounded-[18px] pressed px-2 py-3 text-center">
-                      <dd className="text-[22px] font-bold leading-none tracking-[-0.02em] tabular-nums">
+                      <dd className="text-title font-bold leading-none tracking-[-0.02em] tabular-nums">
                         {t.value === null ? (
                           <span className="text-faint">–</span>
                         ) : (
                           <>
                             <Count value={t.value} />
                             {t.suffix}
-                            {"of" in t && t.of ? <span className="text-[14px] font-bold text-soft">/{t.of}</span> : null}
+                            {"of" in t && t.of ? <span className="text-note font-bold text-soft">/{t.of}</span> : null}
                           </>
                         )}
                       </dd>
-                      <dt className="mt-1.5 text-[11.5px] font-bold uppercase tracking-[0.04em] text-soft">{t.label}</dt>
+                      <dt className="mt-1.5 text-tiny font-bold uppercase tracking-[0.04em] text-soft">{t.label}</dt>
                     </div>
                   ))}
                 </dl>
@@ -181,10 +181,10 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
                     .filter((l) => l.items.length)
                     .map((l) => (
                       <section key={l.title}>
-                        <h3 className="text-[13px] font-semibold uppercase tracking-[0.04em] text-soft">{l.title}</h3>
+                        <h3 className="text-meta font-semibold uppercase tracking-[0.04em] text-soft">{l.title}</h3>
                         <ul className="mt-1.5 space-y-1.5">
                           {l.items.map((it) => (
-                            <li key={it} className="flex gap-2.5 text-[15px] leading-snug">
+                            <li key={it} className="flex gap-2.5 text-body leading-snug">
                               <span className="mt-[7px] size-2 shrink-0 rounded-full" style={{ background: l.color }} aria-hidden />
                               {it}
                             </li>
@@ -207,13 +207,13 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
                     Coach note
                   </h3>
                   {sync.code && note.status !== "loading" && (
-                    <button onClick={ask} className="rounded-full cobalt px-3.5 py-1.5 text-[13px] font-semibold transition-transform active:scale-95">
+                    <button onClick={ask} className="rounded-full cobalt px-3.5 py-1.5 text-meta font-semibold transition-transform active:scale-95">
                       {note.status === "done" ? "Ask again" : "Ask the coach"}
                     </button>
                   )}
                 </div>
                 {!sync.code ? (
-                  <p className="mt-1.5 text-[14px] leading-snug text-soft">
+                  <p className="mt-1.5 text-note leading-snug text-soft">
                     The AI coach reads your synced progress.{" "}
                     <button onClick={openSync} className="font-bold text-ink underline underline-offset-2">
                       Turn on sync
@@ -227,11 +227,11 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
                     ))}
                   </div>
                 ) : note.status === "done" ? (
-                  <p className="mt-2 text-[15px] leading-relaxed">{note.text}</p>
+                  <p className="mt-2 text-body leading-relaxed">{note.text}</p>
                 ) : note.status === "error" ? (
-                  <p className="mt-1.5 text-[14px] font-semibold text-danger">{note.text}</p>
+                  <p className="mt-1.5 text-note font-semibold text-danger">{note.text}</p>
                 ) : (
-                  <p className="mt-1.5 text-[14px] leading-snug text-soft">A few sentences on this week from an AI coach, based only on the numbers above.</p>
+                  <p className="mt-1.5 text-note leading-snug text-soft">A few sentences on this week from an AI coach, based only on the numbers above.</p>
                 )}
               </section>
             )}

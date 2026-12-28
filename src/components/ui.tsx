@@ -262,12 +262,12 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o}
           onClick={() => onChange(o)}
-          className={`relative flex-1 rounded-full px-2 py-1.5 text-[14px] transition-colors duration-200 ${
+          className={`relative flex-1 rounded-full px-2 py-1.5 text-note transition-colors duration-200 ${
             value === o ? "font-semibold text-accent-ink" : "font-medium text-soft hover:text-ink"
           }`}
         >
           {o}
-          {counts?.[o] != null && <span className="ml-1.5 text-[12px] font-semibold text-soft">{counts[o]}</span>}
+          {counts?.[o] != null && <span className="ml-1.5 text-tiny font-semibold text-soft">{counts[o]}</span>}
         </button>
       ))}
     </div>
@@ -283,8 +283,8 @@ export function Mark({ size }: { size: number }) {
 export function Heading({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
-      <h2 className="text-[19px] font-bold tracking-[-0.025em]">{children}</h2>
-      {aside && <span className="text-[13px] font-medium text-soft">{aside}</span>}
+      <h2 className="text-head font-bold tracking-[-0.025em]">{children}</h2>
+      {aside && <span className="text-meta font-medium text-soft">{aside}</span>}
     </div>
   );
 }
@@ -295,7 +295,7 @@ const TONE = { ok: "var(--ink)", warn: "var(--soft)", bad: "var(--danger)", neut
 export function Pill({ tone = "neutral", children, icon }: { tone?: keyof typeof TONE; children: React.ReactNode; icon?: React.ReactNode }) {
   const c = TONE[tone];
   return (
-    <span className="raised inline-flex items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3 text-[13px] font-semibold text-ink">
+    <span className="raised inline-flex items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3 text-meta font-semibold text-ink">
       <span className="grid place-items-center" style={{ color: c }}>
         {icon ?? <span className="size-1.5 rounded-full" style={{ background: c }} />}
       </span>
@@ -306,7 +306,7 @@ export function Pill({ tone = "neutral", children, icon }: { tone?: keyof typeof
 
 export function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="grid h-5 min-w-5 place-items-center rounded-[6px] border border-rule bg-panel px-1 font-sans text-[11px] font-semibold text-soft">
+    <kbd className="grid h-5 min-w-5 place-items-center rounded-[6px] border border-rule bg-panel px-1 font-sans text-tiny font-semibold text-soft">
       {children}
     </kbd>
   );

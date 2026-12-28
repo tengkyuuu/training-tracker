@@ -20,6 +20,11 @@ export function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** The splash waits for this before it opens: the app calls it once its first screen is drawn. */
+let signal = () => {};
+export const appDrawn = new Promise<void>((r) => (signal = r));
+export const markDrawn = () => signal();
+
 /**
  * Intros (the train arriving, rings sweeping in, numbers rolling up) play once per visit.
  * Coming back to a tab shows the finished state; only real changes animate after that.

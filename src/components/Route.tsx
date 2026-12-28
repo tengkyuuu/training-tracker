@@ -9,10 +9,10 @@ import { isDone, partsOf } from "./ui";
 /* ---------- geometry: one bent line, sampled once so the stops sit exactly on it ---------- */
 
 const W = 1000;
-const H = 210;
+const H = 198;
 const PAD = 30;
 const HI = 84; // the upper track
-const LO = 142; // the lower track
+const LO = 130; // the lower track
 const SPAN = daysBetween(START, END);
 const x = (d: string) => PAD + (Math.min(Math.max(daysBetween(START, d), 0), SPAN) / SPAN) * (W - PAD * 2);
 
@@ -151,7 +151,9 @@ export default function Route({ today, state, goDay }: { today: string; state: S
   useGSAP(
     () => {
       const el = scroller.current!;
-      el.scrollLeft = (tx / W) * map.current!.clientWidth - el.clientWidth * 0.3;
+      const left = (tx / W) * map.current!.clientWidth - el.clientWidth * 0.3;
+      // a nudge this small would only crop the start label
+      el.scrollLeft = left < 90 ? 0 : left;
       if (reducedMotion() || introSeen("route")) return;
       gsap.fromTo(".station", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: DUR.slow, stagger: 0.07, delay: 0.15, ease: EASE });
       ride(x(START), tx, { duration: DUR.hero, ease: EASE, onComplete: () => markIntro("route") });
@@ -188,8 +190,11 @@ export default function Route({ today, state, goDay }: { today: string; state: S
     >
       <div
         ref={scroller}
-        onScroll={() => touch.current && setSel(null)}
-        className="overflow-x-auto overflow-y-hidden [scrollbar-width:none] @max-[600px]:[mask-image:linear-gradient(90deg,transparent,#000_20px,#000_calc(100%-32px),transparent)]"
+        onScroll={(e) => {
+          e.currentTarget.dataset.scrolled = String(e.currentTarget.scrollLeft > 8);
+          if (touch.current) setSel(null);
+        }}
+        className="overflow-x-auto overflow-y-hidden [scrollbar-width:none] [--fade:0px] data-[scrolled=true]:[--fade:24px] @max-[600px]:[mask-image:linear-gradient(90deg,transparent,#000_var(--fade),#000_calc(100%-14px),transparent)]"
       >
         <div ref={map} className="relative w-[840px] @min-[600px]:w-full">
           <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden>
@@ -232,7 +237,7 @@ export default function Route({ today, state, goDay }: { today: string; state: S
                     >
                       {a.name}
                     </text>
-                    <text x={cx} y={above ? y - 27 : y + 64} className="text-[15.5px] @min-[600px]:@max-[840px]:text-[18px]" fontWeight="500" fill="var(--soft)">
+                    <text x={cx} y={above ? y - 27 : y + 64} className="text-[16.5px] @min-[600px]:@max-[840px]:text-[18px]" fontWeight="500" fill="var(--soft)">
                       {sub}
                     </text>
                   </g>
@@ -251,7 +256,7 @@ export default function Route({ today, state, goDay }: { today: string; state: S
               return <circle key={day.date} cx={cx} cy={y} r={missed ? 2.7 : done ? 3.6 : 2.4} fill={missed ? "none" : color} stroke={missed ? color : "none"} strokeWidth="1.5" />;
             })}
 
-            <g className="text-[15.5px] @min-[600px]:@max-[840px]:text-[18px]" fontWeight="500" fill="var(--soft)">
+            <g className="text-[16.5px] @min-[600px]:@max-[840px]:text-[18px]" fontWeight="500" fill="var(--soft)">
               <text x={x(START) - 6} y={HI - 20}>
                 {fmt(START, { month: "short", day: "numeric" })}
               </text>
@@ -321,17 +326,17 @@ export default function Route({ today, state, goDay }: { today: string; state: S
           className={`absolute z-20 rounded-[18px] bg-panel p-4 text-left shadow-[var(--shadow-lift),inset_0_0_0_1px_var(--rule)] transition-[left,top] duration-200 ease-out-expo ${sel.pinned ? "" : "pointer-events-none"}`}
           style={{ left: sel.left, top: sel.top, width: `min(${CARD}px, 100%)` }}
         >
-          <span className="flex justify-between gap-3 text-[13px] font-medium text-soft">
+          <span className="flex justify-between gap-3 text-meta font-medium text-soft">
             <span>{fmt(picked.day.date, { weekday: "short", month: "short", day: "numeric" })}</span>
             <span>{picked.day.assessment ? "Exam" : picked.day.phase}</span>
           </span>
-          <span className="mt-1 line-clamp-2 text-[15px] font-bold leading-snug">{picked.day.course}</span>
+          <span className="mt-1 line-clamp-2 text-body font-bold leading-snug">{picked.day.course}</span>
           <span className="mt-3 flex gap-1" aria-hidden>
             {parts.map((p) => (
               <span key={p} className={`h-1 flex-1 rounded-full ${checks[p] ? "bg-ink" : "bg-rule"}`} />
             ))}
           </span>
-          <span className="mt-2 flex justify-between gap-3 text-[13px] font-medium text-soft">
+          <span className="mt-2 flex justify-between gap-3 text-meta font-medium text-soft">
             <span>{doneParts === parts.length ? "Done" : `${doneParts} of ${parts.length} done`}</span>
             <span className="text-accent-ink">Open day</span>
           </span>

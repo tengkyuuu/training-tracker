@@ -30,7 +30,7 @@ export function InstallLink({ onClick, small }: { onClick: () => void; small?: b
     <button
       onClick={onClick}
       title={small ? "Get the phone app" : undefined}
-      className="flex min-h-11 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-left text-[15px] font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
+      className="flex min-h-11 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-left text-body font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
     >
       <span className="shrink-0">
         <Phone />
@@ -50,9 +50,9 @@ export function InstallCard({ onClick }: { onClick: () => void }) {
       <Mark size={40} />
       <span className="min-w-0 flex-1 leading-snug">
         <span className="block font-bold">Get the app</span>
-        <span className="block text-[13px] text-soft">Opens like any other app</span>
+        <span className="block text-meta text-soft">Opens like any other app</span>
       </span>
-      <button onClick={onClick} className="cobalt shrink-0 rounded-full px-4 py-2.5 text-[14px] font-semibold active:scale-95">
+      <button onClick={onClick} className="cobalt shrink-0 rounded-full px-4 py-2.5 text-note font-semibold active:scale-95">
         Install
       </button>
       <button
@@ -75,8 +75,8 @@ function Steps({ items }: { items: React.ReactNode[] }) {
   return (
     <ol className="mt-5 space-y-3.5">
       {items.map((x, i) => (
-        <li key={i} className="flex gap-3 text-[15px] leading-snug">
-          <span className="pressed grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold">{i + 1}</span>
+        <li key={i} className="flex gap-3 text-body leading-snug">
+          <span className="pressed grid size-7 shrink-0 place-items-center rounded-full text-meta font-bold">{i + 1}</span>
           <span className="pt-0.5">{x}</span>
         </li>
       ))}
@@ -118,7 +118,7 @@ export function InstallSheet({ sync, close }: { sync: Sync; close: () => void })
 
   let body: React.ReactNode;
   if (installed) {
-    body = <p className="mt-4 text-[15px] leading-snug">Installed. Open Training Line from your home screen. Your progress is already in it.</p>;
+    body = <p className="mt-4 text-body leading-snug">Installed. Open Training Line from your home screen. Your progress is already in it.</p>;
   } else if (device === "ios") {
     body = (
       <>
@@ -134,7 +134,7 @@ export function InstallSheet({ sync, close }: { sync: Sync; close: () => void })
           ]}
         />
         {code && (
-          <p className="mt-5 text-[13px] leading-snug text-soft">
+          <p className="mt-5 text-meta leading-snug text-soft">
             If the app asks for a code, paste this one.{" "}
             <button
               onClick={() => navigator.clipboard.writeText(code).then(() => setCopied(true))}
@@ -149,7 +149,7 @@ export function InstallSheet({ sync, close }: { sync: Sync; close: () => void })
   } else if (device === "android") {
     body = canPrompt ? (
       <>
-        <p className="mt-3 text-[15px] leading-snug text-soft">It gets its own icon, opens full screen and works offline. Your progress comes with it.</p>
+        <p className="mt-3 text-body leading-snug text-soft">It gets its own icon, opens full screen and works offline. Your progress comes with it.</p>
         <button onClick={install} className="cobalt mt-5 w-full rounded-full py-3.5 font-semibold active:scale-[0.98]">
           Install Training Line
         </button>
@@ -183,7 +183,7 @@ export function InstallSheet({ sync, close }: { sync: Sync; close: () => void })
           ]}
         />
         {code && (
-          <p className="mt-5 text-[13px] leading-snug text-soft">
+          <p className="mt-5 text-meta leading-snug text-soft">
             The code links your phone to this progress. Only scan it with your own devices, and don&rsquo;t share a picture of it.
           </p>
         )}
@@ -207,7 +207,7 @@ export function InstallSheet({ sync, close }: { sync: Sync; close: () => void })
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="install-title" className="text-[22px] font-bold tracking-[-0.03em]">
+          <h2 id="install-title" className="text-title font-bold tracking-[-0.03em]">
             {device === "computer" ? "Get it on your phone" : "Install the app"}
           </h2>
           <button onClick={close} aria-label="Close" className="-mr-2 -mt-1 grid size-9 place-items-center rounded-full text-soft hover:bg-well hover:text-ink">
@@ -231,10 +231,10 @@ export function ConnectPrompt({ sync }: { sync: Sync }) {
     <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
       <div className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px]" />
       <div role="dialog" aria-modal="true" aria-labelledby="connect-title" className="relative m-3 w-full max-w-md rounded-[28px] bg-panel p-6 shadow-[var(--shadow-lift)]">
-        <h2 id="connect-title" className="text-[22px] font-bold tracking-[-0.03em]">
+        <h2 id="connect-title" className="text-title font-bold tracking-[-0.03em]">
           Bring in your progress
         </h2>
-        <p className="mt-1.5 text-[15px] leading-snug text-soft">
+        <p className="mt-1.5 text-body leading-snug text-soft">
           Paste your sync code. You&rsquo;ll find it under Sync &amp; backup on your laptop or in Safari.
         </p>
         <form
@@ -252,13 +252,13 @@ export function ConnectPrompt({ sync }: { sync: Sync }) {
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            className="pressed w-full rounded-[14px] border border-transparent px-3.5 py-3 text-[16px] outline-none placeholder:text-soft focus:border-accent"
+            className="pressed w-full rounded-[14px] border border-transparent px-3.5 py-3 text-lead outline-none placeholder:text-soft focus:border-accent"
           />
           <button disabled={!ok} className="cobalt w-full rounded-full py-3.5 font-semibold active:scale-[0.98]">
             Link this app
           </button>
         </form>
-        <button onClick={sync.startNew} className="mt-2 w-full py-2.5 text-[14px] font-semibold text-soft hover:text-ink">
+        <button onClick={sync.startNew} className="mt-2 w-full py-2.5 text-note font-semibold text-soft hover:text-ink">
           I don&rsquo;t have one, start here
         </button>
       </div>

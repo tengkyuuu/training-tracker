@@ -105,7 +105,7 @@ const FIELDS = [
   { key: "location", label: "Location", max: 60, auto: "off", hint: "City" },
 ] as const;
 
-const FIELD = "pressed mt-1.5 w-full rounded-[14px] border border-transparent px-3.5 py-3 text-[16px] outline-none placeholder:text-soft focus:border-accent";
+const FIELD = "pressed mt-1.5 w-full rounded-[14px] border border-transparent px-3.5 py-3 text-lead outline-none placeholder:text-soft focus:border-accent";
 
 export function ProfileSheet({
   state,
@@ -185,7 +185,7 @@ export function ProfileSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="profile-title" className="text-[22px] font-bold tracking-[-0.03em]">
+          <h2 id="profile-title" className="text-title font-bold tracking-[-0.03em]">
             Your profile
           </h2>
           <button onClick={close} aria-label="Close" className="-mr-2 -mt-1 grid size-9 place-items-center rounded-full text-soft hover:bg-well hover:text-ink">
@@ -201,12 +201,12 @@ export function ProfileSheet({
             <button
               onClick={() => file.current?.click()}
               disabled={busy}
-              className="raised rounded-full px-4 py-2.5 text-[14px] font-semibold text-accent-ink active:scale-[0.97] disabled:opacity-60"
+              className="raised rounded-full px-4 py-2.5 text-note font-semibold text-accent-ink active:scale-[0.97] disabled:opacity-60"
             >
               {busy ? "Preparing photo" : p.photo ? "Change photo" : "Add a photo"}
             </button>
             {p.photo && (
-              <button onClick={() => change({ photo: "" })} className="px-4 py-1 text-[13px] font-semibold text-soft hover:text-danger">
+              <button onClick={() => change({ photo: "" })} className="px-4 py-1 text-meta font-semibold text-soft hover:text-danger">
                 Remove
               </button>
             )}
@@ -224,7 +224,7 @@ export function ProfileSheet({
           />
         </div>
         {err && (
-          <p role="alert" className="mt-3 text-[14px] font-medium text-danger">
+          <p role="alert" className="mt-3 text-note font-medium text-danger">
             {err}
           </p>
         )}
@@ -232,15 +232,15 @@ export function ProfileSheet({
         <dl className="pressed mt-6 grid grid-cols-3 rounded-[18px] py-3.5 text-center">
           {stats.map((s) => (
             <div key={s.label} className="flex flex-col-reverse">
-              <dt className="text-[12px] font-medium text-soft">{s.label}</dt>
-              <dd className="text-[22px] font-bold leading-tight tracking-[-0.03em]">{s.value}</dd>
+              <dt className="text-tiny font-medium text-soft">{s.label}</dt>
+              <dd className="text-title font-bold leading-tight tracking-[-0.03em]">{s.value}</dd>
             </div>
           ))}
         </dl>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {FIELDS.map((f) => (
-            <label key={f.key} className="block text-[13px] font-semibold text-soft">
+            <label key={f.key} className="block text-meta font-semibold text-soft">
               {f.label}
               <input
                 value={p[f.key] ?? ""}
@@ -252,7 +252,7 @@ export function ProfileSheet({
               />
             </label>
           ))}
-          <label className="block text-[13px] font-semibold text-soft sm:col-span-2">
+          <label className="block text-meta font-semibold text-soft sm:col-span-2">
             About
             <textarea
               value={p.about ?? ""}
@@ -265,13 +265,13 @@ export function ProfileSheet({
           </label>
         </div>
 
-        <h3 className="mb-2 mt-6 text-[13px] font-semibold text-soft">Appearance on this device</h3>
+        <h3 className="mb-2 mt-6 text-meta font-semibold text-soft">Appearance on this device</h3>
         <Segmented options={THEMES} value={theme} onChange={setTheme} label="Appearance" />
 
         <button onClick={close} className="cobalt mt-6 w-full rounded-full py-3.5 font-semibold active:scale-[0.98]">
           Done
         </button>
-        <p className="mt-3 text-center text-[13px] text-soft">
+        <p className="mt-3 text-center text-meta text-soft">
           {synced ? "Saved as you type, and synced to your other devices." : "Saved as you type, on this device only. Turn on sync to share it."}
         </p>
       </div>
