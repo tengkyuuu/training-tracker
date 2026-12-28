@@ -14,9 +14,9 @@ import { Reminders } from "./Reminders";
 const LOOK: Record<SyncStatus, { label: string; color: string; pulse?: boolean }> = {
   off: { label: "Sync off", color: "var(--faint)" },
   syncing: { label: "Syncing", color: "var(--progress)", pulse: true },
-  synced: { label: "Synced", color: "var(--ok)" },
-  offline: { label: "Offline", color: "var(--warn)" },
-  error: { label: "Can't sync", color: "var(--warn)" },
+  synced: { label: "Synced", color: "var(--ink)" },
+  offline: { label: "Offline", color: "var(--danger)" },
+  error: { label: "Can't sync", color: "var(--danger)" },
   unavailable: { label: "Sync unavailable", color: "var(--faint)" },
 };
 
@@ -252,7 +252,7 @@ export function SyncSheet({
                 </button>
               </div>
               {sync.status === "unavailable" && (
-                <p className="mt-2 text-[13px] font-semibold text-warn">
+                <p className="mt-2 text-[13px] font-semibold text-danger">
                   Sync storage isn&rsquo;t connected on the server yet. Your progress is safe on this device and will sync once
                   it is.
                 </p>

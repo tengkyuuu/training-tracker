@@ -2,7 +2,7 @@
  * The "smart" layer: everything the app reasons about from the plan and your progress.
  * Pure functions, no React, so every screen reads the same answers.
  */
-import { ASSESSMENTS, DAYS, GOALS, PROBLEMS_COLOR, START, phaseStyle, type Day, type Phase } from "./plan";
+import { ASSESSMENTS, DAYS, GOALS, START, type Day, type Phase } from "./plan";
 import { ASSIGNMENT, assignmentProgress } from "./assignment";
 import { daysBetween } from "./dates";
 import type { Part, Problem, State } from "./store";
@@ -177,8 +177,6 @@ export type GoalInsight = {
   /** Where the evidence should be by now if you were on schedule (0..1). */
   expected: number;
   flag: "overdue" | "risk" | "ready" | "started" | null;
-  /** The phase color of what feeds it. */
-  color: string;
 };
 
 type GoalLink = { phase?: Phase; part?: Part; problems?: true; assignment?: true; unit: string };
@@ -233,8 +231,7 @@ export function goalInsight(g: (typeof GOALS)[number], s: State, today: string):
     else if (evidence && daysLeft <= 7 && ratio < expected - 0.15) flag = "risk";
     else if (status === "Not started" && evidence && evidence.done > 0) flag = "started";
   }
-  const color = link?.problems || link?.assignment ? PROBLEMS_COLOR : link?.phase ? phaseStyle(link.phase).color : "var(--soft)";
-  return { evidence, daysLeft, expected, flag, color };
+  return { evidence, daysLeft, expected, flag };
 }
 
 /* ---------- problems ---------- */

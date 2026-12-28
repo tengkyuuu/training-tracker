@@ -16,30 +16,30 @@ export type Day = {
   assessment?: boolean;
 };
 
-export const PHASES: { name: Phase; color: string }[] = [
-  { name: "Java Core", color: "var(--line-java)" },
-  { name: "Codility", color: "var(--line-codility)" },
-  { name: "Spring", color: "var(--line-spring)" },
-  { name: "Microservices", color: "var(--line-micro)" },
-  { name: "FED Core", color: "var(--line-fed)" },
-  { name: "React", color: "var(--line-react)" },
-  { name: "AI + Comms", color: "var(--line-ai)" },
+export const PHASES: { name: Phase }[] = [
+  { name: "Java Core" },
+  { name: "Codility" },
+  { name: "Spring" },
+  { name: "Microservices" },
+  { name: "FED Core" },
+  { name: "React" },
+  { name: "AI + Comms" },
 ];
 
-/** Practice problems are Codility prep, so they wear the Codility phase color. */
-export const PROBLEMS_COLOR = PHASES.find((p) => p.name === "Codility")!.color;
+/** Progress is drawn in tones of ink: the main reading, then two quieter ones beside it. */
+export const INK = "var(--ink)";
+export const MID = "var(--mid)";
+export const LIGHT = "var(--light)";
 
-/** Celebration colors pulled from the system: the moment's own hue plus signal yellow. */
+/** "Now", and the guest color in every celebration. */
 export const SIGNAL = "var(--signal)";
-export const ON_COLOR = "var(--on-phase)";
+export const ON_COLOR = "var(--paper)";
 
 /** A quiet wash of a color. The base keeps washes from going muddy on charcoal. */
 export const tint = (c: string, pct = 14) => `color-mix(in srgb, ${c} ${pct}%, var(--track-base))`;
 
 /** The unfilled part of a progress bar or ring: tinted on ivory, near neutral on charcoal. */
 export const track = (c: string) => `color-mix(in srgb, ${c} var(--track-pct), var(--track-base))`;
-
-export const phaseStyle = (p: Phase) => PHASES.find((x) => x.name === p)!;
 
 type Row = [string, Phase, string, string?, string?, boolean?];
 

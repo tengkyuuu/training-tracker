@@ -96,8 +96,8 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
   ];
 
   const lists: { title: string; items: string[]; color: string }[] = [
-    { title: "Went well", items: r.wins, color: "var(--ok)" },
-    { title: "Slipped", items: r.slips, color: "var(--warn)" },
+    { title: "Went well", items: r.wins, color: "var(--ink)" },
+    { title: "Slipped", items: r.slips, color: "var(--danger)" },
     { title: r.current ? "Focus next" : "Focus for the next week", items: r.focus, color: "var(--signal)" },
   ];
 
@@ -229,7 +229,7 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
                 ) : note.status === "done" ? (
                   <p className="mt-2 text-[15px] leading-relaxed">{note.text}</p>
                 ) : note.status === "error" ? (
-                  <p className="mt-1.5 text-[14px] font-semibold text-warn">{note.text}</p>
+                  <p className="mt-1.5 text-[14px] font-semibold text-danger">{note.text}</p>
                 ) : (
                   <p className="mt-1.5 text-[14px] leading-snug text-soft">A few sentences on this week from an AI coach, based only on the numbers above.</p>
                 )}

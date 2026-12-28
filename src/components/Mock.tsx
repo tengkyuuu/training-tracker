@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PROBLEMS_COLOR, SIGNAL, tint } from "@/lib/plan";
+import { INK, MID, SIGNAL, tint } from "@/lib/plan";
 import { fmt, type Mock, type MockResult, type MockTask, type State } from "@/lib/store";
 import { EASE, burst, gsap, reducedMotion, useGSAP } from "@/lib/motion";
 import {
@@ -19,9 +19,8 @@ import {
 } from "@/lib/mock";
 import { Heading, Icon, Pill, Segmented, icons } from "./ui";
 
-const RED = PROBLEMS_COLOR;
 const RESULTS = ["Solved", "Partial", "Not yet"] as const;
-const LOOK: Record<MockResult, string> = { Solved: "var(--ok)", Partial: "var(--warn)", "Not yet": "var(--danger)" };
+const LOOK: Record<MockResult, string> = { Solved: INK, Partial: MID, "Not yet": "var(--danger)" };
 const short = (d: string) => fmt(d, { weekday: "short", month: "short", day: "numeric" });
 const clock = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -104,7 +103,7 @@ export function MockSetup({
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold" style={{ color: RED }}>
+            <p className="text-[13px] font-semibold text-soft">
               Mock {n}
             </p>
             <h2 id="mock-title" className="text-[22px] font-bold tracking-[-0.02em]">
@@ -132,7 +131,7 @@ export function MockSetup({
         <ol className="mt-4 divide-y divide-rule rounded-[18px] bg-well/60 px-4">
           {picks.map((p, i) => (
             <li key={i} className={`pick-${i} flex items-center gap-3 py-3`}>
-              <span className="grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold" style={{ background: tint(RED, 14), color: RED }}>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold" style={{ background: tint(INK, 14), color: INK }}>
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1">
@@ -160,7 +159,7 @@ export function MockSetup({
             "Get a correct brute force first, then make it fast. Test the edge cases.",
           ].map((r) => (
             <li key={r} className="flex gap-2.5">
-              <span className="mt-[7px] size-1.5 shrink-0 rounded-full" style={{ background: RED }} />
+              <span className="mt-[7px] size-1.5 shrink-0 rounded-full" style={{ background: INK }} />
               {r}
             </li>
           ))}
@@ -226,8 +225,8 @@ export function MockRunner({
         aria-label={reviewing ? "Open the mock review" : `Open the timed mock, ${clock(left)} left`}
       >
         <span className="relative flex size-2.5">
-          {!reviewing && <span className="absolute inset-0 animate-ping rounded-full opacity-60" style={{ background: RED }} />}
-          <span className="relative size-2.5 rounded-full" style={{ background: reviewing ? SIGNAL : RED }} />
+          {!reviewing && <span className="absolute inset-0 animate-ping rounded-full opacity-60" style={{ background: INK }} />}
+          <span className="relative size-2.5 rounded-full" style={{ background: reviewing ? SIGNAL : INK }} />
         </span>
         {reviewing ? "Review mock" : <span className="tabular-nums">{clock(left)}</span>}
       </button>
@@ -267,7 +266,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
   useOverlay(root, hide);
   const total = mock.limit * 60_000;
   const mins = Math.ceil(left / 60_000);
-  const color = mins <= 5 ? "var(--danger)" : mins <= 10 ? "var(--warn)" : RED;
+  const color = mins <= 10 ? "var(--danger)" : INK;
   const done = mock.tasks.filter((t) => t.doneAt !== null).length;
   const R = 92;
   const C = 2 * Math.PI * R;
@@ -280,7 +279,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
     // the click time as wall-clock ms
     const at = Math.round(performance.timeOrigin + e.timeStamp);
     const doneAt = t.doneAt === null ? Math.max(0, at - mock.startedAt) : null;
-    if (doneAt !== null) burst(e.currentTarget, [RED, SIGNAL]);
+    if (doneAt !== null) burst(e.currentTarget, [INK, SIGNAL]);
     change({ ...mock, tasks: mock.tasks.map((x, j) => (j === i ? { ...x, doneAt } : x)) });
   };
 
@@ -289,7 +288,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
       <div className="ov-body mx-auto flex min-h-full max-w-xl flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold" style={{ color: RED }}>
+            <p className="text-[13px] font-semibold text-soft">
               Timed mock
             </p>
             <p className="text-[14px] font-semibold text-soft">No AI. No searching for answers.</p>
@@ -301,7 +300,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
 
         <div className="relative mx-auto my-6 grid size-[220px] place-items-center sm:my-8 sm:size-[248px]">
           <svg viewBox="0 0 220 220" className="absolute inset-0 size-full -rotate-90" aria-hidden>
-            <circle cx="110" cy="110" r={R} fill="none" stroke={tint(RED, 14)} strokeWidth="16" />
+            <circle cx="110" cy="110" r={R} fill="none" stroke={tint(INK, 14)} strokeWidth="16" />
             <circle
               cx="110"
               cy="110"
@@ -335,7 +334,7 @@ function Running({ mock, left, change, hide, discard }: { mock: Mock; left: numb
               <li key={t.name} className="sheet flex flex-wrap items-center gap-3 p-4">
                 <span
                   className="grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-bold transition-colors"
-                  style={isDone ? { background: "var(--ok)", color: "var(--on-phase)" } : { background: tint(RED, 14), color: RED }}
+                  style={isDone ? { background: INK, color: "var(--paper)" } : { background: tint(INK, 14), color: INK }}
                 >
                   {isDone ? (
                     <Icon size={15} width={3}>
@@ -417,7 +416,7 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
   return (
     <div ref={root} role="dialog" aria-modal="true" aria-labelledby="review-title" className="fixed inset-0 z-40 overflow-y-auto bg-paper">
       <div className="ov-body mx-auto max-w-xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <p className="text-[13px] font-semibold" style={{ color: RED }}>
+        <p className="text-[13px] font-semibold text-soft">
           {timeUp ? "Time's up" : "Mock finished"}
         </p>
         <h2 id="review-title" className="text-[28px] font-bold leading-tight tracking-[-0.03em]">
@@ -484,7 +483,7 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
             data-autofocus
             disabled={!ready}
             onClick={() => {
-              burst(saveRef.current, [RED, SIGNAL, "var(--ok)"], score >= 80 ? "big" : "small");
+              burst(saveRef.current, [INK, SIGNAL, MID], score >= 80 ? "big" : "small");
               save(draft);
             }}
             className="w-full rounded-[14px] cobalt py-3.5 font-bold transition-[opacity,transform] active:scale-[0.98]"

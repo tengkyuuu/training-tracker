@@ -6,7 +6,7 @@ import { DUR, EASE, SPRING, burst, gsap, introSeen, markIntro, reducedMotion, us
 
 export { PARTS, isDone, partsOf } from "@/lib/insights";
 
-/** Things-style round check. Fills with a spring, draws its tick, and sparks in the phase color. */
+/** Things-style round check. Fills with a spring, draws its tick, and sparks in ink and blue. */
 export function Check({
   on,
   onClick,
@@ -60,8 +60,8 @@ export function Check({
       aria-checked={on}
       aria-label={label}
       onClick={onClick}
-      className="group relative grid shrink-0 place-items-center rounded-full"
-      style={{ width: size, height: size, boxShadow: `inset 0 0 0 2px ${color}` }}
+      className="group relative grid shrink-0 place-items-center rounded-full bg-panel"
+      style={{ width: size, height: size, boxShadow: `inset 0 0 0 2px var(--light)` }}
     >
       <span
         className="absolute inset-0 rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-100"
@@ -90,8 +90,6 @@ export type Ring = {
   label: string;
   value: number; // 0..1
   color: string;
-  /** Optional colored segments that the ring fills through, shares summing to 1. */
-  segments?: { color: string; share: number }[];
 };
 
 /**
@@ -123,22 +121,9 @@ export function Rings({
     const svg = root.current;
     if (!svg) return;
     const { C } = geo[i];
-    const ring = rings[i];
-    if (ring.segments) {
-      let start = 0;
-      ring.segments.forEach((s, j) => {
-        const el = svg.querySelector<SVGCircleElement>(`[data-seg="${i}-${j}"]`);
-        const len = Math.min(Math.max(v - start, 0), s.share) * C;
-        el?.setAttribute("stroke-dasharray", `${len} ${C}`);
-        el?.setAttribute("stroke-dashoffset", `${-start * C}`);
-        start += s.share;
-      });
-      svg.querySelector(`[data-cap="${i}"]`)?.setAttribute("opacity", v > 0 ? "1" : "0");
-    } else {
-      const el = svg.querySelector<SVGCircleElement>(`[data-ring="${i}"]`);
-      el?.setAttribute("stroke-dasharray", `${Math.max(v * C, 0.001)} ${C}`);
-      el?.setAttribute("opacity", v > 0 ? "1" : "0");
-    }
+    const el = svg.querySelector<SVGCircleElement>(`[data-ring="${i}"]`);
+    el?.setAttribute("stroke-dasharray", `${Math.max(v * C, 0.001)} ${C}`);
+    el?.setAttribute("opacity", v > 0 ? "1" : "0");
   }
 
   useGSAP(
@@ -182,16 +167,7 @@ export function Rings({
         return (
           <g key={ring.label} fill="none" strokeWidth={stroke}>
             <circle cx={c} cy={c} r={r} stroke={`color-mix(in srgb, ${ring.color} var(--track-pct), var(--track-base))`} />
-            {ring.segments ? (
-              <>
-                {ring.segments.map((s, j) => (
-                  <circle key={j} data-seg={`${i}-${j}`} cx={c} cy={c} r={r} stroke={s.color} strokeDasharray={`0 ${C}`} />
-                ))}
-                <circle data-cap={i} cx={c + r} cy={c} r={stroke / 2} fill={ring.segments[0].color} stroke="none" opacity={0} />
-              </>
-            ) : (
-              <circle data-ring={i} cx={c} cy={c} r={r} stroke={ring.color} strokeLinecap="round" strokeDasharray={`0 ${C}`} opacity={0} />
-            )}
+            <circle data-ring={i} cx={c} cy={c} r={r} stroke={ring.color} strokeLinecap="round" strokeDasharray={`0 ${C}`} opacity={0} />
           </g>
         );
       })}
@@ -313,7 +289,7 @@ export function Heading({ children, aside }: { children: React.ReactNode; aside?
   );
 }
 
-const TONE = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--danger)", neutral: "var(--soft)" } as const;
+const TONE = { ok: "var(--ink)", warn: "var(--soft)", bad: "var(--danger)", neutral: "var(--soft)" } as const;
 
 /** A compact status pill in Anda's raised style: the reading is in the words, the tone in the icon. */
 export function Pill({ tone = "neutral", children, icon }: { tone?: keyof typeof TONE; children: React.ReactNode; icon?: React.ReactNode }) {

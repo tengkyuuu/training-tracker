@@ -1,19 +1,18 @@
 "use client";
 
 import { ASSIGNMENT, assignmentProgress, type AssignmentProgress } from "@/lib/assignment";
-import { PROBLEMS_COLOR, track } from "@/lib/plan";
+import { INK, track } from "@/lib/plan";
 import { fmt, type State } from "@/lib/store";
 import { Check, Heading } from "./ui";
 
-const RED = PROBLEMS_COLOR;
 const by = fmt(ASSIGNMENT.by, { month: "short", day: "numeric" });
 
 function Bar({ value }: { value: number }) {
   return (
-    <span className="block h-1.5 overflow-hidden rounded-full" style={{ background: track(RED) }}>
+    <span className="block h-1.5 overflow-hidden rounded-full" style={{ background: track(INK) }}>
       <span
         className="block h-full origin-left rounded-full transition-transform duration-700 ease-out-expo"
-        style={{ background: RED, transform: `scaleX(${value})` }}
+        style={{ background: INK, transform: `scaleX(${value})` }}
       />
     </span>
   );
@@ -66,7 +65,7 @@ export function AssignmentCard({ state, today, toggle }: { state: State; today: 
                   const on = s.solved.has(t.name);
                   return (
                     <li key={t.name} className="flex min-w-0 items-center gap-3 py-1.5">
-                      <Check on={on} onClick={() => toggle(s.name, t.name)} color={RED} label={`${s.name} ${t.name}, solved`} size={26} />
+                      <Check on={on} onClick={() => toggle(s.name, t.name)} color={INK} label={`${s.name} ${t.name}, solved`} size={26} />
                       <a
                         href={t.url}
                         target="_blank"

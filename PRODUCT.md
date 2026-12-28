@@ -16,7 +16,7 @@ A personal progress tracker for the training. It shows where the trainee is in t
 
 ## Positioning
 
-The whole program is a metro line: each phase is a colored line segment, each day a stop, each assessment a station. Progress is literally travelling down the line. This metaphor is the product's identity, not a skin.
+The whole program is a metro line: each day is a stop, each assessment a station. Progress is literally travelling down the line. This metaphor is the product's identity, not a skin.
 
 ## Operating Context
 
@@ -37,7 +37,7 @@ The whole program is a metro line: each phase is a colored line segment, each da
 ## Brand Commitments
 
 - Name: "Training Line".
-- The metro-line metaphor stays and is the star: colored phase lines, day stops, assessment stations, a "you are here" position.
+- The metro-line metaphor stays and is the star: a monochrome transit map (chosen Dec 29, 2026), day stops, assessment stations, a "you are here" position.
 - Seven phase colors identify the phases (Java Core, Codility, Spring, Microservices, FED Core, React, AI + Comms).
 - Playful, not gamified: satisfying check-off motion, the train moving along the line, celebrations on completing a stop, reaching a station, or a milestone. No XP, levels, or badges.
 - Visual direction (chosen Dec 20, 2026): the category standard, a clean modern tracker, executed at the craft level of Apple Fitness and Things 3 (activity rings, satisfying check-offs, friendly celebrations). The metro line remains the hero graphic, not decoration.

@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { GOALS, PHASES, SIGNAL, tint, track, type GoalStatus } from "@/lib/plan";
+import { GOALS, INK, MID, SIGNAL, tint, track, type GoalStatus } from "@/lib/plan";
 import { fmt, type State } from "@/lib/store";
 import { burst, gsap, reducedMotion } from "@/lib/motion";
 import { goalInsight, type GoalInsight } from "@/lib/insights";
 import { Count, Icon, Pill, Segmented, icons } from "./ui";
 
 const ORDER: GoalStatus[] = ["Not started", "In progress", "Done"];
-const OK = "var(--ok)";
 const PROGRESS = "var(--progress)";
 /** Anda status pill: raised and neutral; the state is in the mark and the words. */
 const MARK: Record<GoalStatus, React.ReactNode> = {
@@ -17,7 +16,7 @@ const MARK: Record<GoalStatus, React.ReactNode> = {
     <span className="size-2.5 rounded-full" style={{ background: `conic-gradient(${PROGRESS} 0 50%, transparent 0)`, boxShadow: `inset 0 0 0 1.5px ${PROGRESS}` }} />
   ),
   Done: (
-    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke={OK} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   ),
@@ -49,7 +48,7 @@ export default function Goals({
   function set(id: string, to: GoalStatus, btn: HTMLElement) {
     setGoal(id, to);
     if (!reducedMotion()) gsap.fromTo(btn, { scale: 0.88 }, { scale: 1, duration: 0.45, ease: "back.out(2.4)" });
-    if (to === "Done") burst(btn, [OK, SIGNAL, ...PHASES.slice(0, 6).map((p) => p.color)], "big");
+    if (to === "Done") burst(btn, [INK, SIGNAL, MID], "big");
   }
 
   return (
@@ -69,7 +68,7 @@ export default function Goals({
             <span key={g.id} className="relative h-2 flex-1 overflow-hidden rounded-full bg-well">
               <span
                 className="absolute inset-0 origin-left rounded-full transition-transform duration-700 ease-out-expo will-change-transform"
-                style={{ background: s === "Done" ? OK : PROGRESS, transform: `scaleX(${s === "Done" ? 1 : s === "In progress" ? 0.5 : 0})` }}
+                style={{ background: s === "Done" ? INK : PROGRESS, transform: `scaleX(${s === "Done" ? 1 : s === "In progress" ? 0.5 : 0})` }}
               />
             </span>
           ))}
@@ -151,10 +150,10 @@ function Row({
               </span>
               <span className={i.flag === "overdue" ? "font-bold text-danger" : "text-soft"}>{due(i.daysLeft)}</span>
             </div>
-            <div className="relative mt-1.5 h-1.5 overflow-hidden rounded-full" style={{ background: track(i.color) }}>
+            <div className="relative mt-1.5 h-1.5 overflow-hidden rounded-full" style={{ background: track(INK) }}>
               <div
                 className="absolute inset-0 origin-left rounded-full transition-transform duration-700 ease-out-expo will-change-transform"
-                style={{ background: i.color, transform: `scaleX(${ratio})` }}
+                style={{ background: INK, transform: `scaleX(${ratio})` }}
               />
               {/* where you'd be on schedule */}
               {i.expected > 0 && i.expected < 1 && (
@@ -176,7 +175,7 @@ function Row({
           </Suggest>
         )}
         {i.flag === "risk" && (
-          <p className="mt-2 text-[13px] font-semibold text-warn">Behind schedule with a week or less to go.</p>
+          <p className="mt-2 text-[13px] font-semibold text-danger">Behind schedule with a week or less to go.</p>
         )}
       </div>
 
@@ -203,7 +202,7 @@ function Suggest({
   action: string;
   onAccept: (el: HTMLElement) => void;
 }) {
-  const c = tone === "ok" ? OK : PROGRESS;
+  const c = tone === "ok" ? INK : PROGRESS;
   return (
     <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[12px] px-3 py-2" style={{ background: tint(c, 10) }}>
       <span className="text-[13px] font-semibold" style={{ color: c }}>
@@ -211,7 +210,7 @@ function Suggest({
       </span>
       <button
         onClick={(e) => onAccept(e.currentTarget)}
-        className="rounded-full px-2.5 py-1 text-[13px] font-semibold text-on-phase transition-transform active:scale-95"
+        className="rounded-full px-2.5 py-1 text-[13px] font-semibold text-paper transition-transform active:scale-95"
         style={{ background: c }}
       >
         {action}

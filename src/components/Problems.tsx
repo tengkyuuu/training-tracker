@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { daysBetween, fmt, type Platform, type Problem, type Result, type State } from "@/lib/store";
 import { burst } from "@/lib/motion";
-import { PROBLEMS_COLOR, SIGNAL } from "@/lib/plan";
+import { INK, MID, SIGNAL } from "@/lib/plan";
 import { findLogged, problemStats } from "@/lib/insights";
 import { Count, Heading, Icon, Pill, Rings, Segmented, icons } from "./ui";
 
@@ -11,11 +11,10 @@ const PLATFORMS = ["Codility", "LeetCode", "CodingBat"] as const;
 const RESULTS = ["Solved", "With help", "Not yet"] as const;
 const TARGET = 40;
 const TARGET_BY = "2027-01-15";
-const RED = PROBLEMS_COLOR;
 
 const LOOK: Record<Result, string> = {
-  Solved: "var(--ok)",
-  "With help": "var(--warn)",
+  Solved: INK,
+  "With help": MID,
   "Not yet": "var(--danger)",
 };
 
@@ -71,7 +70,7 @@ export default function Problems({
       learned: learned.trim(),
     });
     const hitTarget = result === "Solved" && solved + 1 === TARGET;
-    burst(submitRef.current, result === "Solved" ? [RED, SIGNAL, "var(--ok)"] : ["var(--warn)", "var(--faint)"], hitTarget ? "big" : "small");
+    burst(submitRef.current, result === "Solved" ? [INK, SIGNAL, MID] : [MID, "var(--faint)"], hitTarget ? "big" : "small");
     setSaved(name.trim());
     setName("");
     setMinutes("");
@@ -85,7 +84,7 @@ export default function Problems({
     <div className="space-y-9">
       <header className="flex items-center gap-5 px-1 sm:gap-7">
         <div className="relative grid shrink-0 place-items-center">
-          <Rings id="rings-problems" size={116} stroke={16} rings={[{ label: "Solved", value: solved / TARGET, color: RED }]} />
+          <Rings id="rings-problems" size={116} stroke={16} rings={[{ label: "Solved", value: solved / TARGET, color: INK }]} />
           <span className="absolute text-center leading-none">
             <Count id="problems-solved" value={solved} className="block text-[30px] font-bold tracking-[-0.03em]" />
             <span className="text-[12px] font-semibold text-soft">of {TARGET}</span>
@@ -240,7 +239,7 @@ export default function Problems({
                     </div>
                     <button
                       onClick={(e) => {
-                        burst(e.currentTarget, [RED, SIGNAL, "var(--ok)"]);
+                        burst(e.currentTarget, [INK, SIGNAL, MID]);
                         setResult(p.id, "Solved");
                       }}
                       className="shrink-0 rounded-full cobalt px-3.5 py-1.5 text-sm font-bold transition-transform active:scale-95"
@@ -322,10 +321,10 @@ function Stats({ st }: { st: ReturnType<typeof problemStats> }) {
           <h2 className="text-[15px] font-bold">Last 14 days</h2>
           <span className="flex items-center gap-3 text-[12px] font-semibold text-soft">
             <span className="flex items-center gap-1">
-              <span className="size-2 rounded-full" style={{ background: RED }} /> Solved
+              <span className="size-2 rounded-full" style={{ background: INK }} /> Solved
             </span>
             <span className="flex items-center gap-1">
-              <span className="size-2 rounded-full" style={{ background: `color-mix(in srgb, ${RED} 30%, transparent)` }} /> Other
+              <span className="size-2 rounded-full" style={{ background: `color-mix(in srgb, ${INK} 30%, transparent)` }} /> Other
             </span>
           </span>
         </div>
@@ -335,8 +334,8 @@ function Stats({ st }: { st: ReturnType<typeof problemStats> }) {
             return (
               <div key={d.date} className="flex h-full flex-1 flex-col justify-end" title={`${fmt(d.date, { month: "short", day: "numeric" })}: ${d.solved} solved, ${d.other} other`}>
                 <div className="flex flex-col overflow-hidden rounded-[4px] transition-[height] duration-700 ease-out-expo" style={{ height: `${(total / max) * 100}%` }}>
-                  <span style={{ flex: d.other, background: `color-mix(in srgb, ${RED} 30%, transparent)` }} />
-                  <span style={{ flex: d.solved, background: RED }} />
+                  <span style={{ flex: d.other, background: `color-mix(in srgb, ${INK} 30%, transparent)` }} />
+                  <span style={{ flex: d.solved, background: INK }} />
                 </div>
                 {total === 0 && <span className="h-[3px] rounded-full bg-rule" />}
                 {i === 13 && <span className="sr-only">today</span>}

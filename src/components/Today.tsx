@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ASSESSMENTS, DAYS, END, HABITS, ON_COLOR, PHASES, PROBLEMS_COLOR, SIGNAL, START, phaseStyle, tint, track, type Day, type Phase } from "@/lib/plan";
+import { ASSESSMENTS, DAYS, END, HABITS, INK, LIGHT, MID, ON_COLOR, SIGNAL, START, tint, track, type Day, type Phase } from "@/lib/plan";
 import { daysBetween, fmt, type Part, type State } from "@/lib/store";
 import { DUR, EASE, burst, gsap, reducedMotion, useGSAP } from "@/lib/motion";
 import {
@@ -70,17 +70,14 @@ export default function Today({
   const doneDays = DAYS.filter((d) => isDone(d, state)).length;
   const todayParts = day ? partsOf(day) : [];
   const todayDone = day ? todayParts.length - openParts(day, state).length : 0;
-  const phaseColor = day ? phaseStyle(day.phase).color : "var(--ink)";
-  const lineColor = phaseStyle((day ?? next ?? DAYS[DAYS.length - 1]).phase).color;
   const rings = [
-    { label: "Today", value: todayParts.length ? todayDone / todayParts.length : 0, color: phaseColor },
+    { label: "Today", value: todayParts.length ? todayDone / todayParts.length : 0, color: INK },
     {
       label: "Line",
       value: doneDays / DAYS.length,
-      color: "var(--faint)",
-      segments: PHASES.map((ph) => ({ color: ph.color, share: DAYS.filter((d) => d.phase === ph.name).length / DAYS.length })),
+      color: MID,
     },
-    { label: "Problems", value: pp.solved / PROBLEM_TARGET, color: PROBLEMS_COLOR },
+    { label: "Problems", value: pp.solved / PROBLEM_TARGET, color: LIGHT },
   ];
 
   return (
@@ -177,9 +174,9 @@ export default function Today({
           <section aria-label="Progress" className="sheet flex items-center gap-5 p-5">
             <Rings id="rings-main" size={124} stroke={14} rings={rings} />
             <dl className="min-w-0 flex-1 space-y-2.5">
-              <Legend label="Today" color={phaseColor} value={todayDone} of={todayParts.length} unit="tasks" id="lg-today" />
-              <Legend label="The line" color={lineColor} value={doneDays} of={DAYS.length} unit="stops" id="lg-line" />
-              <Legend label="Problems" color={PROBLEMS_COLOR} value={pp.solved} of={PROBLEM_TARGET} unit="solved" id="lg-prob" />
+              <Legend label="Today" color={INK} value={todayDone} of={todayParts.length} unit="tasks" id="lg-today" />
+              <Legend label="The line" color={MID} value={doneDays} of={DAYS.length} unit="stops" id="lg-line" />
+              <Legend label="Problems" color={LIGHT} value={pp.solved} of={PROBLEM_TARGET} unit="solved" id="lg-prob" />
             </dl>
           </section>
 
@@ -191,7 +188,7 @@ export default function Today({
             <section>
               <Heading aside={short(next.date)}>Next stop</Heading>
               <button onClick={() => goDay(next.date)} className="sheet flex w-full gap-4 px-5 py-4 text-left transition-transform active:scale-[0.99]">
-                <span className="mt-1 size-3.5 shrink-0 rounded-full" style={{ boxShadow: `inset 0 0 0 3px ${phaseStyle(next.phase).color}` }} />
+                <span className="mt-1 size-3.5 shrink-0 rounded-full" style={{ boxShadow: `inset 0 0 0 3px ${INK}` }} />
                 <span className="min-w-0">
                   <span className="block font-bold leading-snug">{next.course}</span>
                   {next.stretch && <span className="mt-1 block text-[14px] leading-snug text-soft">{next.stretch}</span>}
@@ -225,7 +222,7 @@ export default function Today({
   );
 }
 
-/** A station name set like a map label: charcoal type on a short run of its line color. */
+/** A station name set like a map label, underlined in ink. */
 function StationName({ name }: { name: string }) {
   return (
     <span className="underline decoration-[0.11em] underline-offset-[0.14em] [text-decoration-skip-ink:none]">
@@ -269,7 +266,6 @@ function UpNext({
     { dependencies: [key], scope: root },
   );
 
-  let color = "var(--ink)";
   let label = "";
   let title = "";
   let meta = "";
@@ -278,7 +274,6 @@ function UpNext({
 
   if (action.kind === "today" || action.kind === "catchup" || action.kind === "ahead") {
     const { day, part, remaining } = action;
-    color = phaseStyle(day.phase).color;
     label = partLabel(part);
     title = day[part]!;
     meta =
@@ -292,7 +287,7 @@ function UpNext({
     primary = {
       text: "Mark done",
       run: (el) => {
-        burst(el, [color, SIGNAL]);
+        burst(el, [INK, SIGNAL]);
         toggle(day.date, part);
       },
     };
@@ -304,14 +299,13 @@ function UpNext({
     }
   } else if (action.kind === "retry") {
     const pr = action.problem;
-    color = PROBLEMS_COLOR;
     label = "Retry";
     title = pr.name;
     meta = `${pr.platform}, logged ${fmt(pr.date, { month: "short", day: "numeric" })}, ${pr.result.toLowerCase()}`;
     primary = {
       text: "Solved it",
       run: (el) => {
-        burst(el, [color, SIGNAL, "var(--ok)"]);
+        burst(el, [INK, SIGNAL, MID]);
         markSolved(pr.id);
       },
     };
@@ -332,8 +326,7 @@ function UpNext({
           </>
         ) : (
           <>
-            <p className="flex items-center gap-2 text-[13px] font-semibold" style={{ color }}>
-              <span className="size-2 rounded-full" style={{ background: color }} />
+            <p className="text-[13px] font-semibold text-soft">
               {label}
             </p>
             <p className="mt-1.5 text-[22px] font-bold leading-[1.2] tracking-[-0.03em]">{title}</p>
@@ -390,7 +383,6 @@ function WeekStrip({ state, today, goDay, openReview }: { state: State; today: s
       </Heading>
       <ol className="sheet grid grid-cols-7 gap-1 p-2.5">
         {cells.map((c) => {
-          const color = c.day ? phaseStyle(c.day.phase).color : "var(--faint)";
           const isToday = c.date === today;
           const label = `${fmt(c.date, { weekday: "long", month: "short", day: "numeric" })}: ${
             c.state === "rest" ? "no stop" : c.state === "today" ? "today" : c.state
@@ -409,7 +401,7 @@ function WeekStrip({ state, today, goDay, openReview }: { state: State; today: s
                   {fmt(c.date, { weekday: "narrow" })}
                 </span>
                 <span className={`text-[15px] font-bold ${c.day ? "" : "text-faint"}`}>{fmt(c.date, { day: "numeric" })}</span>
-                <WeekDot state={c.state} color={color} />
+                <WeekDot state={c.state} />
               </button>
             </li>
           );
@@ -419,7 +411,8 @@ function WeekStrip({ state, today, goDay, openReview }: { state: State; today: s
   );
 }
 
-function WeekDot({ state, color }: { state: string; color: string }) {
+function WeekDot({ state }: { state: string }) {
+  const color = INK;
   if (state === "rest") return <span className="h-[3px] w-3 rounded-full bg-rule" />;
   if (state === "done")
     return (
@@ -441,7 +434,7 @@ function WeekDot({ state, color }: { state: string; color: string }) {
 function ReadinessCard({ state, today, goPhase }: { state: State; today: string; goPhase: (ph: Phase) => void }) {
   const r = readiness(state, today);
   if (!r) return null;
-  const color = phaseStyle(r.station.phase).color;
+  const color = INK;
   const pctv = Math.round(r.score * 100);
   return (
     <section aria-label={`${r.station.name} readiness`}>
@@ -511,7 +504,7 @@ function CatchUp({
       </Heading>
       <ul className="sheet divide-y divide-rule">
         {shown.map((d) => {
-          const color = phaseStyle(d.phase).color;
+          const color = INK;
           const c = state.checks[d.date] ?? {};
           return (
             <li key={d.date} className="flex items-center gap-3 px-4 py-3 sm:px-5">
@@ -542,7 +535,8 @@ function CatchUp({
 function Legend({ label, color, value, of, unit, id }: { label: string; color: string; value: number; of: number; unit: string; id: string }) {
   return (
     <div>
-      <dt className="text-[12px] font-semibold" style={{ color }}>
+      <dt className="flex items-center gap-1.5 text-[12px] font-semibold text-soft">
+        <span className="size-2 rounded-full" style={{ background: color }} aria-hidden />
         {label}
       </dt>
       <dd className="text-[20px] font-bold leading-tight tracking-[-0.03em]">
@@ -567,7 +561,7 @@ export function DayDetail({
   aside,
 }: Omit<Props, "today"> & { day: Day; heading?: React.ReactNode; next?: Day; aside?: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const color = phaseStyle(day.phase).color;
+  const color = INK;
   const c = state.checks[day.date] ?? {};
   const done = isDone(day, state);
   const parts = PARTS.filter((p) => day[p.key]);
@@ -597,11 +591,8 @@ export function DayDetail({
         <div className="flex items-center justify-between gap-3 px-5 pt-5">
           <div className="min-w-0">
             <h2 className="text-[19px] font-bold tracking-[-0.025em]">{heading}</h2>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] font-semibold" style={{ color }}>
-              <span className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full" style={{ background: color }} />
-                {day.phase}
-              </span>
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-soft">
+              {day.phase}
               {day.assessment && (
                 <span className="rounded-full px-2 py-0.5 text-[12px]" style={{ background: tint(color, 16) }}>
                   Assessment
@@ -619,7 +610,7 @@ export function DayDetail({
           <li key={p.key} className="relative flex gap-4 py-3">
             <Check on={!!c[p.key]} onClick={() => toggle(day.date, p.key)} color={color} label={`${p.label}: ${day[p.key]}`} />
             <div className="min-w-0 pt-0.5">
-              <p className="text-[12px] font-semibold" style={{ color }}>
+              <p className="text-[12px] font-semibold text-soft">
                 {p.label}
               </p>
               <p

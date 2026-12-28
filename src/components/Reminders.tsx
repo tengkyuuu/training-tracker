@@ -49,7 +49,7 @@ function Switch({ on, label, onChange, disabled }: { on: boolean; label: string;
       disabled={disabled}
       onClick={() => onChange(!on)}
       className="relative h-[28px] w-[46px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-40"
-      style={{ background: on ? "var(--ok)" : "var(--rule)" }}
+      style={{ background: on ? "var(--accent)" : "var(--rule)" }}
     >
       <span
         className="absolute top-[3px] size-[22px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)] transition-[left] duration-200 ease-out"
@@ -209,7 +209,7 @@ export function Reminders({ sync }: { sync: Sync }) {
           your week on Sunday.
         </p>
         {perm === "denied" ? (
-          <p className="mt-2 text-[13px] font-semibold text-warn">
+          <p className="mt-2 text-[13px] font-semibold text-danger">
             Notifications are blocked for this site. Allow them in your browser or phone settings first.
           </p>
         ) : (
@@ -274,7 +274,7 @@ export function Reminders({ sync }: { sync: Sync }) {
       <h3 className="font-bold">Reminders</h3>
       {body}
       {msg && (
-        <p role="status" className={`mt-2 text-[13px] font-semibold ${msg.bad ? "text-warn" : "text-soft"}`}>
+        <p role="status" className={`mt-2 text-[13px] font-semibold ${msg.bad ? "text-danger" : "text-soft"}`}>
           {msg.text}
         </p>
       )}

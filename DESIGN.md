@@ -16,17 +16,8 @@ colors:
   accent-soft: "#e5edfa"
   danger: "#b53e36"
   signal: "#65aaff"
-  ok: "#28744b"
-  warn: "#866019"
   progress: "#0758e8"
   on-color: "#ffffff"
-  phase-java-core: "#e8710a"
-  phase-codility: "#d62839"
-  phase-spring: "#2a9d5c"
-  phase-microservices: "#0e8c8c"
-  phase-fed-core: "#2563c9"
-  phase-react: "#7b4bd1"
-  phase-ai-comms: "#7a8291"
 typography:
   display:
     fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
@@ -160,22 +151,22 @@ components:
 
 **Creative North Star: "The Metro Line, in Anda's soft relief"**
 
-The whole program is one transit line drawn across the top of the Today view. It is drawn in ink on paper: days are stops, assessments are interchange capsules, and one cobalt marker with a pale-blue halo is where you are. Everything else (rings, checklists, milestones, problem log) sits below the line on softly raised ivory sheets and borrows its hue from the phase you are in.
+The whole program is one transit line drawn across the top of the Today view. It is drawn in ink on paper: days are stops, assessments are interchange capsules, and one cobalt marker with a pale-blue halo is where you are. Everything else (rings, checklists, milestones, problem log) sits below the line on softly raised ivory sheets.
 
 The visual world is the user's own system, **Anda Soft / System** (source: `Projects/Anda/DESIGN.md` and `Anda/mobile/src/theme/*.ts`): ivory paper, surfaces lifted by a paired light-and-dark shadow, fields and tracks pressed into the paper, one cobalt for every action and selection, charcoal type in Plus Jakarta Sans. Dark mode is Anda's charcoal night: the same relief turned down, never black. Density is calm: one column on phones, a 232px sidebar plus a two-column content grid on laptops, 32px between sections.
 
-Motion is the reward layer. The marker glides to today on load, rings sweep closed, counts roll up, checks fill with a spring and draw their tick, and finishing a day fires a burst in the phase color while the marker rides to the next stop. Reduced motion removes all of it and lands on final states.
+Motion is the reward layer. The marker glides to today on load, rings sweep closed, counts roll up, checks fill with a spring and draw their tick, and finishing a day fires a burst in ink and blue while the marker rides to the next stop. Reduced motion removes all of it and lands on final states.
 
 **Key Characteristics:**
 - The metro line is the hero of the first viewport; the charcoal headline above it names the next station, underlined in ink.
-- Seven phase colors carry all wayfinding; cobalt carries all action and selection; warm neutrals carry everything else.
+- Tones of ink carry all data; cobalt carries action, selection and "now"; red carries warnings; warm neutrals carry everything else.
 - Raised surfaces (sheets, pills, controls) and pressed surfaces (fields, tracks, today's cell) are the only two depths at rest.
 - Plus Jakarta Sans at 700 for headlines and figures, tabular numerals everywhere.
 - Spring and expo-out motion on every state change that means progress.
 
 ## Colors
 
-Anda's warm ivory neutrals with a single cobalt action color, a seven-color transit palette for phases, and a pale signal blue for "you are here".
+Anda's warm ivory neutrals with a single cobalt action color, tones of ink for data, and a pale signal blue for "you are here".
 
 ### Primary
 - **Cobalt** (`accent` #0758e8, hover `accent-deep` #0645bb): the one action and selection color. Primary buttons, selected result chips, the "you are here" marker, the caret, the focus ring (`--focus`). Cobalt fills always carry the Anda bevel (`--shadow-accent`: a soft blue drop plus an inner highlight and inner shade). Dark mode uses #2b6bef / #1f5bd6.
@@ -183,7 +174,7 @@ Anda's warm ivory neutrals with a single cobalt action color, a seven-color tran
 - **Cobalt Soft** (`accent-soft` #e5edfa, dark 14% signal): reserved tint for cobalt-on-surface washes.
 
 ### Secondary
-- **Transit Palette** (`phase-java-core` Signal Orange, `phase-codility` Line Red, `phase-spring` Garden Green, `phase-microservices` Deep Teal, `phase-fed-core` Route Blue, `phase-react` Violet, `phase-ai-comms` Slate Grey; defined in `src/lib/plan.ts`): one per phase, identical in both modes because they are data. Not used on the map, which is monochrome. Used solid for filled checks, today's ring, phase labels and the hero's station underline; used as `color-mix` tints for everything softer: 12% for the "stop complete" banner, 16% for pill backgrounds, ring and bar tracks, 22% mixed into paper for the untravelled line, 26% for the vertical spine behind a day's checks.
+- **Tones of ink** (`ink`, `--mid` #5f6670, `--light` #878c93; dark #f1efea, #a3abb6, #727b88): all progress, charts, rings, checks and results. The main reading is ink, the ones beside it step down. Phases are told apart by name and position, never by color.
 
 ### Tertiary
 - **Signal Blue** (`signal` #65aaff): the marker's pulsing halo, text selection (40% mix), and a guest color in every burst. It means "now", never a category.
@@ -199,15 +190,13 @@ Anda's warm ivory neutrals with a single cobalt action color, a seven-color tran
 - **Well** (`well` #ecebe9): the fill of every pressed surface; dark #171b20 (darker than panel, so wells read as sunk in both modes).
 - **Edge** (`--edge`, 90% ivory-white; dark 4.5% white): the 1px inset hairline on every raised surface.
 - **Danger** (`danger` #b53e36): missed-stop dot, "Past due", delete actions, overdue flags; dark #f0857c.
-- **On Color** (`on-color` #ffffff): text and ticks on cobalt or phase fills.
+- **On Color** (`on-color` #ffffff): text and ticks on cobalt; ticks on ink fills use `paper`.
 
 ### Dark mode
-Set by `data-theme` on `<html>`, from the saved choice (sun/moon button, or Light / Dark / System in the profile sheet) or the system. The seven line colors are tokens (`--line-java`, `--line-codility` and so on) with brighter dark values: java #ff9a4a, codility #ff7482, spring #55cf8c, micro #3cc7c4, fed #6fa8ff, react #b196ff, ai #aab4c3. Marks on top of a line color use `--on-phase` (white on ivory, charcoal at night). Unfilled rings and bars use `track()`: tinted on ivory, near neutral on charcoal, so they never turn brown.
+Set by `data-theme` on `<html>`, from the saved choice (sun/moon button, or Light / Dark / System in the profile sheet) or the system. The tones of ink flip with it, so progress is ivory on charcoal.
 
 ### Status
 Muted, Anda-tuned values, each darker in light mode for contrast on ivory and brighter in dark.
-- **OK** (`ok` #28744b, dark #6ccb94): a problem solved, a milestone done, a live streak.
-- **Warn** (`warn` #866019, dark #e3b25c): solved with help, problem pace behind.
 - **Progress** (`progress`): equal to cobalt in this build; a milestone in progress.
 
 Status colors appear as icon and dot color inside raised pills, as text, and as thin bars; never as large fills.
@@ -215,7 +204,7 @@ Status colors appear as icon and dot color inside raised pills, as text, and as 
 ### Named Rules
 **The One Cobalt Rule.** Cobalt is the only action and selection color. Anything you can press next, or anything currently chosen (nav item, segmented option, result chip), is cobalt fill or cobalt ink. Phases never act; cobalt never names a phase.
 
-**The Phase Owns the Hue Rule.** Any other saturated color on screen names a phase or one of the status tokens. Day sheets, checks, labels, banners, the Today ring and the hero underline take the color of the relevant phase; practice problems wear the Codility phase color (`PROBLEMS_COLOR`). Components read a token or a phase, never a hard-coded hex.
+**The Monochrome Rule.** Data is ink. Cobalt means an action, a selection or "now". Red (`danger`) means overdue, missed, failed or not solved yet. No other hue appears on screen.
 
 **The Tint, Don't Invent Rule.** Softer phase variants are `color-mix` tints at the fixed steps above, never new hex values.
 
@@ -228,13 +217,13 @@ Status colors appear as icon and dot color inside raised pills, as text, and as 
 **Character:** Anda's one humanist-geometric family. Hierarchy comes from size and weight (400 / 500 / 600 / 700) and tight negative tracking at the top of the ramp; nothing goes above 700.
 
 ### Hierarchy
-- **Display** (700, 36px on phones, 52px from 640px, line-height 1.04, -0.045em, max 16ch on phones): one h1 per view. On Today it is the charcoal countdown sentence ("12 days to the Spring station."); the station name is underlined in its phase color (0.11em thick, 0.14em offset, skip-ink off), set like a map label.
+- **Display** (700, 36px on phones, 52px from 640px, line-height 1.04, -0.045em, max 16ch on phones): one h1 per view. On Today it is the charcoal countdown sentence ("12 days to the Spring station."); the station name is underlined in ink (0.11em thick, 0.14em offset, skip-ink off), set like a map label.
 - **Headline** (700, 22px, -0.03em): the Up next task title and the "All caught up." line.
 - **Title** (700, 19px, -0.025em): section headings above sheets ("This week", "Next stop") and sheet headings; a 13px 500 soft aside sits on the baseline.
 - **Metric** (700, 20px, -0.03em): ring legend values; the denominator drops to 14px 600 soft.
 - **Body Large** (600, 16px, 1.375): the text of a checklist item; drops to 400 soft with a 1px line-through when checked.
 - **Body** (400, 15px, 1.375): descriptions, notes, habits, secondary lines.
-- **Label** (600, 13px): status pills, phase labels in phase color (12px on task parts and legends), chips. Sentence case.
+- **Label** (600, 13px): status pills, phase labels in soft (12px on task parts and legends), chips. Sentence case.
 - **Tab Label** (600, 11px): mobile tab bar; the week strip's narrow weekday letters use 11px 600 with 0.12em tracking.
 
 ### Named Rules
@@ -281,8 +270,8 @@ Raised and soft, pressed rather than hovered.
 
 ### Chips
 - **Result chips (Problems):** pills at 13px; unselected are `raised` with soft text (ink on hover), selected are `cobalt` with 700 white text.
-- **Status pills (`Pill`):** always a raised neutral pill with charcoal 600 text; the tone (ok, warn, danger, neutral) lives only in the 14px leading icon or 6px dot and in the words. Pace, streak and problem pace on Today use these.
-- **Phase pills:** phase-colored text on a 16% tint ("Assessment" on a day sheet); phase jump pills on the Line are panel with the sheet shadow, a color dot and a 1px lift on hover.
+- **Status pills (`Pill`):** always a raised neutral pill with charcoal 600 text; the tone (ink for good, soft for neutral, red for behind) lives only in the 14px leading icon or 6px dot and in the words. Pace, streak and problem pace on Today use these.
+- **Phase pills:** soft text on a 16% ink tint ("Assessment" on a day sheet); phase jump pills on the Line are panel with the sheet shadow, a 1px lift on hover.
 
 ### Cards / Containers
 - **Corner Style:** 26px (`.sheet`).
@@ -303,19 +292,19 @@ Raised and soft, pressed rather than hovered.
 - **Segmented control:** a `pressed` pill track with a `raised` pill thumb sliding over 300ms; selected label 600 cobalt ink, others 500 soft.
 
 ### Week strip
-Seven cells in one sheet. Today's cell is `pressed` with a cobalt-ink weekday letter; planned days hover to a 60% well; each cell ends in a state mark (phase-filled tick when done, rule dash on rest days).
+Seven cells in one sheet. Today's cell is `pressed` with a cobalt-ink weekday letter; planned days hover to a 60% well; each cell ends in a state mark (ink-filled tick when done, rule dash on rest days).
 
 ### The Metro Line (signature)
 A monochrome transit map: one 13px line on two tracks with 45 degree bends between stations. The travelled part is solid ink, the rest is 17% ink on paper. Daily stops are small dots (solid when done, hollow when missed). Assessments are paper capsules as long as their exam window; the next one has a heavier ink outline, passed ones fill with ink, an open one is outlined in cobalt. The marker is a 22px cobalt dot with a paper ring and signal-blue halo, labelled "Today". Moving along the line (mouse, tap, arrow keys) snaps a ring to the nearest day, darkens its phase and shows a card with the day's course and tasks; click, second tap or Enter opens the day. On load the line draws itself out to today; finishing today's stop rides the marker to the next one.
 
 ### Check (signature)
-Things-style 28px circle with a 2px inset ring in the phase color and a 14% tint on hover. On check: the fill springs in (0.32s back-out), the white tick draws itself (0.24s), the button settles from 0.92 with an elastic ease, and a small 10-particle burst fires in phase color plus signal blue. Checks in a day sheet sit on a 3px vertical spine tinted 26%.
+Things-style 28px circle with a 2px inset ring in light ink and a 14% tint on hover. On check: the fill springs in (0.32s back-out), the white tick draws itself (0.24s), the button settles from 0.92 with an elastic ease, and a small 10-particle burst fires in ink plus signal blue. Checks in a day sheet sit on a 3px vertical spine tinted 26%.
 
 ### Rings (signature)
-Fitness-style concentric rings: Today (phase color), The Line (segmented through all seven phase colors), Problems (Codility phase color). 16% tracks, round caps, sweep over 1.2s staggered 80ms on first sight, 0.8s from the previous value on change. 124px with a three-row legend in a sheet; 52px inline in the day sheet header on phones.
+Fitness-style concentric rings: Today (ink), The Line (mid), Problems (light). 16% tracks, round caps, sweep over 1.2s staggered 80ms on first sight, 0.8s from the previous value on change. 124px with a three-row legend in a sheet; 52px inline in the day sheet header on phones.
 
 ### Celebration
-Finishing a day expands a 12% phase-tint banner with a filled tick ("Stop complete. Next: ...") and fires one big 36-particle burst (phase color, signal blue, white) that arcs up and falls.
+Finishing a day expands a 12% ink-tint banner with a filled tick ("Stop complete. Next: ...") and fires one big 36-particle burst (ink, signal blue, white) that arcs up and falls.
 
 ### Smart layer
 All reasoning lives in `src/lib/insights.ts` (pure functions), so every screen gives the same answers:
@@ -340,12 +329,12 @@ All reasoning lives in `src/lib/insights.ts` (pure functions), so every screen g
 - **Do** build surfaces from the two depths: `raised` / `.sheet` for things you read or press, `pressed` for fields, tracks and the current cell.
 - **Do** keep status pills raised and neutral, with the tone in the icon and the words.
 - **Do** take every other saturated color from the phase of the thing shown, as solid or as `color-mix` tints at 12%, 16%, 22% or 26%.
-- **Do** set the hero in charcoal Plus Jakarta Sans 700 with the station name underlined in its phase color, and roll counts up rather than snapping them.
+- **Do** set the hero in charcoal Plus Jakarta Sans 700 with the station name underlined in ink, and roll counts up rather than snapping them.
 - **Do** keep dark mode as Anda's charcoal night (#14171c paper, #20252c panels, darker wells) with the same relief turned down.
 - **Do** animate progress with expo-out and springs on checks, and land every animation on its final state under reduced motion.
 
 ### Don't:
-- **Don't** use a phase color, ink, or a status color as an action fill; ink-filled buttons belong to the retired look.
+- **Don't** use ink or a status color as an action fill; ink-filled buttons belong to the retired look.
 - **Don't** tint a status pill's background or color its text; a pill's tone is its icon.
 - **Don't** draw flat bordered cards or use a single drop shadow; relief is always the paired light/dark shadow plus the edge hairline.
 - **Don't** go pure black in dark mode, or above weight 700, or introduce a second typeface.

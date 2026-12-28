@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DAYS, PHASES, tint, type Phase } from "@/lib/plan";
+import { DAYS, INK, LIGHT, PHASES, tint, type Phase } from "@/lib/plan";
 import { fmt, type Part, type State } from "@/lib/store";
 import { EASE, gsap, reducedMotion } from "@/lib/motion";
 import { DayDetail } from "./Today";
@@ -51,16 +51,15 @@ export default function Plan({
           <Count id="plan-done" value={done} className="text-ink" /> of {DAYS.length} stops done, Dec 17 to Mar 22
         </p>
         <div className="mt-4">
-          <Bar parts={phaseStats.map((p) => ({ color: p.color, share: p.days.length, filled: p.n / p.days.length, label: p.name }))} />
+          <Bar parts={phaseStats.map((p) => ({ color: INK, share: p.days.length, filled: p.n / p.days.length, label: p.name }))} />
         </div>
         <ul className="mt-5 flex flex-wrap gap-2">
           {phaseStats.map((p) => (
             <li key={p.name}>
               <a
                 href={`#${anchor(p.name)}`}
-                className="flex items-center gap-2 rounded-full bg-panel py-1.5 pl-2.5 pr-3 text-[14px] font-bold shadow-[var(--shadow)] transition-transform hover:-translate-y-px active:scale-95"
+                className="flex items-center gap-2 rounded-full bg-panel px-3.5 py-1.5 text-[14px] font-bold shadow-[var(--shadow)] transition-transform hover:-translate-y-px active:scale-95"
               >
-                <span className="size-2.5 rounded-full" style={{ background: p.color }} />
                 {p.name}
                 <span className="font-semibold text-soft">
                   {p.n}/{p.days.length}
@@ -74,8 +73,7 @@ export default function Plan({
       {phaseStats.map((p, pi) => (
         <section key={p.name} id={anchor(p.name)} className="scroll-mt-2">
           <div className="sticky top-0 z-10 -mx-4 flex items-baseline justify-between bg-paper/85 px-5 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-7 lg:mx-0 lg:px-1">
-            <h2 className="flex items-center gap-2.5 text-[19px] font-bold tracking-[-0.01em]">
-              <span className="h-2 w-5 rounded-full" style={{ background: p.color }} />
+            <h2 className="text-[19px] font-bold tracking-[-0.01em]">
               {p.name}
             </h2>
             <span className="text-sm font-semibold text-soft">
@@ -99,7 +97,7 @@ export default function Plan({
                     style={{
                       top: i === 0 && pi === 0 ? 22 : 0,
                       bottom: last ? "calc(100% - 22px)" : 0,
-                      background: d.date < today ? p.color : tint(p.color, 30),
+                      background: d.date < today ? INK : tint(INK, 30),
                     }}
                   />
                   <span
@@ -108,8 +106,8 @@ export default function Plan({
                     style={{
                       width: size,
                       height: size,
-                      background: dDone ? p.color : "var(--paper)",
-                      border: `${d.assessment ? 5 : 4}px solid ${p.color}`,
+                      background: dDone ? INK : "var(--paper)",
+                      border: `${d.assessment ? 5 : 4}px solid ${dDone || d.date <= today ? INK : LIGHT}`,
                       boxShadow: isToday ? "0 0 0 3px var(--paper), 0 0 0 6px var(--signal)" : undefined,
                     }}
                   />
@@ -127,7 +125,7 @@ export default function Plan({
                             {isToday ? "Today" : fmt(d.date, { weekday: "short", month: "short", day: "numeric" })}
                           </span>
                           {d.assessment && (
-                            <span className="rounded-full px-2 text-[12px] font-semibold" style={{ color: p.color, background: tint(p.color, 14) }}>
+                            <span className="rounded-full px-2 text-[12px] font-semibold" style={{ color: INK, background: tint(INK, 14) }}>
                               Assessment
                             </span>
                           )}
