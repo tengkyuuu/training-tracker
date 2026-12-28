@@ -1,222 +1,342 @@
 "use client";
 
-import { useId, useRef } from "react";
-import { ASSESSMENTS, DAYS, END, ON_COLOR, PHASES, SIGNAL, START, phaseStyle, type Phase } from "@/lib/plan";
+import { useRef, useState } from "react";
+import { ASSESSMENTS, DAYS, END, PHASES, SIGNAL, START } from "@/lib/plan";
 import { daysBetween, fmt, type State } from "@/lib/store";
 import { DUR, EASE, EASE_IO, burst, gsap, introSeen, markIntro, reducedMotion, useGSAP } from "@/lib/motion";
-import { isDone } from "./ui";
+import { isDone, partsOf } from "./ui";
+
+/* ---------- geometry: one bent line, sampled once so the stops sit exactly on it ---------- */
 
 const W = 1000;
-const PAD = 44;
+const H = 210;
+const PAD = 30;
+const HI = 84; // the upper track
+const LO = 142; // the lower track
 const SPAN = daysBetween(START, END);
 const x = (d: string) => PAD + (Math.min(Math.max(daysBetween(START, d), 0), SPAN) / SPAN) * (W - PAD * 2);
-const TRAIN_MIN = x(START) + 34; // never park the train on top of the terminus
-const TRAIN_W = 52;
 
-/** Geometry per size: the full line on wide screens, a window around today on phones. */
-const SIZES = {
-  wide: { H: 250, Y: 118, stroke: 16, name: 32, sub: 22, nameUp: 52, subUp: 84, nameDown: 80, subDown: 110, r: 22, ring: 9, view: 1000 },
-  compact: { H: 196, Y: 92, stroke: 14, name: 25, sub: 18, nameUp: 40, subUp: 64, nameDown: 64, subDown: 86, r: 17, ring: 7, view: 560 },
+type Pt = [number, number];
+
+/** 45 degree bends in the gaps between stations; consecutive stations sit on opposite tracks. */
+const POINTS: Pt[] = (() => {
+  const corners: Pt[] = [[x(START), HI]];
+  ASSESSMENTS.slice(1).forEach((a, i) => {
+    const from = i % 2 ? LO : HI;
+    const to = i % 2 ? HI : LO;
+    const mid = (x(ASSESSMENTS[i].end) + x(a.start)) / 2;
+    const run = Math.abs(to - from) / 2;
+    corners.push([mid - run, from], [mid + run, to]);
+  });
+  corners.push([x(END), corners[corners.length - 1][1]]);
+
+  const R = 16;
+  return corners.flatMap((c, i): Pt[] => {
+    if (i === 0 || i === corners.length - 1) return [c];
+    const toward = (p: Pt): Pt => {
+      const len = Math.hypot(p[0] - c[0], p[1] - c[1]);
+      return [c[0] + ((p[0] - c[0]) / len) * R, c[1] + ((p[1] - c[1]) / len) * R];
+    };
+    const a = toward(corners[i - 1]);
+    const b = toward(corners[i + 1]);
+    return Array.from({ length: 11 }, (_, k): Pt => {
+      const t = k / 10;
+      const q = (n: 0 | 1) => (1 - t) ** 2 * a[n] + 2 * t * (1 - t) * c[n] + t ** 2 * b[n];
+      return [q(0), q(1)];
+    });
+  });
+})();
+
+const yAt = (u: number) => {
+  const i = Math.max(1, POINTS.findIndex((p) => p[0] >= u));
+  const [a, b] = [POINTS[i - 1], POINTS[i]];
+  return a[1] + ((u - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
 };
 
-/**
- * The whole training as one metro line. The train arrives at where you are (once per visit);
- * when today's stop is complete it hops on to the next one. Stations open the Line view.
- *
- * Rendering: the line is static SVG that only repaints when progress changes. The train and its
- * halo live in an HTML layer above it, so moving and pulsing them is compositor-only.
- */
-export default function Route({
-  today,
-  state,
-  onStation,
-  compact = false,
-}: {
-  today: string;
-  state: State;
-  onStation?: (phase: Phase) => void;
-  compact?: boolean;
-}) {
-  const S = compact ? SIZES.compact : SIZES.wide;
-  const { H, Y } = S;
-  const root = useRef<HTMLDivElement>(null);
-  const clip = useId().replace(/:/g, "");
-  const introKey = `route-${compact ? "c" : "w"}`;
+const slice = (from: number, to: number) =>
+  "M" + [[from, yAt(from)], ...POINTS.filter((p) => p[0] > from && p[0] < to), [to, yAt(to)]].map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
 
-  const segs = PHASES.map((p, i) => {
-    const first = DAYS.find((d) => d.phase === p.name)!.date;
-    const nextFirst = PHASES[i + 1] ? DAYS.find((d) => d.phase === PHASES[i + 1].name)!.date : END;
-    return { color: p.color, x1: i === 0 ? x(START) : x(first), x2: x(nextFirst) };
-  });
+const STOPS = DAYS.map((d) => ({ day: d, x: x(d.date), y: yAt(x(d.date)) }));
+
+const PHASE_PATH = Object.fromEntries(
+  PHASES.map((p, i) => {
+    const first = (n: number) => x(DAYS.find((d) => d.phase === PHASES[n].name)!.date);
+    return [p.name, slice(i ? first(i) : x(START), PHASES[i + 1] ? first(i + 1) : x(END))];
+  }),
+);
+
+/** Tones of ink on paper. Cobalt is kept for the one thing that is "now". */
+const tone = (pct: number) => `color-mix(in srgb, var(--ink) ${pct}%, var(--paper))`;
+
+const inDays = (n: number) => (n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? `in ${n} days` : `${-n} days ago`);
+
+const CARD = 264;
+
+/**
+ * The whole training as a transit map in ink. The travelled part is solid, exams are interchange
+ * capsules as long as their exam window, and the cobalt marker is where you are.
+ *
+ * Move along the line (mouse, tap or arrow keys) to read any day; click, tap again or Enter opens it.
+ * Phones get the same map at a readable size, scrolled to today.
+ */
+export default function Route({ today, state, goDay }: { today: string; state: State; goDay: (date: string) => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const map = useRef<HTMLDivElement>(null);
+  const touch = useRef(false);
+  const [sel, setSel] = useState<{ i: number; left: number; top: number; pinned: boolean } | null>(null);
 
   const todayDay = DAYS.find((d) => d.date === today);
   const next = DAYS.find((d) => d.date > today);
   const departed = !!todayDay && !!next && isDone(todayDay, state);
-  const here = today > END ? END : today < START ? START : departed ? next!.date : today;
-  const tx = Math.max(x(here), TRAIN_MIN);
-  const travelled = today < START ? x(START) : x(today > END ? END : today);
+  const riding = today >= START && today <= END;
+  const tx = x(departed ? next!.date : today);
+  const ty = yAt(tx);
+  const nextStation = ASSESSMENTS.find((a) => a.end >= today);
 
-  // phone window: a little behind the train, then forward through the next stations
-  const vx = compact ? Math.min(Math.max(tx - 90, 0), W - S.view) : 0;
-  const pct = (u: number) => ((u - vx) / S.view) * 100;
+  /* ---------- exploring ---------- */
 
-  // keep station labels inside the visible window: pin them to an edge instead of clipping
-  const EDGE = 6;
-  const halfWidth = (name: string, sub: string) => Math.max(name.length * S.name, sub.length * S.sub) * 0.29;
-  const side = (cx: number, name: string, sub: string) =>
-    cx + halfWidth(name, sub) > vx + S.view - EDGE ? "end" : cx - halfWidth(name, sub) < vx + EDGE ? "start" : "middle";
-  const labelX = (cx: number, name: string, sub: string) => {
-    const s = side(cx, name, sub);
-    return s === "end" ? vx + S.view - EDGE : s === "start" ? vx + EDGE : cx;
+  const select = (i: number, pinned: boolean) => {
+    const scale = map.current!.clientWidth / W;
+    const width = root.current!.clientWidth;
+    const card = Math.min(CARD, width);
+    const px = STOPS[i].x * scale - scroller.current!.scrollLeft;
+    setSel({ i, pinned, left: Math.min(Math.max(px - card / 2, 0), width - card), top: STOPS[i].y * scale + 24 });
   };
 
-  const prevDeparted = useRef(departed);
-  const unitsToPx = (u: number) => (u / S.view) * (root.current?.clientWidth ?? 0);
+  const nearest = (clientX: number) => {
+    const box = map.current!.getBoundingClientRect();
+    const u = ((clientX - box.left) / box.width) * W;
+    return STOPS.reduce((best, s, i) => (Math.abs(s.x - u) < Math.abs(STOPS[best].x - u) ? i : best), 0);
+  };
 
-  // arrival: the train glides out to where you are, once per visit
+  const home = Math.max(0, DAYS.findIndex((d) => d.date >= today));
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const at = sel?.i ?? home;
+    const to = { ArrowRight: at + 1, ArrowUp: at + 1, ArrowLeft: at - 1, ArrowDown: at - 1, Home: 0, End: STOPS.length - 1 }[e.key];
+    if (to !== undefined) {
+      e.preventDefault();
+      const i = Math.min(Math.max(to, 0), STOPS.length - 1);
+      const el = scroller.current!;
+      el.scrollLeft = (STOPS[i].x / W) * map.current!.clientWidth - el.clientWidth / 2;
+      select(i, true);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      goDay(STOPS[at].day.date);
+    } else if (e.key === "Escape") setSel(null);
+  };
+
+  const onClick = (e: React.MouseEvent) => {
+    const i = nearest(e.clientX);
+    if (touch.current && sel?.i !== i) select(i, true);
+    else goDay(STOPS[i].day.date);
+  };
+
+  /* ---------- motion ---------- */
+
+  const ride = (from: number, to: number, vars: gsap.TweenVars) => {
+    const marker = root.current!.querySelector<HTMLElement>(".marker")!;
+    const line = root.current!.querySelector(".travelled")!;
+    const scale = map.current!.clientWidth / W;
+    const pos = { u: from };
+    const draw = () => {
+      line.setAttribute("d", slice(x(START), Math.max(pos.u, x(START) + 0.1)));
+      gsap.set(marker, { x: (pos.u - to) * scale, y: (yAt(pos.u) - yAt(to)) * scale });
+    };
+    draw();
+    return gsap.to(pos, { u: to, onUpdate: draw, ...vars });
+  };
+
   useGSAP(
     () => {
-      const el = root.current!;
-      if (reducedMotion() || introSeen(introKey) || el.offsetParent === null) return;
-      const tl = gsap.timeline({ defaults: { ease: EASE }, onComplete: () => markIntro(introKey) });
-      tl.fromTo(".travel", { attr: { width: x(START) } }, { attr: { width: travelled }, duration: DUR.hero }, 0)
-        .fromTo(".train", { x: unitsToPx(TRAIN_MIN - tx) }, { x: 0, duration: DUR.hero }, 0)
-        .fromTo(".stations", { opacity: 0 }, { opacity: 1, duration: DUR.slow, ease: "power1.out" }, 0.15)
-        .fromTo(".stops", { opacity: 0 }, { opacity: 1, duration: DUR.slow, ease: "power1.out" }, 0.3);
+      const el = scroller.current!;
+      el.scrollLeft = (tx / W) * map.current!.clientWidth - el.clientWidth * 0.3;
+      if (reducedMotion() || introSeen("route")) return;
+      gsap.fromTo(".station", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: DUR.slow, stagger: 0.07, delay: 0.15, ease: EASE });
+      ride(x(START), tx, { duration: DUR.hero, ease: EASE, onComplete: () => markIntro("route") });
     },
     { scope: root },
   );
 
-  // departure: today's stop lights up and the train hops to the next stop
+  // today's stop is finished: the marker rides on to the next one
+  const prevDeparted = useRef(departed);
   useGSAP(
     () => {
       if (prevDeparted.current === departed) return;
       prevDeparted.current = departed;
-      if (reducedMotion() || root.current!.offsetParent === null) return;
-      const train = root.current!.querySelector(".train");
-      const body = root.current!.querySelector(".train-body");
-      const fromTx = departed ? Math.max(x(today), TRAIN_MIN) : Math.max(x(next?.date ?? today), TRAIN_MIN);
-      const tl = gsap.timeline();
-      if (departed) {
-        const lit = root.current!.querySelector(`[data-stop="${today}"]`);
-        tl.fromTo(lit, { scale: 0.2 }, { scale: 1, duration: DUR.slow, transformOrigin: "50% 50%", ease: "elastic.out(1, 0.5)" }, 0);
-      }
-      tl.fromTo(train, { x: unitsToPx(fromTx - tx) }, { x: 0, duration: 0.7, ease: EASE_IO }, departed ? 0.15 : 0);
-      if (departed) {
-        tl.to(body, { y: -unitsToPx(compact ? 22 : 30), duration: 0.35, ease: "power2.out" }, 0.15)
-          .to(body, { y: 0, duration: 0.45, ease: "bounce.out" }, 0.5)
-          .add(() => burst(body, [phaseStyle(todayDay!.phase).color, SIGNAL]), 0.85);
-      }
+      if (reducedMotion() || !next) return;
+      const marker = root.current!.querySelector(".marker");
+      const [a, b] = departed ? [today, next.date] : [next.date, today];
+      ride(x(a), x(b), { duration: 0.8, ease: EASE_IO, onComplete: () => departed && burst(marker, ["var(--ink)", SIGNAL]) });
     },
     { dependencies: [departed], scope: root },
   );
 
+  const picked = sel && STOPS[sel.i];
+  const parts = picked ? partsOf(picked.day) : [];
+  const checks = picked ? (state.checks[picked.day.date] ?? {}) : {};
+  const doneParts = parts.filter((p) => checks[p]).length;
+  const labelBelow = ty < (HI + LO) / 2;
+
   return (
-    <div ref={root} className={`relative ${compact ? "overflow-hidden" : ""}`}>
-      <svg viewBox={`${vx} 0 ${S.view} ${H}`} className="block w-full overflow-visible" role="group" aria-label="Training route with assessment stations">
-        <defs>
-          <clipPath id={clip}>
-            <rect className="travel" x="0" y="0" width={travelled} height={H} />
-          </clipPath>
-        </defs>
-
-        <g strokeWidth={S.stroke} strokeLinecap="round">
-          {segs.map((s, i) => (
-            <line key={i} x1={s.x1} x2={s.x2} y1={Y} y2={Y} stroke={`color-mix(in srgb, ${s.color} var(--line-pct), var(--line-base))`} />
-          ))}
-        </g>
-        <g strokeWidth={S.stroke} strokeLinecap="round" clipPath={`url(#${clip})`}>
-          {segs.map((s, i) => (
-            <line key={i} x1={s.x1} x2={s.x2} y1={Y} y2={Y} stroke={s.color} />
-          ))}
-        </g>
-
-        {/* every day is a stop: lit when done, hollow when passed and unfinished */}
-        <g className="stops">
-          {DAYS.filter((d) => !d.assessment).map((d) => {
-            const done = isDone(d, state);
-            const missed = !done && d.date < today;
-            return (
-              <circle
-                key={d.date}
-                data-stop={d.date}
-                cx={x(d.date)}
-                cy={Y}
-                r={done ? 4.4 : 3.2}
-                fill={done ? ON_COLOR : missed ? "none" : "var(--dot)"}
-                stroke={missed ? ON_COLOR : "none"}
-                strokeWidth={missed ? 1.8 : 0}
-              />
-            );
-          })}
-        </g>
-
-        <rect x={x(START) - 5} y={Y - 26} width="10" height="52" rx="5" fill="var(--ink)" />
-        <rect x={x(END) - 5} y={Y - 26} width="10" height="52" rx="5" fill="var(--ink)" />
-
-        <g className="stations">
-          {ASSESSMENTS.map((a, i) => {
-            const cx = x(a.start);
-            const color = phaseStyle(a.phase).color;
-            const above = i % 2 === 0;
-            const away = daysBetween(today, a.start);
-            const passed = today > a.end;
-            const at = today >= a.start && !passed;
-            const sub = at
-              ? "Today"
-              : passed
-                ? "Passed"
-                : `${fmt(a.start, { month: "short", day: "numeric" })}, ${away === 1 ? "tomorrow" : `in ${away} days`}`;
-            return (
-              <g
-                key={a.name}
-                role="button"
-                tabIndex={0}
-                aria-label={`${a.name} assessment, ${sub}. Open on the line`}
-                onClick={() => onStation?.(a.phase)}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onStation?.(a.phase))}
-                className="group cursor-pointer outline-none"
-              >
-                <circle
-                  className="transition-transform duration-300 ease-out-expo [transform-box:fill-box] [transform-origin:center] group-hover:scale-110 group-focus-visible:scale-110"
-                  cx={cx}
-                  cy={Y}
-                  r={S.r}
-                  fill={passed ? color : "var(--panel)"}
-                  stroke={color}
-                  strokeWidth={S.ring}
-                />
-                <g textAnchor={side(cx, a.name, sub)} visibility={cx < vx || cx > vx + S.view ? "hidden" : undefined}>
-                  <text x={labelX(cx, a.name, sub)} y={above ? Y - S.nameUp : Y + S.nameDown} fontSize={S.name} fontWeight="700" fill="var(--ink)" letterSpacing="-0.3">
-                    {a.name}
-                  </text>
-                  <text x={labelX(cx, a.name, sub)} y={above ? Y - S.subUp : Y + S.subDown} fontSize={S.sub} fontWeight="600" fill={at ? color : "var(--soft)"}>
-                    {sub}
-                  </text>
-                </g>
-              </g>
-            );
-          })}
-        </g>
-      </svg>
-
-      {/* the train: you are here (HTML layer, compositor-animated) */}
+    <div
+      ref={root}
+      className="@container relative"
+      onPointerLeave={() => !touch.current && setSel(null)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setSel(null)}
+    >
       <div
-        className="train pointer-events-none absolute will-change-transform"
-        style={{ left: `${pct(tx)}%`, top: `${(Y / H) * 100}%`, width: `${(TRAIN_W / S.view) * 100}%`, translate: "-50% -50%" }}
-        aria-label="You are here"
-        role="img"
+        ref={scroller}
+        onScroll={() => touch.current && setSel(null)}
+        className="overflow-x-auto overflow-y-hidden [scrollbar-width:none] @max-[600px]:[mask-image:linear-gradient(90deg,transparent,#000_20px,#000_calc(100%-32px),transparent)]"
       >
-        <span
-          className="halo absolute left-1/2 top-1/2 aspect-square w-[120%] rounded-full"
-          style={{ background: SIGNAL, translate: "-50% -50%" }}
-        />
-        <svg className="train-body relative block w-full will-change-transform" viewBox="0 0 52 34" aria-hidden>
-          <rect x="2.5" y="2.5" width="47" height="29" rx="10" fill="var(--accent)" stroke="var(--paper)" strokeWidth="5" paintOrder="stroke" />
-          <rect x="10" y="9" width="22" height="10" rx="3" fill="var(--paper)" opacity="0.9" />
-          <circle cx="41" cy="20" r="4.5" fill="var(--lamp)" />
-        </svg>
+        <div ref={map} className="relative w-[840px] @min-[600px]:w-full">
+          <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden>
+            <g fill="none" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
+              <path d={slice(x(START), x(END))} stroke={tone(17)} />
+              {picked && <path d={PHASE_PATH[picked.day.phase]} stroke={tone(32)} strokeLinecap="butt" />}
+              <path className="travelled" d={slice(x(START), Math.max(tx, x(START) + 0.1))} stroke="var(--ink)" />
+            </g>
+
+            {ASSESSMENTS.map((a, i) => {
+              const x1 = x(a.start);
+              const x2 = x(a.end);
+              const cx = (x1 + x2) / 2;
+              const y = yAt(x1);
+              const above = i % 2 === 0;
+              const passed = today > a.end;
+              const at = today >= a.start && !passed;
+              const isNext = a === nextStation;
+              const sub = at ? "Exam window open" : passed ? "Passed" : `${fmt(a.start, { month: "short", day: "numeric" })}, ${inDays(daysBetween(today, a.start))}`;
+              return (
+                <g key={a.name} className="station">
+                  <rect
+                    x={x1 - 15}
+                    y={y - 15}
+                    width={x2 - x1 + 30}
+                    height="30"
+                    rx="15"
+                    fill={passed ? "var(--ink)" : "var(--paper)"}
+                    stroke={at ? "var(--accent)" : isNext || passed ? "var(--ink)" : tone(48)}
+                    strokeWidth={isNext ? 5 : 3.5}
+                  />
+                  <g textAnchor="middle">
+                    <text
+                      x={cx}
+                      y={above ? y - 49 : y + 43}
+                      className="text-[21px] @min-[600px]:@max-[840px]:text-[25px]"
+                      fontWeight="700"
+                      letterSpacing="-0.5"
+                      fill={isNext ? "var(--ink)" : "var(--soft)"}
+                    >
+                      {a.name}
+                    </text>
+                    <text x={cx} y={above ? y - 27 : y + 64} className="text-[15.5px] @min-[600px]:@max-[840px]:text-[18px]" fontWeight="500" fill="var(--soft)">
+                      {sub}
+                    </text>
+                  </g>
+                </g>
+              );
+            })}
+
+            {/* every day is a stop: solid when done, hollow when passed and unfinished */}
+            {STOPS.map(({ day, x: cx, y }) => {
+              const done = isDone(day, state);
+              const past = day.date < today;
+              const missed = past && !done;
+              const inStation = ASSESSMENTS.find((a) => day.date >= a.start && day.date <= a.end);
+              const onInk = inStation ? today > inStation.end : cx <= tx;
+              const color = onInk ? "var(--paper)" : done ? "var(--ink)" : tone(50);
+              return <circle key={day.date} cx={cx} cy={y} r={missed ? 2.7 : done ? 3.6 : 2.4} fill={missed ? "none" : color} stroke={missed ? color : "none"} strokeWidth="1.5" />;
+            })}
+
+            <g className="text-[15.5px] @min-[600px]:@max-[840px]:text-[18px]" fontWeight="500" fill="var(--soft)">
+              <text x={x(START) - 6} y={HI - 20}>
+                {fmt(START, { month: "short", day: "numeric" })}
+              </text>
+              {tx < 880 && (
+                <text x={x(END) + 6} y={yAt(x(END)) - 20} textAnchor="end">
+                  Finish
+                </text>
+              )}
+              {riding && (
+                <text x={tx} y={labelBelow ? ty + 35 : ty - 25} textAnchor="middle" fontWeight="700" fill="var(--accent-ink)">
+                  {departed ? "Next" : "Today"}
+                </text>
+              )}
+            </g>
+
+            {picked && (
+              <circle
+                className="transition-transform duration-200 ease-out-expo"
+                r="10"
+                fill="var(--paper)"
+                stroke="var(--ink)"
+                strokeWidth="4"
+                style={{ transform: `translate(${picked.x}px, ${picked.y}px)` }}
+              />
+            )}
+          </svg>
+
+          {/* you are here (HTML layer, compositor-animated) */}
+          <span
+            aria-hidden
+            className="marker pointer-events-none absolute -ml-[11px] -mt-[11px] size-[22px]"
+            style={{ left: `${(tx / W) * 100}%`, top: `${(ty / H) * 100}%` }}
+          >
+            <span className="halo absolute inset-0 rounded-full bg-signal" />
+            <span className="absolute inset-0 rounded-full border-4 border-paper bg-accent" />
+          </span>
+
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Explore the training line. Arrow keys move between days, Enter opens one"
+            aria-valuemin={1}
+            aria-valuemax={STOPS.length}
+            aria-valuenow={(sel?.i ?? home) + 1}
+            aria-valuetext={`${fmt(STOPS[sel?.i ?? home].day.date, { weekday: "long", month: "long", day: "numeric" })}: ${STOPS[sel?.i ?? home].day.course}`}
+            className="absolute inset-0 cursor-pointer rounded-[18px]"
+            onPointerDown={(e) => {
+              touch.current = e.pointerType !== "mouse";
+            }}
+            onPointerMove={(e) => {
+              if (e.pointerType !== "mouse") return;
+              touch.current = false;
+              const i = nearest(e.clientX);
+              if (i !== sel?.i || sel.pinned) select(i, false);
+            }}
+            onFocus={(e) => e.currentTarget.matches(":focus-visible") && select(home, true)}
+            onKeyDown={onKeyDown}
+            onClick={onClick}
+          />
+        </div>
       </div>
+
+      {sel && picked && (
+        <button
+          tabIndex={-1}
+          onClick={() => goDay(picked.day.date)}
+          className={`absolute z-20 rounded-[18px] bg-panel p-4 text-left shadow-[var(--shadow-lift),inset_0_0_0_1px_var(--rule)] transition-[left,top] duration-200 ease-out-expo ${sel.pinned ? "" : "pointer-events-none"}`}
+          style={{ left: sel.left, top: sel.top, width: `min(${CARD}px, 100%)` }}
+        >
+          <span className="flex justify-between gap-3 text-[13px] font-medium text-soft">
+            <span>{fmt(picked.day.date, { weekday: "short", month: "short", day: "numeric" })}</span>
+            <span>{picked.day.assessment ? "Exam" : picked.day.phase}</span>
+          </span>
+          <span className="mt-1 line-clamp-2 text-[15px] font-bold leading-snug">{picked.day.course}</span>
+          <span className="mt-3 flex gap-1" aria-hidden>
+            {parts.map((p) => (
+              <span key={p} className={`h-1 flex-1 rounded-full ${checks[p] ? "bg-ink" : "bg-rule"}`} />
+            ))}
+          </span>
+          <span className="mt-2 flex justify-between gap-3 text-[13px] font-medium text-soft">
+            <span>{doneParts === parts.length ? "Done" : `${doneParts} of ${parts.length} done`}</span>
+            <span className="text-accent-ink">Open day</span>
+          </span>
+        </button>
+      )}
     </div>
   );
 }

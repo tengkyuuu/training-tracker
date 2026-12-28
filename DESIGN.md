@@ -1,6 +1,6 @@
 ---
 name: Training Line
-description: A personal training tracker where the whole program is one metro line and progress is the train moving along it, built in Anda Soft / System.
+description: A personal training tracker where the whole program is one monochrome transit map and progress is a cobalt marker moving along it, built in Anda Soft / System.
 colors:
   ink: "#242a32"
   paper: "#f4f1ea"
@@ -16,7 +16,6 @@ colors:
   accent-soft: "#e5edfa"
   danger: "#b53e36"
   signal: "#65aaff"
-  lamp: "#f2c14e"
   ok: "#28744b"
   warn: "#866019"
   progress: "#0758e8"
@@ -161,14 +160,14 @@ components:
 
 **Creative North Star: "The Metro Line, in Anda's soft relief"**
 
-The whole program is one transit line drawn across the top of the Today view. Phases are colored line segments, days are stops, assessments are stations, and a small cobalt train with a warm lamp and a pale-blue halo marks where you are. Everything else (rings, checklists, milestones, problem log) sits below the line on softly raised ivory sheets and borrows its hue from the phase you are in.
+The whole program is one transit line drawn across the top of the Today view. It is drawn in ink on paper: days are stops, assessments are interchange capsules, and one cobalt marker with a pale-blue halo is where you are. Everything else (rings, checklists, milestones, problem log) sits below the line on softly raised ivory sheets and borrows its hue from the phase you are in.
 
 The visual world is the user's own system, **Anda Soft / System** (source: `Projects/Anda/DESIGN.md` and `Anda/mobile/src/theme/*.ts`): ivory paper, surfaces lifted by a paired light-and-dark shadow, fields and tracks pressed into the paper, one cobalt for every action and selection, charcoal type in Plus Jakarta Sans. Dark mode is Anda's charcoal night: the same relief turned down, never black. Density is calm: one column on phones, a 232px sidebar plus a two-column content grid on laptops, 32px between sections.
 
-Motion is the reward layer. The train glides to today on load, rings sweep closed, counts roll up, checks fill with a spring and draw their tick, and finishing a day fires a burst in the phase color while the train hops to the next stop. Reduced motion removes all of it and lands on final states.
+Motion is the reward layer. The marker glides to today on load, rings sweep closed, counts roll up, checks fill with a spring and draw their tick, and finishing a day fires a burst in the phase color while the marker rides to the next stop. Reduced motion removes all of it and lands on final states.
 
 **Key Characteristics:**
-- The metro line is the hero of the first viewport; the charcoal headline above it names the next station, underlined in that station's phase color.
+- The metro line is the hero of the first viewport; the charcoal headline above it names the next station, underlined in ink.
 - Seven phase colors carry all wayfinding; cobalt carries all action and selection; warm neutrals carry everything else.
 - Raised surfaces (sheets, pills, controls) and pressed surfaces (fields, tracks, today's cell) are the only two depths at rest.
 - Plus Jakarta Sans at 700 for headlines and figures, tabular numerals everywhere.
@@ -176,19 +175,18 @@ Motion is the reward layer. The train glides to today on load, rings sweep close
 
 ## Colors
 
-Anda's warm ivory neutrals with a single cobalt action color, a seven-color transit palette for phases, and a pale signal blue plus a warm lamp for "you are here".
+Anda's warm ivory neutrals with a single cobalt action color, a seven-color transit palette for phases, and a pale signal blue for "you are here".
 
 ### Primary
-- **Cobalt** (`accent` #0758e8, hover `accent-deep` #0645bb): the one action and selection color. Primary buttons, selected result chips, the train body, the caret, the focus ring (`--focus`). Cobalt fills always carry the Anda bevel (`--shadow-accent`: a soft blue drop plus an inner highlight and inner shade). Dark mode uses #2b6bef / #1f5bd6.
+- **Cobalt** (`accent` #0758e8, hover `accent-deep` #0645bb): the one action and selection color. Primary buttons, selected result chips, the "you are here" marker, the caret, the focus ring (`--focus`). Cobalt fills always carry the Anda bevel (`--shadow-accent`: a soft blue drop plus an inner highlight and inner shade). Dark mode uses #2b6bef / #1f5bd6.
 - **Cobalt Ink** (`accent-ink` #0645bb, dark #94c3ff): cobalt as text. Selected nav items, the segmented thumb's label, secondary buttons, inline links ("Review"), today's weekday letter.
 - **Cobalt Soft** (`accent-soft` #e5edfa, dark 14% signal): reserved tint for cobalt-on-surface washes.
 
 ### Secondary
-- **Transit Palette** (`phase-java-core` Signal Orange, `phase-codility` Line Red, `phase-spring` Garden Green, `phase-microservices` Deep Teal, `phase-fed-core` Route Blue, `phase-react` Violet, `phase-ai-comms` Slate Grey; defined in `src/lib/plan.ts`): one per phase, identical in both modes because they are data. Used solid for line segments, station rings, filled checks, today's ring, phase labels and the hero's station underline; used as `color-mix` tints for everything softer: 12% for the "stop complete" banner, 16% for pill backgrounds, ring and bar tracks, 22% mixed into paper for the untravelled line, 26% for the vertical spine behind a day's checks.
+- **Transit Palette** (`phase-java-core` Signal Orange, `phase-codility` Line Red, `phase-spring` Garden Green, `phase-microservices` Deep Teal, `phase-fed-core` Route Blue, `phase-react` Violet, `phase-ai-comms` Slate Grey; defined in `src/lib/plan.ts`): one per phase, identical in both modes because they are data. Not used on the map, which is monochrome. Used solid for filled checks, today's ring, phase labels and the hero's station underline; used as `color-mix` tints for everything softer: 12% for the "stop complete" banner, 16% for pill backgrounds, ring and bar tracks, 22% mixed into paper for the untravelled line, 26% for the vertical spine behind a day's checks.
 
 ### Tertiary
-- **Signal Blue** (`signal` #65aaff): the train's pulsing halo, text selection (40% mix), and a guest color in every burst. It means "now", never a category.
-- **Lamp** (`lamp` #f2c14e): the train's headlamp only. The one warm note in the chrome.
+- **Signal Blue** (`signal` #65aaff): the marker's pulsing halo, text selection (40% mix), and a guest color in every burst. It means "now", never a category.
 
 ### Neutral
 - **Ivory Paper** (`paper` #f4f1ea): app ground; dark #14171c.
@@ -250,7 +248,7 @@ Mobile-first single column inside a 1180px max container. Phones: 16px side padd
 
 Today's order: hero headline with status pills, the metro line, the week strip, then the two-column grid, then Daily habits. Rhythm: 32px between sections, 12px between a section heading and its sheet, 20px sheet inner padding (24px on Up next), 4px horizontal inset on headings so their text aligns with sheet content. Safe-area insets are honored at top and bottom.
 
-The metro line goes full content width. Below 640px it switches to a compact geometry that windows 560 of the line's 1000 units around the train, pinning station labels to the window edge rather than clipping them.
+The metro line goes full content width. Below 600px of container width the same map keeps an 840px width and scrolls sideways, opening at today, with faded edges.
 
 ## Elevation & Depth
 
@@ -308,7 +306,7 @@ Raised and soft, pressed rather than hovered.
 Seven cells in one sheet. Today's cell is `pressed` with a cobalt-ink weekday letter; planned days hover to a 60% well; each cell ends in a state mark (phase-filled tick when done, rule dash on rest days).
 
 ### The Metro Line (signature)
-Full-width SVG. Each phase is a 16px round-capped segment (14px compact): a 22% paper-mixed tint for the untravelled line, solid color clipped up to today. Daily stops are small white dots (solid done, 50% white upcoming, hollow ring if missed). Assessment stations are circles with a phase-color ring, panel inside until passed and solid after, labels alternating above and below (700 ink name, 600 date line in soft, phase color on the day). The train is a 52x34 cobalt capsule outlined in paper, with a paper window and a warm `lamp` headlamp, under a pulsing signal-blue halo (2.6s). On load the travelled clip and train sweep in; completing today's stop pops the stop, the train hops forward with a small arc, and a small burst fires.
+A monochrome transit map: one 13px line on two tracks with 45 degree bends between stations. The travelled part is solid ink, the rest is 17% ink on paper. Daily stops are small dots (solid when done, hollow when missed). Assessments are paper capsules as long as their exam window; the next one has a heavier ink outline, passed ones fill with ink, an open one is outlined in cobalt. The marker is a 22px cobalt dot with a paper ring and signal-blue halo, labelled "Today". Moving along the line (mouse, tap, arrow keys) snaps a ring to the nearest day, darkens its phase and shows a card with the day's course and tasks; click, second tap or Enter opens the day. On load the line draws itself out to today; finishing today's stop rides the marker to the next one.
 
 ### Check (signature)
 Things-style 28px circle with a 2px inset ring in the phase color and a 14% tint on hover. On check: the fill springs in (0.32s back-out), the white tick draws itself (0.24s), the button settles from 0.92 with an elastic ease, and a small 10-particle burst fires in phase color plus signal blue. Checks in a day sheet sit on a 3px vertical spine tinted 26%.
@@ -330,8 +328,8 @@ All reasoning lives in `src/lib/insights.ts` (pure functions), so every screen g
 - Laptop shortcuts: keys 1 to 4 switch sections.
 
 ### Motion rules
-- Intros (train arrival, ring sweep, number roll-up) play once per visit, keyed in `motion.ts`; returning to a tab shows the finished state, and only real changes animate after that.
-- Only transform and opacity animate. The train and its halo are an HTML layer above the static SVG line, so moving and pulsing them never repaints the line.
+- Intros (marker arrival, ring sweep, number roll-up) play once per visit, keyed in `motion.ts`; returning to a tab shows the finished state, and only real changes animate after that.
+- Only transform and opacity animate, apart from the travelled line while the marker rides. The marker and its halo are an HTML layer above the static SVG line, so moving and pulsing them never repaints the line.
 - Tab changes are a short fade-settle, not a staggered fly-in.
 - Durations come from `DUR` (0.18 / 0.32 / 0.6 / 1.2s) with expo-out (`cubic-bezier(0.16, 1, 0.3, 1)`), power2 in-out for travel, and `back.out(1.6)` springs for checks. Buttons transition color, background, shadow and transform over 180ms.
 
@@ -351,7 +349,7 @@ All reasoning lives in `src/lib/insights.ts` (pure functions), so every screen g
 - **Don't** tint a status pill's background or color its text; a pill's tone is its icon.
 - **Don't** draw flat bordered cards or use a single drop shadow; relief is always the paired light/dark shadow plus the edge hairline.
 - **Don't** go pure black in dark mode, or above weight 700, or introduce a second typeface.
-- **Don't** use signal blue or the lamp for anything but "now" (the train, its halo, selection, bursts).
+- **Don't** use signal blue for anything but "now" (the marker's halo, selection, bursts).
 - **Don't** put blur or the lift shadow on resting sheets; they belong to floating chrome.
 - **Don't** fire more than one burst per completion, or burst on anything that is not a completion.
 

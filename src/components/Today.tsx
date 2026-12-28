@@ -56,8 +56,7 @@ export default function Today({
 
   const station = ASSESSMENTS.find((a) => a.end >= today);
   const atStation = station && station.start <= today;
-  const away = station ? daysBetween(today, station.start) : 0;
-  const stationColor = station ? phaseStyle(station.phase).color : "var(--ink)";
+  const away = daysBetween(today, station ? station.start : END);
 
   const pc = pace(state, today);
   const st = streak(state, today);
@@ -92,14 +91,22 @@ export default function Today({
             "The line opens on Dec 17."
           ) : today > END ? (
             "End of the line. You made it."
+          ) : !station ? (
+            away === 0 ? (
+              "Last day of the line."
+            ) : (
+              <>
+                <Count id="countdown" value={away} /> {away === 1 ? "day" : "days"} to the finish.
+              </>
+            )
           ) : atStation ? (
             <>
-              You&rsquo;re at the <StationName name={station!.name} color={stationColor} /> station.
+              You&rsquo;re at the <StationName name={station.name} /> station.
             </>
           ) : (
             <>
               <Count id="countdown" value={away} /> {away === 1 ? "day" : "days"} to the{" "}
-              <StationName name={station!.name} color={stationColor} /> station.
+              <StationName name={station.name} /> station.
             </>
           )}
         </h1>
@@ -121,12 +128,7 @@ export default function Today({
       </header>
 
       <section aria-label="Route" className="-mx-1 sm:mx-0">
-        <div className="sm:hidden">
-          <Route compact today={today} state={state} onStation={goPhase} />
-        </div>
-        <div className="hidden sm:block">
-          <Route today={today} state={state} onStation={goPhase} />
-        </div>
+        <Route today={today} state={state} goDay={goDay} />
       </section>
 
       <WeekStrip state={state} today={today} goDay={goDay} openReview={openReview} />
@@ -224,9 +226,9 @@ export default function Today({
 }
 
 /** A station name set like a map label: charcoal type on a short run of its line color. */
-function StationName({ name, color }: { name: string; color: string }) {
+function StationName({ name }: { name: string }) {
   return (
-    <span className="underline decoration-[0.11em] underline-offset-[0.14em] [text-decoration-skip-ink:none]" style={{ textDecorationColor: color }}>
+    <span className="underline decoration-[0.11em] underline-offset-[0.14em] [text-decoration-skip-ink:none]">
       {name}
     </span>
   );

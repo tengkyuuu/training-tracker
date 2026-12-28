@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DAYS, PHASES, type Phase } from "@/lib/plan";
+import { DAYS, type Phase } from "@/lib/plan";
 import { todayKey, useStore, type Mock, type Part, type Problem } from "@/lib/store";
 import { activeMock, isMockText, taskMinutes, topicOf, type Pick } from "@/lib/mock";
 import { MockCard, MockRunner, MockSetup } from "./Mock";
@@ -76,6 +76,17 @@ export default function App() {
   const [install, setInstall] = useState(false);
   const [folded, setFolded] = useState(false);
   const main = useRef<HTMLElement>(null);
+
+  // an app left open overnight moves on to the new day
+  useEffect(() => {
+    const check = () => setToday(todayKey());
+    const timer = setInterval(check, 60_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect

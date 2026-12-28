@@ -2,7 +2,7 @@
 
 **Live:** https://training-tracker-teng.vercel.app
 
-A small tracker for my 13-week BED Java + FED React training. The whole program is drawn as a metro line: each phase is a colored segment, each day is a stop, and each assessment is a station.
+A small tracker for my 13-week BED Java + FED React training. The whole program is drawn as a transit map: each day is a stop, each assessment is a station, and you can move along the line to see any day.
 
 - **Today:** where you are on the line, plus what to do about it: pace (ahead or behind), streak, one "Up next" action, this week at a glance, readiness for the next assessment, and a catch-up list for missed days
 - **Line:** every stop from Dec 17 to Mar 22; tap one to check it off or catch up
