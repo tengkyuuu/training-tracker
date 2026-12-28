@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { GoalStatus } from "./plan";
-import { EMPTY_STATE, diff, flatten, fromState, merge, observe, unflatten, type Doc } from "./sync";
+import { isIOS, isStandalone } from "./install";
+import { CODE_RE, EMPTY_STATE, diff, flatten, fromState, merge, newCode, normalizeCode, observe, unflatten, type Doc } from "./sync";
 
 export type Part = "course" | "stretch" | "practice";
 export type Platform = "Codility" | "LeetCode" | "CodingBat";
@@ -59,15 +60,29 @@ export type Progress = Omit<State, "profile"> & { profile?: Profile };
 const KEY = "training-tracker:v1";
 const DOC_KEY = "training-tracker:doc:v2";
 const SYNC_KEY = "training-tracker:sync";
+/** "1" once you've chosen to stop syncing here, so it never turns itself back on. */
+const OFF_KEY = "training-tracker:sync-off";
+/** The code an installed iPhone app was launched with. It's in every launch, so act on it once. */
+const LAUNCH_KEY = "training-tracker:launch-code";
 
 export type SyncStatus = "off" | "syncing" | "synced" | "offline" | "error" | "unavailable";
 export type Sync = {
   code: string | null;
   status: SyncStatus;
   lastSynced: number | null;
+  /** You turned sync off on this device. */
+  off: boolean;
+  /** A code from a sync link, waiting for your yes because this device already has progress. */
+  pending: string | null;
+  /** An installed iPhone app opened without a code: ask for one before starting a separate copy. */
+  choose: boolean;
   /** Start syncing this device under a code (a new one, or one from another device). */
   connect: (code: string) => void;
   disconnect: () => void;
+  dismiss: () => void;
+  startNew: () => void;
+  /** Make sure there is a code to share, unless you turned sync off. */
+  ensure: () => void;
   now: () => void;
 };
 
@@ -81,7 +96,19 @@ function loadDoc(): Doc {
   return {};
 }
 
-type SyncInfo = { code: string | null; status: SyncStatus; lastSynced: number | null };
+type SyncInfo = Pick<Sync, "code" | "status" | "lastSynced" | "off" | "pending" | "choose">;
+const NO_SYNC: SyncInfo = { code: null, status: "off", lastSynced: null, off: false, pending: null, choose: false };
+
+/** Read ?sync= from the address and take it out, so it isn't left in the address bar or history. */
+function takeSyncParam() {
+  const url = new URL(window.location.href);
+  const raw = url.searchParams.get("sync");
+  if (raw === null) return null;
+  url.searchParams.delete("sync");
+  window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  const code = normalizeCode(raw);
+  return CODE_RE.test(code) ? code : null;
+}
 
 /**
  * The store lives outside React: it owns the doc, saves it, and runs the sync loop.
@@ -89,7 +116,7 @@ type SyncInfo = { code: string | null; status: SyncStatus; lastSynced: number | 
  */
 function createEngine(onState: (s: State) => void, onSync: (info: SyncInfo) => void) {
   let doc: Doc = {};
-  let info: SyncInfo = { code: null, status: "off", lastSynced: null };
+  let info: SyncInfo = NO_SYNC;
   let inflight = false;
   let again = false;
   let dirty = false;
@@ -151,6 +178,20 @@ function createEngine(onState: (s: State) => void, onSync: (info: SyncInfo) => v
     }
   }
 
+  const hasProgress = () => Object.values(doc).some((e) => e.v !== null);
+
+  function connect(code: string) {
+    localStorage.setItem(SYNC_KEY, code);
+    localStorage.removeItem(OFF_KEY);
+    setInfo({ code, status: "syncing", off: false, pending: null, choose: false });
+    void syncNow();
+  }
+
+  /** Sync starts by itself, except when you turned it off or a question about codes is open. */
+  function ensure() {
+    if (!info.code && !info.off && !info.pending && !info.choose) connect(newCode());
+  }
+
   function schedule() {
     dirty = true;
     if (!info.code) return;
@@ -163,9 +204,29 @@ function createEngine(onState: (s: State) => void, onSync: (info: SyncInfo) => v
       doc = loadDoc();
       observe(doc);
       onState(unflatten(doc));
+      // keep the browser from clearing progress when the device runs low on space
+      void navigator.storage?.persist?.().catch(() => {});
+
       const code = localStorage.getItem(SYNC_KEY);
-      setInfo({ code, status: code ? "syncing" : "off" });
+      const off = localStorage.getItem(OFF_KEY) === "1";
+      const app = isStandalone();
+      let incoming = takeSyncParam();
+      if (incoming && app) {
+        if (localStorage.getItem(LAUNCH_KEY) === incoming) incoming = null;
+        else localStorage.setItem(LAUNCH_KEY, incoming);
+      }
+      if (incoming === code) incoming = null;
+
+      if (incoming && !code && !off && !hasProgress()) return connect(incoming); // nothing here to lose
+      setInfo({
+        code,
+        off,
+        status: code ? "syncing" : "off",
+        pending: incoming ?? info.pending,
+        choose: !code && !off && !incoming && app && isIOS(),
+      });
       if (code) void syncNow();
+      else if (hasProgress()) ensure();
     },
 
     /** Listeners that keep devices and tabs in step. Returns a cleanup. */
@@ -181,9 +242,13 @@ function createEngine(onState: (s: State) => void, onSync: (info: SyncInfo) => v
       const onOnline = () => void syncNow();
       const onStorage = (e: StorageEvent) => {
         if (e.key === DOC_KEY && e.newValue) absorb(JSON.parse(e.newValue) as Doc);
-        else if (e.key === SYNC_KEY) setInfo({ code: e.newValue, status: e.newValue ? info.status : "off" });
+        else if (e.key === SYNC_KEY) {
+          // turned on, switched or turned off in another tab
+          setInfo({ code: e.newValue, status: e.newValue ? "syncing" : "off", off: !e.newValue, pending: null, choose: false });
+          if (e.newValue) void syncNow();
+        }
       };
-      const iv = setInterval(() => document.visibilityState === "visible" && void syncNow(), 30_000);
+      const iv = setInterval(() => document.visibilityState === "visible" && void syncNow(), 15_000);
       document.addEventListener("visibilitychange", onVisible);
       window.addEventListener("online", onOnline);
       window.addEventListener("storage", onStorage);
@@ -203,18 +268,24 @@ function createEngine(onState: (s: State) => void, onSync: (info: SyncInfo) => v
       doc = { ...doc, ...changes };
       persist();
       onState(unflatten(doc));
+      ensure();
       schedule();
     },
 
-    connect(code: string) {
-      localStorage.setItem(SYNC_KEY, code);
-      setInfo({ code, status: "syncing" });
-      void syncNow();
+    connect,
+    ensure,
+    startNew: () => connect(newCode()),
+
+    /** "Not now" on a sync link: keep this device's own copy. */
+    dismiss() {
+      setInfo({ pending: null });
+      if (hasProgress()) ensure();
     },
 
     disconnect() {
+      localStorage.setItem(OFF_KEY, "1");
       localStorage.removeItem(SYNC_KEY);
-      setInfo({ code: null, status: "off", lastSynced: null });
+      setInfo({ ...NO_SYNC, off: true });
     },
 
     syncNow,
@@ -224,7 +295,7 @@ function createEngine(onState: (s: State) => void, onSync: (info: SyncInfo) => v
 export function useStore() {
   const [state, setState] = useState<State>(EMPTY_STATE);
   const [ready, setReady] = useState(false);
-  const [info, setInfo] = useState<SyncInfo>({ code: null, status: "off", lastSynced: null });
+  const [info, setInfo] = useState<SyncInfo>(NO_SYNC);
   const [engine] = useState(() => createEngine(setState, setInfo));
 
   useEffect(() => {
@@ -238,6 +309,9 @@ export function useStore() {
     ...info,
     connect: engine.connect,
     disconnect: engine.disconnect,
+    dismiss: engine.dismiss,
+    startNew: engine.startNew,
+    ensure: engine.ensure,
     now: () => void engine.syncNow(),
   };
   // a backup from before profiles existed (or an erase) leaves the profile alone

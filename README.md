@@ -10,12 +10,12 @@ A small tracker for my 13-week BED Java + FED React training. The whole program 
 - **Problems:** log Codility, LeetCode and CodingBat problems. Shows the pace you need for 40 by Jan 15 and when you will get there at your current rate, a 14-day chart, solve rate, weakest topics, and problems due for a retry
 - **CodingBat assignment:** 39 problems due Jan 6 (5 each from String-2 and Array-2, all of String-3, Array-3 and Logic-2). Tick them on Problems, with links to each one; every tick is logged and counts toward the 40
 - **Timed mocks:** rehearse the Codility assessment. The app picks unseen Codility lesson tasks (one easier, then harder ones, favoring your weakest topic), runs a clock you can't pause, then logs each task with its score. Misses come back as retries, and mocks count toward Codility readiness
-- **Sync:** turn it on under Sync & backup and scan the QR code with your other device. No account: a private code links them, and changes merge per checkmark, so edits on two devices never overwrite each other
+- **Sync:** turns itself on with your first checkmark, and saves every change. To add a device, scan the QR code under Sync & backup. No account: a private code links your devices, and changes merge per checkmark, so edits on two devices never overwrite each other
 - **Reminders:** with sync on, turn them on under Sync & backup. A morning note with today's plan (or catch-up, or "timed mock today"), an evening nudge only if today still has open tasks, and a Sunday summary of your week. On iPhone, install the app first
 - **Week review:** tap **Review** next to This week on Today. Stops, tasks, problems and mocks for the week, what went well, what slipped, and the focus for next week, plus an optional AI coach note
 - **Profile:** tap the avatar to add your photo, name, role, team, location and a short note. It syncs with your progress when sync is on; photos are cropped and shrunk on your device first
 - **Light and dark:** the sun/moon button switches themes on this device; the profile sheet also has System
-- **Install:** add it to your home screen or dock; it opens full screen and works offline
+- **Phone app:** choose **Get the phone app** on a laptop and scan the QR code, or tap **Install** on your phone. It opens full screen, works offline and is already linked to your progress
 - **Shortcuts:** on a laptop, keys 1 to 4 switch sections
 
 Built with Next.js 16, React 19, TypeScript and Tailwind CSS 4. Progress is saved in the browser's localStorage. Use **Sync & backup** to link devices, or to download and restore a backup file.

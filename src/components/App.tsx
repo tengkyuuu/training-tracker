@@ -5,7 +5,8 @@ import { DAYS, PHASES, type Phase } from "@/lib/plan";
 import { todayKey, useStore, type Mock, type Part, type Problem } from "@/lib/store";
 import { activeMock, isMockText, taskMinutes, topicOf, type Pick } from "@/lib/mock";
 import { MockCard, MockRunner, MockSetup } from "./Mock";
-import { CODE_RE, normalizeCode } from "@/lib/sync";
+import { isIOS, isStandalone } from "@/lib/install";
+import { ConnectPrompt, InstallCard, InstallLink, InstallSheet } from "./Install";
 import { AssignmentCard } from "./Assignment";
 import { toggleTask } from "@/lib/assignment";
 import { Avatar, ProfileSheet, ThemeButton } from "./Profile";
@@ -64,7 +65,6 @@ function Logo() {
 
 export default function App() {
   const { state, ready, update, replace, sync } = useStore();
-  const [join, setJoin] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("today");
   const [today, setToday] = useState("");
   const [menu, setMenu] = useState(false);
@@ -74,6 +74,7 @@ export default function App() {
   const [mockOpen, setMockOpen] = useState(true);
   const [review, setReview] = useState(false);
   const [profile, setProfile] = useState(false);
+  const [install, setInstall] = useState(false);
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -83,14 +84,13 @@ export default function App() {
     const saved = sessionStorage.getItem("tab") as Tab | null;
     if (saved) setTab(saved);
 
-    // opened from a sync link (QR code or shared URL)
+    // opened from the "Get the phone app" QR code
     const url = new URL(window.location.href);
-    const incoming = normalizeCode(url.searchParams.get("sync") ?? "");
-    if (url.searchParams.has("sync")) {
-      url.searchParams.delete("sync");
+    if (url.searchParams.has("install")) {
+      url.searchParams.delete("install");
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      if (!isStandalone()) setInstall(true);
     }
-    if (CODE_RE.test(incoming)) setJoin(incoming);
 
     // opened from the Sunday reminder
     if (url.searchParams.has("review")) {
@@ -105,6 +105,12 @@ export default function App() {
       navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
     }
   }, []);
+
+  // on iPhone the installed app starts from the manifest's address, so that address carries the code
+  useEffect(() => {
+    if (!sync.code || !isIOS() || isStandalone()) return;
+    document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.setAttribute("href", `/api/manifest/${sync.code}`);
+  }, [sync.code]);
 
   useGSAP(
     () => {
@@ -188,7 +194,7 @@ export default function App() {
   // laptop shortcuts: 1 to 4 switch sections
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || menu || profile || mockSetup || (active && mockOpen)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || menu || profile || install || mockSetup || (active && mockOpen)) return;
       const t = e.target as HTMLElement;
       if (t.closest("input, textarea, select, [contenteditable]")) return;
       const n = Number(e.key);
@@ -235,7 +241,10 @@ export default function App() {
             );
           })}
         </nav>
-        <SyncButton sync={sync} onClick={() => setMenu(true)} />
+        <div className="mt-auto flex flex-col">
+          <InstallLink onClick={() => setInstall(true)} />
+          <SyncButton sync={sync} onClick={() => setMenu(true)} />
+        </div>
         <div className="mt-2 flex items-center gap-2 border-t border-rule pt-4">
           <button
             onClick={() => setProfile(true)}
@@ -271,6 +280,7 @@ export default function App() {
 
         <main ref={main}>
           <div key={tab}>
+            {tab === "today" && <InstallCard onClick={() => setInstall(true)} />}
             {tab === "today" && (
               <Today
                 state={state}
@@ -385,19 +395,31 @@ export default function App() {
           close={() => setProfile(false)}
         />
       )}
-      {menu && <SyncSheet state={state} replace={replace} sync={sync} close={() => setMenu(false)} />}
-      {join && join !== sync.code && (
-        <JoinPrompt
-          code={join}
-          current={sync.code}
-          accept={() => {
-            sync.connect(join);
-            setJoin(null);
-            setMenu(true);
+      {menu && (
+        <SyncSheet
+          state={state}
+          replace={replace}
+          sync={sync}
+          close={() => setMenu(false)}
+          openInstall={() => {
+            setMenu(false);
+            setInstall(true);
           }}
-          dismiss={() => setJoin(null)}
         />
       )}
+      {install && !sync.pending && <InstallSheet sync={sync} close={() => setInstall(false)} />}
+      {sync.pending && (
+        <JoinPrompt
+          code={sync.pending}
+          current={sync.code}
+          accept={() => {
+            sync.connect(sync.pending!);
+            if (!install) setMenu(true);
+          }}
+          dismiss={sync.dismiss}
+        />
+      )}
+      {sync.choose && <ConnectPrompt sync={sync} />}
     </div>
   );
 }

@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { renderSVG } from "uqr";
 import type { Progress, State, Sync, SyncStatus } from "@/lib/store";
-import { CODE_RE, newCode, normalizeCode, prettyCode } from "@/lib/sync";
+import { CODE_RE, prettyCode } from "@/lib/sync";
+import { useInstall } from "@/lib/install";
 import { EASE, gsap, reducedMotion, useGSAP } from "@/lib/motion";
+import { readCode } from "./Install";
 import { Reminders } from "./Reminders";
 
 /* ---------- status ---------- */
@@ -39,7 +41,7 @@ function Dot({ status }: { status: SyncStatus }) {
 
 /** The sidebar / header button: what sync is doing, opens the sheet. */
 export function SyncButton({ sync, onClick, compact }: { sync: Sync; onClick: () => void; compact?: boolean }) {
-  const l = LOOK[sync.status];
+  const l = sync.status === "off" && !sync.off ? { ...LOOK.off, label: "Starts with your first check" } : LOOK[sync.status];
   return compact ? (
     <button
       onClick={onClick}
@@ -56,7 +58,7 @@ export function SyncButton({ sync, onClick, compact }: { sync: Sync; onClick: ()
   ) : (
     <button
       onClick={onClick}
-      className="mt-auto flex items-center gap-3 rounded-full px-4 py-2 text-left text-[15px] font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
+      className="flex items-center gap-3 rounded-full px-4 py-2 text-left text-[15px] font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
     >
       <span className="grid size-[22px] place-items-center">
         <Dot status={sync.status} />
@@ -69,46 +71,6 @@ export function SyncButton({ sync, onClick, compact }: { sync: Sync; onClick: ()
   );
 }
 
-/* ---------- install ---------- */
-
-type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-
-let deferred: InstallEvent | null = null;
-if (typeof window !== "undefined") {
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferred = e as InstallEvent;
-  });
-}
-
-function useInstall() {
-  const [env] = useState(() => {
-    if (typeof window === "undefined") return { standalone: false, ios: false };
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    return { standalone, ios };
-  });
-  const [canPrompt, setCanPrompt] = useState(() => !!deferred);
-  useEffect(() => {
-    const on = (e: Event) => {
-      e.preventDefault();
-      deferred = e as InstallEvent;
-      setCanPrompt(true);
-    };
-    window.addEventListener("beforeinstallprompt", on);
-    return () => window.removeEventListener("beforeinstallprompt", on);
-  }, []);
-  const install = async () => {
-    if (!deferred) return;
-    await deferred.prompt();
-    await deferred.userChoice;
-    deferred = null;
-    setCanPrompt(false);
-  };
-  return { ...env, canPrompt, install };
-}
-
 /* ---------- the sheet ---------- */
 
 export function SyncSheet({
@@ -116,11 +78,13 @@ export function SyncSheet({
   replace,
   sync,
   close,
+  openInstall,
 }: {
   state: State;
   replace: (s: Progress) => void;
   sync: Sync;
   close: () => void;
+  openInstall: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -129,7 +93,7 @@ export function SyncSheet({
   const [input, setInput] = useState("");
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const inst = useInstall();
+  const { standalone } = useInstall();
 
   useGSAP(
     () => {
@@ -156,7 +120,7 @@ export function SyncSheet({
     () => (link ? renderSVG(link, { border: 1, whiteColor: "#ffffff", blackColor: "#242a32", ecc: "M" }) : ""),
     [link],
   );
-  const typed = normalizeCode(input.includes("sync=") ? input.split("sync=")[1] : input);
+  const typed = readCode(input);
 
   function download() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -221,12 +185,13 @@ export function SyncSheet({
           {!sync.code ? (
             <>
               <p className="text-[15px] leading-snug text-soft">
-                Keep your phone and laptop in step. No account needed: a private link connects your devices, and every
-                checkmark merges on its own.
+                {sync.off
+                  ? "Sync is off on this device, so your progress is only saved here."
+                  : "Sync turns on by itself with your first checkmark. Already using Training Line on another device? Link this one to it."}
               </p>
               <div className="mt-4 space-y-2">
                 <button
-                  onClick={() => sync.connect(newCode())}
+                  onClick={() => sync.startNew()}
                   className="w-full rounded-[14px] cobalt py-3.5 font-bold transition-transform active:scale-[0.98]"
                 >
                   Turn on sync
@@ -310,22 +275,13 @@ export function SyncSheet({
 
         <Reminders sync={sync} />
 
-        {/* install */}
-        {!inst.standalone && (
+        {!standalone && (
           <section className="mt-6 border-t border-rule pt-5">
-            <h3 className="font-bold">Install the app</h3>
-            <p className="mt-1 text-[14px] leading-snug text-soft">
-              {inst.ios
-                ? "In Safari, tap Share, then Add to Home Screen. It opens full screen and your progress stays put."
-                : inst.canPrompt
-                  ? "Add Training Line to your home screen or dock. It opens in its own window and works offline."
-                  : "Use Install in your browser's menu or address bar to add Training Line as an app."}
-            </p>
-            {inst.canPrompt && (
-              <button onClick={inst.install} className="mt-3 w-full rounded-[14px] raised text-accent-ink py-3 font-bold transition-transform active:scale-[0.98]">
-                Install Training Line
-              </button>
-            )}
+            <h3 className="font-bold">Phone app</h3>
+            <p className="mt-1 text-[14px] leading-snug text-soft">Put Training Line on your home screen. It opens full screen, works offline and can send reminders.</p>
+            <button onClick={openInstall} className="mt-3 w-full rounded-[14px] raised text-accent-ink py-3 font-bold transition-transform active:scale-[0.98]">
+              Get the app
+            </button>
           </section>
         )}
 

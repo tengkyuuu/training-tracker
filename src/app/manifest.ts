@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Training Line",
     short_name: "Training Line",
     description: "Your 13-week BED Java + FED React training as one metro line.",
