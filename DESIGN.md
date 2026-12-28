@@ -77,7 +77,6 @@ typography:
     lineHeight: 1.25
 rounded:
   control: "12px"
-  logo: "13px"
   button: "14px"
   tile: "18px"
   sheet: "26px"
@@ -148,11 +147,9 @@ components:
     backgroundColor: "{colors.panel}"
     rounded: "{rounded.dialog}"
     padding: "6px"
-  logo-tile:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-color}"
-    rounded: "{rounded.logo}"
-    size: "40px"
+  logo:
+    textColor: "{colors.ink}"
+    size: "38px"
   check:
     size: "28px"
     rounded: "{rounded.full}"
@@ -182,7 +179,7 @@ Motion is the reward layer. The train glides to today on load, rings sweep close
 Anda's warm ivory neutrals with a single cobalt action color, a seven-color transit palette for phases, and a pale signal blue plus a warm lamp for "you are here".
 
 ### Primary
-- **Cobalt** (`accent` #0758e8, hover `accent-deep` #0645bb): the one action and selection color. Primary buttons, selected result chips, the logo tile, the train body, the caret, the focus ring (`--focus`). Cobalt fills always carry the Anda bevel (`--shadow-accent`: a soft blue drop plus an inner highlight and inner shade). Dark mode uses #2b6bef / #1f5bd6.
+- **Cobalt** (`accent` #0758e8, hover `accent-deep` #0645bb): the one action and selection color. Primary buttons, selected result chips, the train body, the caret, the focus ring (`--focus`). Cobalt fills always carry the Anda bevel (`--shadow-accent`: a soft blue drop plus an inner highlight and inner shade). Dark mode uses #2b6bef / #1f5bd6.
 - **Cobalt Ink** (`accent-ink` #0645bb, dark #94c3ff): cobalt as text. Selected nav items, the segmented thumb's label, secondary buttons, inline links ("Review"), today's weekday letter.
 - **Cobalt Soft** (`accent-soft` #e5edfa, dark 14% signal): reserved tint for cobalt-on-surface washes.
 
@@ -249,7 +246,7 @@ Status colors appear as icon and dot color inside raised pills, as text, and as 
 
 ## Layout
 
-Mobile-first single column inside a 1180px max container. Phones: 16px side padding (24px from 640px), a header row with the logo tile and the Backup button, content, and a floating tab bar 12px off the bottom edge with 144px of bottom padding reserved beneath content. From 1024px: a sticky 232px sidebar (logo, nav, Backup at the foot) beside the content column with a 40px gap, and the Today view splits into a 1.3fr / 1fr grid (Up next and the day sheet left; rings, readiness and next stop right).
+Mobile-first single column inside a 1180px max container. Phones: 16px side padding (24px from 640px), a header row with the logo and the Backup button, content, and a floating tab bar 12px off the bottom edge with 144px of bottom padding reserved beneath content. From 1024px: a sticky 232px sidebar (logo, nav, Backup at the foot) beside the content column with a 40px gap, and the Today view splits into a 1.3fr / 1fr grid (Up next and the day sheet left; rings, readiness and next stop right).
 
 Today's order: hero headline with status pills, the metro line, the week strip, then the two-column grid, then Daily habits. Rhythm: 32px between sections, 12px between a section heading and its sheet, 20px sheet inner padding (24px on Up next), 4px horizontal inset on headings so their text aligns with sheet content. Safe-area insets are honored at top and bottom.
 
@@ -273,7 +270,7 @@ Anda's soft relief: every surface is either **raised** (lifted off the paper by 
 
 ## Shapes
 
-Soft continuous corners scaled to the surface: 12px for fields and inline controls, 13px for the logo tile, 14px for full-width buttons, 18px for week-strip cells and inner tiles, 22px for the mobile tab indicator and empty-state boxes, 26px for sheets, 28px for the tab bar and dialogs. Everything state-like or navigational is a full pill: status pills, chips, inline buttons, the segmented track and thumb, the sidebar indicator, checks, stops, stations, progress bars. The metro line uses round caps; terminus bars are 10x52 pills in ink. Dashed borders appear only on empty states.
+Soft continuous corners scaled to the surface: 12px for fields and inline controls, 14px for full-width buttons, 18px for week-strip cells and inner tiles, 22px for the mobile tab indicator and empty-state boxes, 26px for sheets, 28px for the tab bar and dialogs. Everything state-like or navigational is a full pill: status pills, chips, inline buttons, the segmented track and thumb, the sidebar indicator, checks, stops, stations, progress bars. The metro line uses round caps; terminus bars are 10x52 pills in ink. Dashed borders appear only on empty states.
 
 ## Components
 
@@ -302,8 +299,8 @@ Raised and soft, pressed rather than hovered.
 - **Inline notes:** the day sheet's notes textarea is borderless and transparent, separated only by a rule.
 
 ### Navigation
-- **Logo:** a 40px `cobalt` tile at 13px radius carrying the white mark (public/mark.png) glyph, beside "Training Line" (18px 700) and a 12px soft subline.
-- **Desktop sidebar:** 44px pill rows (22px stroke icon, 15px label); a single `raised` pill indicator slides between rows over 500ms expo-out; the active row is 600 cobalt ink with a thicker icon stroke, others 500 soft. Number-key hints appear on hover.
+- **Logo:** the bare mark (public/mark.png) at 38px in the ink color, no tile, beside "Training Line" (18px 700) and a 12px soft subline. App and tab icons need a solid ground, so there it is white on charcoal #14171c.
+- **Desktop sidebar:** 44px pill rows (22px stroke icon, 15px label); a single `raised` pill indicator slides between rows over 500ms expo-out; the active row is 600 cobalt ink with a thicker icon stroke, others 500 soft. Number-key hints appear on hover. A button beside the logo (or the [ key) folds the sidebar from 232px to a 56px icon rail; names become tooltips and the choice is saved per device.
 - **Mobile:** a floating tab bar (28px radius, 90% panel, xl blur, lift shadow) of four equal columns (icon over 11px label); a `raised` 22px indicator slides behind the active tab, whose label turns cobalt ink.
 - **Segmented control:** a `pressed` pill track with a `raised` pill thumb sliding over 300ms; selected label 600 cobalt ink, others 500 soft.
 

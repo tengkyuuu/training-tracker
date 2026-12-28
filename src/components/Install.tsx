@@ -5,6 +5,7 @@ import { renderSVG } from "uqr";
 import type { Sync } from "@/lib/store";
 import { CODE_RE, normalizeCode } from "@/lib/sync";
 import { useInstall } from "@/lib/install";
+import { Mark } from "./ui";
 import { EASE, gsap, reducedMotion, useGSAP } from "@/lib/motion";
 
 const HIDE_KEY = "training-tracker:install-hidden";
@@ -22,16 +23,19 @@ function Phone() {
 }
 
 /** Sidebar link on a laptop. Hidden inside the installed app. */
-export function InstallLink({ onClick }: { onClick: () => void }) {
+export function InstallLink({ onClick, small }: { onClick: () => void; small?: boolean }) {
   const { standalone } = useInstall();
   if (standalone) return null;
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-3 rounded-full px-4 py-2 text-left text-[15px] font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
+      title={small ? "Get the phone app" : undefined}
+      className="flex min-h-11 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-left text-[15px] font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
     >
-      <Phone />
-      Get the phone app
+      <span className="shrink-0">
+        <Phone />
+      </span>
+      <span className={small ? "sr-only" : ""}>Get the phone app</span>
     </button>
   );
 }
@@ -43,10 +47,7 @@ export function InstallCard({ onClick }: { onClick: () => void }) {
   if (standalone || installed || hidden || device === "computer") return null;
   return (
     <section aria-label="Install the app" className="sheet mb-7 flex items-center gap-3.5 p-4">
-      <span className="cobalt grid size-11 shrink-0 place-items-center rounded-[14px]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mark.png" alt="" width={28} height={28} />
-      </span>
+      <Mark size={40} />
       <span className="min-w-0 flex-1 leading-snug">
         <span className="block font-bold">Get the app</span>
         <span className="block text-[13px] text-soft">Opens like any other app</span>

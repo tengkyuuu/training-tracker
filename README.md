@@ -16,7 +16,7 @@ A small tracker for my 13-week BED Java + FED React training. The whole program 
 - **Profile:** tap the avatar to add your photo, name, role, team, location and a short note. It syncs with your progress when sync is on; photos are cropped and shrunk on your device first
 - **Light and dark:** the sun/moon button switches themes on this device; the profile sheet also has System
 - **Phone app:** choose **Get the phone app** on a laptop and scan the QR code, or tap **Install** on your phone. It opens full screen, works offline and is already linked to your progress
-- **Shortcuts:** on a laptop, keys 1 to 4 switch sections
+- **Shortcuts:** on a laptop, keys 1 to 4 switch sections and [ folds the sidebar
 
 Built with Next.js 16, React 19, TypeScript and Tailwind CSS 4. Progress is saved in the browser's localStorage. Use **Sync & backup** to link devices, or to download and restore a backup file.
 

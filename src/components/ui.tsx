@@ -298,6 +298,12 @@ export function Segmented<T extends string>({
   );
 }
 
+/** The app's mark in the current text color: charcoal on ivory, ivory at night. */
+export function Mark({ size }: { size: number }) {
+  const mask = "url(/mark.png) center / contain no-repeat";
+  return <span aria-hidden className="block shrink-0 bg-current" style={{ width: size, height: size, mask, WebkitMask: mask }} />;
+}
+
 export function Heading({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3 px-1">

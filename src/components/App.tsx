@@ -14,7 +14,7 @@ import { syncTheme } from "@/lib/theme";
 import { JoinPrompt, SyncButton, SyncSheet } from "./SyncSheet";
 import { WeekReview } from "./WeekReview";
 import { gsap, reducedMotion, useGSAP } from "@/lib/motion";
-import { Kbd } from "./ui";
+import { Kbd, Mark } from "./ui";
 import Today from "./Today";
 import Plan from "./Plan";
 import Goals from "./Goals";
@@ -47,21 +47,20 @@ function Icon({ children, bold }: { children: React.ReactNode; bold?: boolean })
   );
 }
 
-/** Anda-style launcher tile: a raised cobalt square carrying the white mark. */
-function Logo() {
+function Logo({ small }: { small?: boolean }) {
   return (
-    <span className="flex items-center gap-3">
-      <span className="cobalt grid size-10 place-items-center rounded-[13px]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mark.png" alt="" width={26} height={26} />
-      </span>
-      <span className="leading-tight">
+    <span className="flex min-w-0 items-center gap-2.5">
+      <Mark size={38} />
+      <span className={small ? "sr-only" : "whitespace-nowrap leading-tight"}>
         <span className="block text-[18px] font-bold tracking-[-0.03em]">Training Line</span>
         <span className="hidden text-[12px] font-medium text-soft sm:block">BED Java + FED React</span>
       </span>
     </span>
   );
 }
+
+/** Whether the laptop sidebar is folded to icons. Saved per device. */
+const NAV_KEY = "training-tracker:nav-collapsed";
 
 export default function App() {
   const { state, ready, update, replace, sync } = useStore();
@@ -75,12 +74,14 @@ export default function App() {
   const [review, setReview] = useState(false);
   const [profile, setProfile] = useState(false);
   const [install, setInstall] = useState(false);
+  const [folded, setFolded] = useState(false);
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setToday(todayKey());
     syncTheme();
+    setFolded(localStorage.getItem(NAV_KEY) === "1");
     const saved = sessionStorage.getItem("tab") as Tab | null;
     if (saved) setTab(saved);
 
@@ -133,6 +134,11 @@ export default function App() {
     setTab(t);
     sessionStorage.setItem("tab", t);
     if (t !== "plan") window.scrollTo({ top: 0 });
+  };
+
+  const fold = () => {
+    localStorage.setItem(NAV_KEY, folded ? "0" : "1");
+    setFolded(!folded);
   };
 
   const toggle = (date: string, part: Part) =>
@@ -191,12 +197,13 @@ export default function App() {
       return { ...s, checks, problems: [...s.problems, ...problems], mocks: { ...s.mocks, [m.id]: { ...m, saved: true } } };
     });
 
-  // laptop shortcuts: 1 to 4 switch sections
+  // laptop shortcuts: 1 to 4 switch sections, [ folds the sidebar
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || menu || profile || install || mockSetup || (active && mockOpen)) return;
       const t = e.target as HTMLElement;
       if (t.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.key === "[") return fold();
       const n = Number(e.key);
       if (n >= 1 && n <= TABS.length) go(TABS[n - 1].id);
     };
@@ -209,13 +216,29 @@ export default function App() {
   const idx = TABS.findIndex((t) => t.id === tab);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[1180px] lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-10 lg:px-8">
+    <div
+      className={`mx-auto min-h-dvh max-w-[1180px] transition-[grid-template-columns] duration-300 ease-out-expo lg:grid lg:gap-10 lg:px-8 ${
+        folded ? "lg:grid-cols-[56px_minmax(0,1fr)]" : "lg:grid-cols-[232px_minmax(0,1fr)]"
+      }`}
+    >
       {/* desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col py-8 lg:flex">
-        <div className="px-3">
-          <Logo />
+        <div className={`flex ${folded ? "flex-col items-center gap-4" : "items-center justify-between pl-2"}`}>
+          <Logo small={folded} />
+          <button
+            onClick={fold}
+            aria-expanded={!folded}
+            aria-label={folded ? "Expand sidebar" : "Collapse sidebar"}
+            title={`${folded ? "Expand" : "Collapse"} sidebar  [`}
+            className="grid size-9 shrink-0 place-items-center rounded-full text-soft hover:bg-panel hover:text-ink"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <rect x="3.5" y="4.5" width="17" height="15" rx="3.5" />
+              <path d={folded ? "M9.5 4.5v15M13.5 9.5L16 12l-2.5 2.5" : "M9.5 4.5v15M16 9.5L13.5 12l2.5 2.5"} />
+            </svg>
+          </button>
         </div>
-        <nav aria-label="Sections" className="group/nav relative mt-8 flex flex-col gap-1">
+        <nav aria-label="Sections" className="group/nav relative mt-6 flex flex-col gap-1">
           <span
             aria-hidden
             className="raised absolute inset-x-0 top-0 h-11 rounded-full transition-transform duration-500 ease-out-expo"
@@ -228,13 +251,14 @@ export default function App() {
                 key={t.id}
                 onClick={() => go(t.id)}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors ${
+                title={folded ? t.label : undefined}
+                className={`relative flex h-11 items-center overflow-hidden whitespace-nowrap gap-3 rounded-full px-4 text-[15px] transition-colors ${
                   on ? "font-semibold text-accent-ink" : "font-medium text-soft hover:text-ink"
                 }`}
               >
                 <Icon bold={on}>{t.icon}</Icon>
-                {t.label}
-                <span className="ml-auto opacity-0 transition-opacity group-hover/nav:opacity-100">
+                <span className={folded ? "sr-only" : ""}>{t.label}</span>
+                <span className={folded ? "hidden" : "ml-auto opacity-0 transition-opacity group-hover/nav:opacity-100"}>
                   <Kbd>{TABS.indexOf(t) + 1}</Kbd>
                 </span>
               </button>
@@ -242,17 +266,18 @@ export default function App() {
           })}
         </nav>
         <div className="mt-auto flex flex-col">
-          <InstallLink onClick={() => setInstall(true)} />
-          <SyncButton sync={sync} onClick={() => setMenu(true)} />
+          <InstallLink small={folded} onClick={() => setInstall(true)} />
+          <SyncButton small={folded} sync={sync} onClick={() => setMenu(true)} />
         </div>
-        <div className="mt-2 flex items-center gap-2 border-t border-rule pt-4">
+        <div className={`mt-2 flex items-center gap-2 border-t border-rule pt-4 ${folded ? "flex-col-reverse" : ""}`}>
           <button
             onClick={() => setProfile(true)}
             aria-label={state.profile.name ? `Your profile, ${state.profile.name}` : "Set up your profile"}
-            className="flex min-w-0 flex-1 items-center gap-3 rounded-full py-1.5 pl-2 pr-3 text-left hover:bg-panel"
+            title={folded ? state.profile.name || "Your profile" : undefined}
+            className={`flex min-w-0 items-center gap-3 rounded-full text-left hover:bg-panel ${folded ? "" : "flex-1 py-1.5 pl-2 pr-3"}`}
           >
             <Avatar profile={state.profile} size={40} />
-            <span className="min-w-0 leading-tight">
+            <span className={folded ? "sr-only" : "min-w-0 leading-tight"}>
               <span className="block truncate text-[15px] font-semibold">{state.profile.name || "Your profile"}</span>
               <span className="block truncate text-[12px] font-medium text-soft">{state.profile.role || "Add your photo"}</span>
             </span>

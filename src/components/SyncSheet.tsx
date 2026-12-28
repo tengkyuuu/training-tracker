@@ -40,7 +40,19 @@ function Dot({ status }: { status: SyncStatus }) {
 }
 
 /** The sidebar / header button: what sync is doing, opens the sheet. */
-export function SyncButton({ sync, onClick, compact }: { sync: Sync; onClick: () => void; compact?: boolean }) {
+export function SyncButton({
+  sync,
+  onClick,
+  compact,
+  small,
+}: {
+  sync: Sync;
+  onClick: () => void;
+  /** the round button in the phone header */
+  compact?: boolean;
+  /** the folded sidebar: just the status dot */
+  small?: boolean;
+}) {
   const l = sync.status === "off" && !sync.off ? { ...LOOK.off, label: "Starts with your first check" } : LOOK[sync.status];
   return compact ? (
     <button
@@ -58,12 +70,13 @@ export function SyncButton({ sync, onClick, compact }: { sync: Sync; onClick: ()
   ) : (
     <button
       onClick={onClick}
-      className="flex items-center gap-3 rounded-full px-4 py-2 text-left text-[15px] font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
+      title={small ? `Sync & backup: ${l.label}` : undefined}
+      className="flex min-h-11 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-left text-[15px] font-medium text-soft transition-colors hover:bg-panel hover:text-ink"
     >
-      <span className="grid size-[22px] place-items-center">
+      <span className="grid size-[22px] shrink-0 place-items-center">
         <Dot status={sync.status} />
       </span>
-      <span>
+      <span className={small ? "sr-only" : ""}>
         Sync &amp; backup
         <span className="block text-[12px] font-semibold">{l.label}</span>
       </span>

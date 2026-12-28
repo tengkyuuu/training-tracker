@@ -11,10 +11,11 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#f4f1ea",
     theme_color: "#f4f1ea",
+    // bump v when the icon changes, so installed apps fetch the new one
     icons: [
-      { src: "/icon/192", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icon/512", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icon/512", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icon/192?v=2", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon/512?v=2", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon/512?v=2", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
