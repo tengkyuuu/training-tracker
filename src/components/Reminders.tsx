@@ -181,7 +181,7 @@ export function Reminders({ sync }: { sync: Sync }) {
   }
 
   const rows: { label: string; hint: string; key: "morning" | "evening" }[] = [
-    { label: "Morning plan", hint: "Today's stop and tasks, plus any catch-up", key: "morning" },
+    { label: "Morning plan", hint: "What's next on this week's list, plus any catch-up", key: "morning" },
     { label: "Evening nudge", hint: "Only if today still has open tasks", key: "evening" },
   ];
 

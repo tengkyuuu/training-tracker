@@ -6,7 +6,6 @@ import { fmt, type Mock, type MockResult, type MockTask, type State } from "@/li
 import { EASE, burst, gsap, reducedMotion, useGSAP } from "@/lib/motion";
 import {
   FORMATS,
-  MOCK_DAYS,
   endsAt,
   mockScore,
   pickTasks,
@@ -501,30 +500,24 @@ function Review({ mock, timeUp, save, discard }: { mock: Mock; timeUp: boolean; 
 
 /* ---------- history (Problems tab) ---------- */
 
-export function MockCard({ state, today, openMock, active }: { state: State; today: string; openMock: () => void; active: Mock | null }) {
+export function MockCard({ state, openMock, active }: { state: State; openMock: () => void; active: Mock | null }) {
   const mocks = savedMocks(state);
-  const nextDay = MOCK_DAYS.find((d) => d >= today);
-  const planned = MOCK_DAYS.length;
   const first = mocks[0];
   const last = mocks[mocks.length - 1];
   const trend = mocks.length >= 2 ? mockScore(last) - mockScore(first) : null;
 
   return (
     <section>
-      <Heading aside={`${Math.min(mocks.length, planned)} of ${planned} before Codility`}>Timed mocks</Heading>
+      <Heading aside={mocks.length ? `${mocks.length} done` : "Optional"}>Timed mocks</Heading>
       <div className="sheet p-4 sm:p-5">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="font-bold leading-snug">
               {active
                 ? "A mock is in progress"
-                : nextDay === today
-                  ? "Today is a mock day"
-                  : nextDay
-                    ? `Next on the plan: ${short(nextDay)}`
-                    : mocks.length
-                      ? "Keep one going each week"
-                      : "Rehearse the assessment"}
+                : mocks.length
+                  ? "Keep one going each week"
+                  : "Rehearse the assessment"}
             </p>
             <p className="text-note text-soft">
               {trend !== null

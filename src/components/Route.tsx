@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ASSESSMENTS, DAYS, END, PHASES, SIGNAL, START } from "@/lib/plan";
+import { ASSESSMENTS, DAYS, END, PHASES, START } from "@/lib/plan";
 import { daysBetween, fmt, type State } from "@/lib/store";
-import { DUR, EASE, EASE_IO, burst, gsap, introSeen, markIntro, reducedMotion, useGSAP } from "@/lib/motion";
-import { isDone, partsOf } from "./ui";
+import { DUR, EASE, gsap, introSeen, markIntro, reducedMotion, useGSAP } from "@/lib/motion";
+import { blockDone, blockName, doneIn, itemDone } from "@/lib/insights";
 
 /* ---------- geometry: one bent line, sampled once so the stops sit exactly on it ---------- */
 
@@ -86,11 +86,8 @@ export default function Route({ today, state, goDay }: { today: string; state: S
   const touch = useRef(false);
   const [sel, setSel] = useState<{ i: number; left: number; top: number; pinned: boolean } | null>(null);
 
-  const todayDay = DAYS.find((d) => d.date === today);
-  const next = DAYS.find((d) => d.date > today);
-  const departed = !!todayDay && !!next && isDone(todayDay, state);
   const riding = today >= START && today <= END;
-  const tx = x(departed ? next!.date : today);
+  const tx = x(today);
   const ty = yAt(tx);
   const nextStation = ASSESSMENTS.find((a) => a.end >= today);
 
@@ -161,24 +158,8 @@ export default function Route({ today, state, goDay }: { today: string; state: S
     { scope: root },
   );
 
-  // today's stop is finished: the marker rides on to the next one
-  const prevDeparted = useRef(departed);
-  useGSAP(
-    () => {
-      if (prevDeparted.current === departed) return;
-      prevDeparted.current = departed;
-      if (reducedMotion() || !next) return;
-      const marker = root.current!.querySelector(".marker");
-      const [a, b] = departed ? [today, next.date] : [next.date, today];
-      ride(x(a), x(b), { duration: 0.8, ease: EASE_IO, onComplete: () => departed && burst(marker, ["var(--ink)", SIGNAL]) });
-    },
-    { dependencies: [departed], scope: root },
-  );
-
   const picked = sel && STOPS[sel.i];
-  const parts = picked ? partsOf(picked.day) : [];
-  const checks = picked ? (state.checks[picked.day.date] ?? {}) : {};
-  const doneParts = parts.filter((p) => checks[p]).length;
+  const block = picked && picked.day.block;
   const labelBelow = ty < (HI + LO) / 2;
 
   return (
@@ -213,7 +194,7 @@ export default function Route({ today, state, goDay }: { today: string; state: S
               const passed = today > a.end;
               const at = today >= a.start && !passed;
               const isNext = a === nextStation;
-              const sub = at ? "Exam window open" : passed ? "Passed" : `${fmt(a.start, { month: "short", day: "numeric" })}, ${inDays(daysBetween(today, a.start))}`;
+              const sub = at ? "Exam window open" : passed ? "Finished" : `${fmt(a.start, { month: "short", day: "numeric" })}, ${inDays(daysBetween(today, a.start))}`;
               return (
                 <g key={a.name} className="station">
                   <rect
@@ -245,11 +226,10 @@ export default function Route({ today, state, goDay }: { today: string; state: S
               );
             })}
 
-            {/* every day is a stop: solid when done, hollow when passed and unfinished */}
+            {/* every training day is a dot: solid once its week is done, hollow if the week ended unfinished */}
             {STOPS.map(({ day, x: cx, y }) => {
-              const done = isDone(day, state);
-              const past = day.date < today;
-              const missed = past && !done;
+              const done = blockDone(day.block, state);
+              const missed = day.block.end < today && !done;
               const inStation = ASSESSMENTS.find((a) => day.date >= a.start && day.date <= a.end);
               const onInk = inStation ? today > inStation.end : cx <= tx;
               const color = onInk ? "var(--paper)" : done ? "var(--ink)" : tone(50);
@@ -267,7 +247,7 @@ export default function Route({ today, state, goDay }: { today: string; state: S
               )}
               {riding && (
                 <text x={tx} y={labelBelow ? ty + 35 : ty - 25} textAnchor="middle" fontWeight="700" fill="var(--accent-ink)">
-                  {departed ? "Next" : "Today"}
+                  Today
                 </text>
               )}
             </g>
@@ -301,7 +281,7 @@ export default function Route({ today, state, goDay }: { today: string; state: S
             aria-valuemin={1}
             aria-valuemax={STOPS.length}
             aria-valuenow={(sel?.i ?? home) + 1}
-            aria-valuetext={`${fmt(STOPS[sel?.i ?? home].day.date, { weekday: "long", month: "long", day: "numeric" })}: ${STOPS[sel?.i ?? home].day.course}`}
+            aria-valuetext={`${fmt(STOPS[sel?.i ?? home].day.date, { weekday: "long", month: "long", day: "numeric" })}: ${blockName(STOPS[sel?.i ?? home].day.block)}`}
             className="absolute inset-0 cursor-pointer rounded-[18px]"
             onPointerDown={(e) => {
               touch.current = e.pointerType !== "mouse";
@@ -319,7 +299,7 @@ export default function Route({ today, state, goDay }: { today: string; state: S
         </div>
       </div>
 
-      {sel && picked && (
+      {sel && picked && block && (
         <button
           tabIndex={-1}
           onClick={() => goDay(picked.day.date)}
@@ -328,17 +308,17 @@ export default function Route({ today, state, goDay }: { today: string; state: S
         >
           <span className="flex justify-between gap-3 text-meta font-medium text-soft">
             <span>{fmt(picked.day.date, { weekday: "short", month: "short", day: "numeric" })}</span>
-            <span>{picked.day.assessment ? "Exam" : picked.day.phase}</span>
+            <span>{block.label}</span>
           </span>
-          <span className="mt-1 line-clamp-2 text-body font-bold leading-snug">{picked.day.course}</span>
+          <span className="mt-1 line-clamp-2 text-body font-bold leading-snug">{blockName(block)}</span>
           <span className="mt-3 flex gap-1" aria-hidden>
-            {parts.map((p) => (
-              <span key={p} className={`h-1 flex-1 rounded-full ${checks[p] ? "bg-ink" : "bg-rule"}`} />
+            {block.items.map((it) => (
+              <span key={it.id} className={`h-1 flex-1 rounded-full ${itemDone(it.id, state) ? "bg-ink" : "bg-rule"}`} />
             ))}
           </span>
           <span className="mt-2 flex justify-between gap-3 text-meta font-medium text-soft">
-            <span>{doneParts === parts.length ? "Done" : `${doneParts} of ${parts.length} done`}</span>
-            <span className="text-accent-ink">Open day</span>
+            <span>{blockDone(block, state) ? "Done" : `${doneIn(block, state)} of ${block.items.length} done`}</span>
+            <span className="text-accent-ink">Open list</span>
           </span>
         </button>
       )}

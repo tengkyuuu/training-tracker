@@ -46,6 +46,9 @@ export type Mock = {
 export type Profile = { name?: string; role?: string; team?: string; location?: string; about?: string; photo?: string };
 
 export type State = {
+  /** courses and assessments ticked off, by plan item id */
+  courses: Record<string, boolean>;
+  /** ticks from the earlier day-by-day plan. Still read (see itemDone), no longer written */
   checks: Record<string, Partial<Record<Part, boolean>>>;
   notes: Record<string, string>;
   goals: Record<string, GoalStatus>;
@@ -54,7 +57,7 @@ export type State = {
   profile: Profile;
 };
 
-export type Progress = Omit<State, "profile"> & { profile?: Profile };
+export type Progress = Omit<State, "profile" | "courses"> & Partial<Pick<State, "profile" | "courses">>;
 
 /** v1: the plain state (still written, so an older build can read it). v2: the sync doc. */
 const KEY = "training-tracker:v1";

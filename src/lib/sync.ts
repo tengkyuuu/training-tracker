@@ -3,7 +3,7 @@
  *
  * Progress is stored as a flat map of small entries, one per checkmark, note, milestone and
  * problem. Each entry carries a timestamp, and merging keeps the newer entry per key
- * (last-writer-wins per field). So ticking "practice" on the phone never undoes "course"
+ * (last-writer-wins per field). So ticking one course on the phone never undoes another
  * ticked on the laptop, and both devices converge to the same state in any order.
  * Deletions are kept as entries with no value (tombstones) so they sync too.
  */
@@ -13,12 +13,12 @@ import type { Mock, Part, Problem, Profile, State } from "./store";
 export type Entry = { t: number; v: string | null };
 export type Doc = Record<string, Entry>;
 
-export const EMPTY_STATE: State = { checks: {}, notes: {}, goals: {}, problems: [], mocks: {}, profile: {} };
+export const EMPTY_STATE: State = { courses: {}, checks: {}, notes: {}, goals: {}, problems: [], mocks: {}, profile: {} };
 
 /* ---------- keys ---------- */
 
 const DATE = String.raw`\d{4}-\d{2}-\d{2}`;
-export const KEY_RE = new RegExp(String.raw`^(c\|${DATE}\|(course|stretch|practice)|n\|${DATE}|g\|g\d{1,3}|[pm]\|[\w-]{1,64}|u\|(name|role|team|location|about|photo))$`);
+export const KEY_RE = new RegExp(String.raw`^(k\|[a-z0-9-]{1,40}|c\|${DATE}\|(course|stretch|practice)|n\|${DATE}|g\|g\d{1,3}|[pm]\|[\w-]{1,64}|u\|(name|role|team|location|about|photo))$`);
 export const MAX_VALUE = 20_000;
 export const MAX_ENTRIES = 5_000;
 
@@ -26,6 +26,7 @@ export const MAX_ENTRIES = 5_000;
 
 export function flatten(s: State): Record<string, string> {
   const out: Record<string, string> = {};
+  for (const [id, on] of Object.entries(s.courses ?? {})) out[`k|${id}`] = on ? "1" : "0";
   for (const [date, parts] of Object.entries(s.checks ?? {}))
     for (const [part, on] of Object.entries(parts ?? {})) if (on !== undefined) out[`c|${date}|${part}`] = on ? "1" : "0";
   for (const [date, note] of Object.entries(s.notes ?? {})) out[`n|${date}`] = JSON.stringify(note);
@@ -37,13 +38,14 @@ export function flatten(s: State): Record<string, string> {
 }
 
 export function unflatten(doc: Doc): State {
-  const s: State = { checks: {}, notes: {}, goals: {}, problems: [], mocks: {}, profile: {} };
+  const s: State = { courses: {}, checks: {}, notes: {}, goals: {}, problems: [], mocks: {}, profile: {} };
   const problems: { p: Problem; t: number }[] = [];
   for (const [key, e] of Object.entries(doc)) {
     if (e.v === null) continue;
     const [kind, a, b] = key.split("|");
     try {
-      if (kind === "c") s.checks[a] = { ...s.checks[a], [b as Part]: e.v === "1" };
+      if (kind === "k") s.courses[a] = e.v === "1";
+      else if (kind === "c") s.checks[a] = { ...s.checks[a], [b as Part]: e.v === "1" };
       else if (kind === "n") s.notes[a] = JSON.parse(e.v);
       else if (kind === "g") s.goals[a] = JSON.parse(e.v) as GoalStatus;
       else if (kind === "p") problems.push({ p: JSON.parse(e.v), t: e.t });

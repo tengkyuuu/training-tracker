@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DAYS, type Phase } from "@/lib/plan";
-import { todayKey, useStore, type Mock, type Part, type Problem } from "@/lib/store";
-import { activeMock, isMockText, taskMinutes, topicOf, type Pick } from "@/lib/mock";
+import type { Phase } from "@/lib/plan";
+import { todayKey, useStore, type Mock, type Problem } from "@/lib/store";
+import { itemDone } from "@/lib/insights";
+import { activeMock, taskMinutes, topicOf, type Pick } from "@/lib/mock";
 import { MockCard, MockRunner, MockSetup } from "./Mock";
 import { isIOS, isStandalone } from "@/lib/install";
 import { ConnectPrompt, InstallCard, InstallLink, InstallSheet } from "./Install";
@@ -156,11 +157,7 @@ export default function App() {
     setFolded(!folded);
   };
 
-  const toggle = (date: string, part: Part) =>
-    update((s) => ({
-      ...s,
-      checks: { ...s.checks, [date]: { ...s.checks[date], [part]: !s.checks[date]?.[part] } },
-    }));
+  const toggle = (id: string) => update((s) => ({ ...s, courses: { ...s.courses, [id]: !itemDone(id, s) } }));
   const setNote = (date: string, v: string) => update((s) => ({ ...s, notes: { ...s.notes, [date]: v } }));
   const setResult = (id: string, r: Problem["result"]) =>
     update((s) => ({ ...s, problems: s.problems.map((p) => (p.id === id ? { ...p, result: r } : p)) }));
@@ -190,7 +187,7 @@ export default function App() {
       delete mocks[id];
       return { ...s, mocks };
     });
-  /** Save a reviewed mock: each task joins the problem log, and the plan's mock task gets ticked. */
+  /** Save a reviewed mock: each task joins the problem log. */
   const saveMock = (m: Mock) =>
     update((s) => {
       const mins = taskMinutes(m);
@@ -204,12 +201,7 @@ export default function App() {
         result: t.result === "Solved" ? "Solved" : "Not yet",
         learned: [`Timed mock${t.score !== null ? `, ${t.score}%` : ""}`, t.learned.trim()].filter(Boolean).join(". "),
       }));
-      const day = DAYS.find((d) => d.date === m.date);
-      const checks = { ...s.checks };
-      if (day)
-        for (const part of ["course", "stretch", "practice"] as Part[])
-          if (isMockText(day[part])) checks[m.date] = { ...checks[m.date], [part]: true };
-      return { ...s, checks, problems: [...s.problems, ...problems], mocks: { ...s.mocks, [m.id]: { ...m, saved: true } } };
+      return { ...s, problems: [...s.problems, ...problems], mocks: { ...s.mocks, [m.id]: { ...m, saved: true } } };
     });
 
   // laptop shortcuts: 1 to 4 switch sections, [ folds the sidebar
@@ -327,7 +319,6 @@ export default function App() {
                 today={today}
                 toggle={toggle}
                 setNote={setNote}
-                goPlan={() => go("plan")}
                 goPhase={(ph) => {
                   go("plan");
                   setJump(ph);
@@ -338,7 +329,6 @@ export default function App() {
                 }}
                 goProblems={() => go("problems")}
                 markSolved={(id) => setResult(id, "Solved")}
-                startMock={openMock}
                 openReview={() => setReview(true)}
               />
             )}
@@ -363,7 +353,7 @@ export default function App() {
                     }}
                   />
                 }
-                mocks={<MockCard state={state} today={today} openMock={openMock} active={active} />}
+                mocks={<MockCard state={state} openMock={openMock} active={active} />}
               />
             )}
           </div>

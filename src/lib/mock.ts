@@ -3,7 +3,6 @@
  * Unseen Codility lesson tasks, a clock that can't be paused, then an honest review.
  * Pure functions; the screens live in components/Mock.tsx.
  */
-import { DAYS } from "./plan";
 import type { Mock, MockTask, State } from "./store";
 import { problemStats } from "./insights";
 
@@ -89,21 +88,10 @@ export const FORMATS = [
   { label: "3 tasks, 90 min", tasks: 3, minutes: 90 },
 ] as const;
 
-/** The plan's mock days (practice or stretch text mentions a timed mock). */
-export const MOCK_DAYS = DAYS.filter((d) => /timed mock/i.test(`${d.stretch ?? ""} ${d.practice ?? ""}`)).map((d) => d.date);
-export const isMockText = (s?: string) => !!s && /timed mock/i.test(s);
-
-/** The furthest lesson the plan has reached by today, or that you've already logged a task from. */
-export function reachedLesson(s: State, today: string) {
-  let n = 3;
-  for (const d of DAYS) {
-    if (d.date > today) break;
-    const m = /Lesson (\d+)/.exec(d.practice ?? "");
-    if (m) n = Math.max(n, Number(m[1]));
-  }
+/** The furthest lesson you've logged a task from. */
+export function reachedLesson(s: State) {
   const logged = new Set(s.problems.map((p) => p.name.trim().toLowerCase()));
-  for (const t of CATALOG) if (logged.has(t.name.toLowerCase())) n = Math.max(n, t.lesson);
-  return n;
+  return CATALOG.reduce((n, t) => (logged.has(t.name.toLowerCase()) ? Math.max(n, t.lesson) : n), 3);
 }
 
 export type Pick = CatalogTask & { seen: "new" | "retry" | "solved" };
@@ -113,7 +101,7 @@ export type Pick = CatalogTask & { seen: "new" | "retry" | "solved" };
  * one easier task first and harder ones after. A weak topic gets a slot when there's one to use.
  */
 export function pickTasks(s: State, today: string, count: number, avoid: string[] = [], rand = Math.random): Pick[] {
-  const reached = reachedLesson(s, today);
+  const reached = reachedLesson(s);
   const status = new Map<string, Pick["seen"]>();
   for (const p of s.problems) {
     const k = p.name.trim().toLowerCase();

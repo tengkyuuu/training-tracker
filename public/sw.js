@@ -1,7 +1,7 @@
 // Training Line service worker: makes the app open and work offline.
 // Progress lives in the page (localStorage) and syncs through /api, which is never cached here.
 // It also shows reminder notifications pushed by /api/push/tick.
-const CACHE = "training-line-v6";
+const CACHE = "training-line-v7";
 const SHELL = ["/", "/manifest.webmanifest", "/icon/192?v=2", "/icon/512?v=2", "/mark.png"];
 
 self.addEventListener("install", (event) => {

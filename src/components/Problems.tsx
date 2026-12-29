@@ -4,13 +4,12 @@ import { useRef, useState } from "react";
 import { daysBetween, fmt, type Platform, type Problem, type Result, type State } from "@/lib/store";
 import { burst } from "@/lib/motion";
 import { INK, MID, SIGNAL } from "@/lib/plan";
+import { ASSIGNMENT, assignmentProgress } from "@/lib/assignment";
 import { findLogged, problemStats } from "@/lib/insights";
-import { Count, Heading, Icon, Pill, Rings, Segmented, icons } from "./ui";
+import { Count, Heading, Icon, Rings, Segmented, icons } from "./ui";
 
 const PLATFORMS = ["Codility", "LeetCode", "CodingBat"] as const;
 const RESULTS = ["Solved", "With help", "Not yet"] as const;
-const TARGET = 40;
-const TARGET_BY = "2027-01-15";
 
 const LOOK: Record<Result, string> = {
   Solved: INK,
@@ -54,7 +53,8 @@ export default function Problems({
   const solved = st.solved;
   const redo = state.problems.filter((p) => p.result !== "Solved" && daysBetween(p.date, today) >= 3);
   const dupe = findLogged(state, name);
-  const by = fmt(TARGET_BY, { month: "short", day: "numeric" });
+  const hw = assignmentProgress(state, today);
+  const by = fmt(ASSIGNMENT.by, { month: "short", day: "numeric" });
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -69,8 +69,7 @@ export default function Problems({
       result,
       learned: learned.trim(),
     });
-    const hitTarget = result === "Solved" && solved + 1 === TARGET;
-    burst(submitRef.current, result === "Solved" ? [INK, SIGNAL, MID] : [MID, "var(--faint)"], hitTarget ? "big" : "small");
+    burst(submitRef.current, result === "Solved" ? [INK, SIGNAL, MID] : [MID, "var(--faint)"]);
     setSaved(name.trim());
     setName("");
     setMinutes("");
@@ -84,37 +83,26 @@ export default function Problems({
     <div className="space-y-9">
       <header className="flex items-center gap-4 px-1 sm:gap-7">
         <div className="relative grid shrink-0 place-items-center max-sm:[&_svg]:size-[92px]">
-          <Rings id="rings-problems" size={116} stroke={16} rings={[{ label: "Solved", value: solved / TARGET, color: INK }]} />
+          <Rings id="rings-problems" size={116} stroke={16} rings={[{ label: "CodingBat", value: hw.done / hw.total, color: INK }]} />
           <span className="absolute text-center leading-none">
-            <Count id="problems-solved" value={solved} className="block text-[26px] font-bold sm:text-[30px] tracking-[-0.03em]" />
-            <span className="text-tiny font-semibold text-soft">of {TARGET}</span>
+            <Count id="problems-solved" value={hw.done} className="block text-[26px] font-bold sm:text-[30px] tracking-[-0.03em]" />
+            <span className="text-tiny font-semibold text-soft">of {hw.total}</span>
           </span>
         </div>
         <div className="min-w-0">
           <h1 className="text-page font-bold leading-[1.05] tracking-[-0.03em]">Problems</h1>
           <p className="mt-1.5 text-body font-semibold leading-snug text-soft">
-            {st.left === 0
-              ? `Target hit. Keep one or two a day to stay sharp.`
-              : st.daysLeft > 0
-                ? <>
-                    <span className="text-ink">{st.needed.toFixed(1)} a day</span> gets you to {TARGET} by {by}. Your last 7 days:{" "}
-                    <span className="text-ink">{st.last7.toFixed(1)} a day</span>.
-                  </>
-                : `${st.left} short of ${TARGET}. Keep going.`}
+            {!hw.left ? (
+              "CodingBat assignment done."
+            ) : hw.daysLeft < 0 ? (
+              `CodingBat was due ${by}, ${hw.left} left.`
+            ) : (
+              <>
+                CodingBat: <span className="text-ink">{hw.perDay} a day</span> finishes it by {by}.
+              </>
+            )}{" "}
+            <span className="text-ink">{solved}</span> {solved === 1 ? "problem" : "problems"} solved in all.
           </p>
-          {st.left > 0 && st.daysLeft > 0 && (
-            <div className="mt-3">
-              {st.onPace ? (
-                <Pill tone="ok" icon={<Icon size={14}>{icons.pace}</Icon>}>
-                  On pace{st.eta ? `, about ${fmt(st.eta, { month: "short", day: "numeric" })}` : ""}
-                </Pill>
-              ) : (
-                <Pill tone={st.solved === 0 ? "neutral" : "warn"} icon={<Icon size={14}>{icons.pace}</Icon>}>
-                  {st.eta ? `At this pace: ${fmt(st.eta, { month: "short", day: "numeric" })}` : "Log your first solve to see a forecast"}
-                </Pill>
-              )}
-            </div>
-          )}
         </div>
       </header>
 

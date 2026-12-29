@@ -2,74 +2,74 @@
  * The "smart" layer: everything the app reasons about from the plan and your progress.
  * Pure functions, no React, so every screen reads the same answers.
  */
-import { ASSESSMENTS, DAYS, GOALS, START, type Day, type Phase } from "./plan";
+import { ASSESSMENTS, BLOCKS, DAYS, DAYS_OFF, GOALS, type Block, type Day, type Item, type Phase } from "./plan";
 import { ASSIGNMENT, assignmentProgress } from "./assignment";
 import { daysBetween } from "./dates";
 import type { Part, Problem, State } from "./store";
 
-export const PARTS: { key: Part; label: string }[] = [
-  { key: "course", label: "Course" },
-  { key: "stretch", label: "Stretch goal" },
-  { key: "practice", label: "Practice" },
-];
+/* ---------- what's done ---------- */
 
-export const PROBLEM_TARGET = 40;
-export const PROBLEM_TARGET_BY = "2027-01-15";
+/**
+ * Ticks from the earlier day-by-day plan that stand for one of Accenture's courses, so nothing you
+ * finished is lost. An explicit tick or untick of the course always wins.
+ */
+const EARLIER: Record<string, [date: string, part: Part]> = {
+  "w1-git": ["2026-12-19", "course"],
+  "w1-env": ["2026-12-19", "course"],
+  "w1-java11": ["2026-12-19", "course"],
+  "w1-oop": ["2026-12-21", "course"],
+  "w1-classes": ["2026-12-21", "course"],
+  "w1-collections": ["2026-12-22", "course"],
+  "w1-lists": ["2026-12-22", "course"],
+  "w1-sets": ["2026-12-22", "course"],
+  "w1-maps": ["2026-12-22", "course"],
+  "w1-checkin": ["2026-12-23", "course"],
+  "w2-exceptions": ["2026-12-26", "stretch"],
+  "w2-generics": ["2026-12-28", "stretch"],
+  "w2-jdbc": ["2026-12-29", "stretch"],
+};
 
-export function partsOf(d: Day): Part[] {
-  return PARTS.filter((p) => !!d[p.key]).map((p) => p.key);
+export function itemDone(id: string, s: State): boolean {
+  const saved = s.courses?.[id];
+  if (saved !== undefined) return saved;
+  const was = EARLIER[id];
+  return !!was && !!s.checks?.[was[0]]?.[was[1]];
 }
 
-export function openParts(d: Day, s: State): Part[] {
-  const c = s.checks[d.date] ?? {};
-  return partsOf(d).filter((p) => !c[p]);
-}
+export const openItems = (b: Block, s: State): Item[] => b.items.filter((i) => !itemDone(i.id, s));
+export const blockDone = (b: Block, s: State) => openItems(b, s).length === 0;
+export const doneIn = (b: Block, s: State) => b.items.length - openItems(b, s).length;
 
-export function isDone(d: Day, s: State) {
-  return openParts(d, s).length === 0;
-}
+export const ITEM_TOTAL = BLOCKS.reduce((a, b) => a + b.items.length, 0);
+export const itemsDone = (s: State) => BLOCKS.reduce((a, b) => a + doneIn(b, s), 0);
 
-export const partLabel = (p: Part) => PARTS.find((x) => x.key === p)!.label;
+/** The block running on this date. Weekends inside a longer block count; days off between blocks don't. */
+export const blockOn = (date: string) => BLOCKS.find((b) => b.start <= date && date <= b.end);
+/** The block a date belongs to, or the one coming up. */
+export const blockNear = (date: string) => BLOCKS.find((b) => b.end >= date) ?? BLOCKS[BLOCKS.length - 1];
+export const nextBlock = (today: string) => BLOCKS.find((b) => b.start > today);
+/** Blocks that ended with something still open. */
+export const overdueBlocks = (s: State, today: string) => BLOCKS.filter((b) => b.end < today && !blockDone(b, s));
+
+export const blockName = (b: Block) => (b.title.startsWith("Week") ? `${b.title}, ${b.phase}` : b.title);
 
 /* ---------- pace ---------- */
 
-export type Pace = { done: number; expected: number; diff: number; label: string; tone: "ok" | "warn" | "bad" };
+export type Pace = { behind: number; ahead: number; label: string; tone: "ok" | "warn" | "bad" };
 
-/**
- * Behind = past stops still open. Ahead = future stops already done.
- * Finishing today doesn't paper over a missed day: you're on track only with nothing left behind.
- */
+/** Behind = still open from a week that has ended. Ahead = already done from a week that hasn't started. */
 export function pace(s: State, today: string): Pace {
-  const done = DAYS.filter((d) => isDone(d, s)).length;
-  const expected = DAYS.filter((d) => d.date < today).length;
-  const behind = DAYS.filter((d) => d.date < today && !isDone(d, s)).length;
-  const ahead = DAYS.filter((d) => d.date > today && isDone(d, s)).length;
-  const diff = ahead - behind;
-  if (behind > 0) return { done, expected, diff, label: `${behind} ${behind === 1 ? "stop" : "stops"} behind`, tone: behind > 2 ? "bad" : "warn" };
-  if (ahead > 0) return { done, expected, diff, label: `${ahead} ${ahead === 1 ? "stop" : "stops"} ahead`, tone: "ok" };
-  return { done, expected, diff, label: "On track", tone: "ok" };
-}
-
-/** Consecutive completed plan days, counting back from the latest one. Today only counts once it's done. */
-export function streak(s: State, today: string) {
-  const past = DAYS.filter((d) => d.date <= today).reverse();
-  let n = 0;
-  for (const d of past) {
-    if (isDone(d, s)) n++;
-    else if (d.date === today) continue;
-    else break;
-  }
-  return n;
-}
-
-export function missedDays(s: State, today: string) {
-  return DAYS.filter((d) => d.date < today && !isDone(d, s));
+  const behind = overdueBlocks(s, today).reduce((a, b) => a + openItems(b, s).length, 0);
+  const ahead = BLOCKS.filter((b) => b.start > today).reduce((a, b) => a + doneIn(b, s), 0);
+  if (behind) return { behind, ahead, label: `${behind} to catch up`, tone: behind > 2 ? "bad" : "warn" };
+  if (ahead) return { behind, ahead, label: `${ahead} ahead`, tone: "ok" };
+  return { behind, ahead, label: "On track", tone: "ok" };
 }
 
 /* ---------- next action ---------- */
 
 export type NextAction =
-  | { kind: "today" | "catchup" | "ahead"; day: Day; part: Part; remaining: number }
+  | { kind: "now" | "catchup" | "ahead"; block: Block; item: Item; remaining: number }
   | { kind: "retry"; problem: Problem }
   | { kind: "clear" };
 
@@ -77,38 +77,26 @@ export function retryList(s: State, today: string) {
   return s.problems.filter((p) => p.result !== "Solved" && daysBetween(p.date, today) >= 3);
 }
 
-/** The one thing to do next: today's open task, then the oldest missed stop, then a retry, then get ahead. */
+/** The one thing to do next: this week's list, then anything left from past weeks, then a retry, then get ahead. */
 export function nextAction(s: State, today: string): NextAction {
-  const day = DAYS.find((d) => d.date === today);
-  if (day) {
-    const open = openParts(day, s);
-    if (open.length) return { kind: "today", day, part: open[0], remaining: open.length };
-  }
-  const missed = missedDays(s, today)[0];
-  if (missed) {
-    const open = openParts(missed, s);
-    return { kind: "catchup", day: missed, part: open[0], remaining: open.length };
-  }
+  const from = (kind: "now" | "catchup" | "ahead", block: Block | undefined): NextAction | null => {
+    const open = block ? openItems(block, s) : [];
+    return block && open.length ? { kind, block, item: open[0], remaining: open.length } : null;
+  };
   const retry = retryList(s, today)[0];
-  if (retry) return { kind: "retry", problem: retry };
-  const ahead = DAYS.find((d) => d.date > today && !isDone(d, s));
-  if (ahead) {
-    const open = openParts(ahead, s);
-    return { kind: "ahead", day: ahead, part: open[0], remaining: open.length };
-  }
-  return { kind: "clear" };
+  return (
+    from("now", blockOn(today)) ??
+    from("catchup", overdueBlocks(s, today)[0]) ??
+    (retry ? { kind: "retry", problem: retry } : null) ??
+    from("ahead", BLOCKS.find((b) => b.start > today && !b.assessment && !blockDone(b, s))) ?? { kind: "clear" }
+  );
 }
 
 /* ---------- problems ---------- */
 
 export function problemPace(s: State, today: string) {
-  const solved = s.problems.filter((p) => p.result === "Solved").length;
-  const left = Math.max(0, PROBLEM_TARGET - solved);
-  const daysLeft = daysBetween(today, PROBLEM_TARGET_BY);
-  const needed = daysLeft > 0 ? left / daysLeft : left;
-  const last7 = s.problems.filter((p) => p.result === "Solved" && daysBetween(p.date, today) < 7).length / 7;
-  const onPace = left === 0 || last7 >= needed;
-  return { solved, left, daysLeft, needed, last7, onPace };
+  const solved = s.problems.filter((p) => p.result === "Solved");
+  return { solved: solved.length, last7: solved.filter((p) => daysBetween(p.date, today) < 7).length / 7 };
 }
 
 /* ---------- readiness ---------- */
@@ -120,25 +108,20 @@ export type Readiness = {
   parts: { label: string; done: number; total: number }[];
 };
 
-/** How prepared you are for the next assessment: stops before it, problems (Codility), and milestones due by it. */
+/** How prepared you are for the next assessment: the courses before it, plus the CodingBat set for Codility. */
 export function readiness(s: State, today: string): Readiness | null {
   const station = ASSESSMENTS.find((a) => a.end >= today);
   if (!station) return null;
   const prev = [...ASSESSMENTS].reverse().find((a) => a.end < station.start);
-  const from = prev ? prev.end : START;
+  const from = prev ? prev.end : "";
 
-  const stops = DAYS.filter((d) => d.date > from && d.date < station.start && !d.assessment);
-  const goals = GOALS.filter((g) => g.by <= station.end && g.by > from);
+  const before = BLOCKS.filter((b) => b.start > from && b.end < station.start);
   const parts = [
-    { label: "Stops before it", done: stops.filter((d) => isDone(d, s)).length, total: stops.length },
-    { label: "Milestones due", done: goals.filter((g) => s.goals[g.id] === "Done").length, total: goals.length },
+    { label: "Courses before it", done: before.reduce((a, b) => a + doneIn(b, s), 0), total: before.reduce((a, b) => a + b.items.length, 0) },
   ];
   if (station.name === "Codility") {
-    const solved = s.problems.filter((p) => p.result === "Solved").length;
-    parts.splice(1, 0, { label: "Problems solved", done: Math.min(solved, PROBLEM_TARGET), total: PROBLEM_TARGET });
-    const planned = DAYS.filter((d) => d.date < station.start && /timed mock/i.test(`${d.stretch ?? ""} ${d.practice ?? ""}`)).length;
-    const mocks = Object.values(s.mocks ?? {}).filter((m) => m.saved && m.date < station.start).length;
-    if (planned) parts.splice(2, 0, { label: "Timed mocks", done: Math.min(mocks, planned), total: planned });
+    const a = assignmentProgress(s, today);
+    parts.push({ label: "CodingBat assignment", done: a.done, total: a.total });
   }
   const scored = parts.filter((p) => p.total > 0);
   const score = scored.length ? scored.reduce((a, p) => a + p.done / p.total, 0) / scored.length : 0;
@@ -147,9 +130,9 @@ export function readiness(s: State, today: string): Readiness | null {
 
 /* ---------- week ---------- */
 
-export type WeekCell = { date: string; day?: Day; state: "done" | "partial" | "missed" | "today" | "upcoming" | "rest" };
+export type WeekCell = { date: string; day?: Day; off?: string; state: "done" | "passed" | "missed" | "today" | "upcoming" | "rest" };
 
-/** Monday to Sunday around today, each day with its plan stop and state. */
+/** Monday to Sunday around today, each training day with the state of its block. */
 export function week(s: State, today: string): WeekCell[] {
   const t = new Date(today + "T00:00:00");
   const monday = new Date(t);
@@ -159,11 +142,16 @@ export function week(s: State, today: string): WeekCell[] {
     d.setDate(monday.getDate() + i);
     const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const day = DAYS.find((x) => x.date === date);
-    if (!day) return { date, state: "rest" };
-    const open = openParts(day, s).length;
-    const total = partsOf(day).length;
-    const state: WeekCell["state"] =
-      open === 0 ? "done" : date === today ? "today" : date < today ? (open < total ? "partial" : "missed") : open < total ? "partial" : "upcoming";
+    if (!day) return { date, off: DAYS_OFF[date], state: "rest" };
+    const state: WeekCell["state"] = blockDone(day.block, s)
+      ? "done"
+      : date === today
+        ? "today"
+        : day.block.end < today
+          ? "missed"
+          : date < today
+            ? "passed"
+            : "upcoming";
     return { date, day, state };
   });
 }
@@ -179,48 +167,31 @@ export type GoalInsight = {
   flag: "overdue" | "risk" | "ready" | "started" | null;
 };
 
-type GoalLink = { phase?: Phase; part?: Part; problems?: true; assignment?: true; unit: string };
-
-/** What on the line counts toward each milestone. */
-const GOAL_LINKS: Record<string, GoalLink> = {
-  g14: { assignment: true, unit: "problems" },
-  g1: { phase: "Java Core", part: "course", unit: "courses" },
-  g2: { problems: true, unit: "solved" },
-  g3: { phase: "Java Core", unit: "Java Core stops" },
-  g4: { phase: "Codility", unit: "Codility stops" },
-  g5: { phase: "Spring", unit: "Spring stops" },
-  g6: { phase: "Microservices", unit: "Microservices stops" },
-  g7: { phase: "Microservices", unit: "Microservices stops" },
-  g8: { phase: "FED Core", unit: "FED stops" },
-  g9: { phase: "React", unit: "React stops" },
-  g10: { phase: "React", unit: "React stops" },
-  g11: { phase: "React", unit: "React stops" },
-  g12: { phase: "AI + Comms", unit: "AI + Comms stops" },
+/** The phases whose courses and exam count toward each milestone. */
+const GOAL_PHASES: Record<string, Phase[]> = {
+  g4: ["Java Core", "Codility"],
+  g7: ["Microservices"],
+  g8: ["FED Core"],
+  g11: ["React"],
+  g12: ["AI + Comms"],
 };
 
 export function goalInsight(g: (typeof GOALS)[number], s: State, today: string): GoalInsight {
   const status = s.goals[g.id] ?? "Not started";
   const daysLeft = daysBetween(today, g.by);
-  const link = GOAL_LINKS[g.id];
   let evidence: GoalInsight["evidence"] = null;
   let expected = 0;
 
-  if (link?.assignment) {
+  if (g.id === ASSIGNMENT.goal) {
     const a = assignmentProgress(s, today);
-    evidence = { done: a.done, total: a.total, unit: link.unit };
+    evidence = { done: a.done, total: a.total, unit: "problems" };
     expected = Math.min(1, Math.max(0, daysBetween(ASSIGNMENT.from, today) / daysBetween(ASSIGNMENT.from, g.by)));
-  } else if (link?.problems) {
-    const solved = s.problems.filter((p) => p.result === "Solved").length;
-    evidence = { done: Math.min(solved, PROBLEM_TARGET), total: PROBLEM_TARGET, unit: link.unit };
-    const span = daysBetween(START, g.by);
-    expected = Math.min(1, Math.max(0, daysBetween(START, today) / span));
-  } else if (link?.phase) {
-    const days = DAYS.filter((d) => d.phase === link.phase && d.date <= g.by && (!link.part || d[link.part]));
-    if (days.length) {
-      const done = days.filter((d) => (link.part ? !!s.checks[d.date]?.[link.part] : isDone(d, s))).length;
-      evidence = { done, total: days.length, unit: link.unit };
-      expected = days.filter((d) => d.date < today).length / days.length;
-    }
+  } else if (GOAL_PHASES[g.id]) {
+    const blocks = BLOCKS.filter((b) => GOAL_PHASES[g.id].includes(b.phase));
+    const count = (list: Block[]) => list.reduce((a, b) => a + b.items.length, 0);
+    evidence = { done: blocks.reduce((a, b) => a + doneIn(b, s), 0), total: count(blocks), unit: g.id === "g7" ? "parts" : "courses and exam" };
+    if (g.id === "g12") evidence.unit = "courses";
+    expected = count(blocks.filter((b) => b.end < today)) / evidence.total;
   }
 
   const ratio = evidence ? evidence.done / evidence.total : 0;
@@ -249,14 +220,6 @@ export function problemStats(s: State, today: string) {
     return { date, solved: logged.filter((p) => p.result === "Solved").length, other: logged.filter((p) => p.result !== "Solved").length };
   });
 
-  // when you'll reach the target at your 7-day rate
-  let eta: string | null = null;
-  if (pp.left > 0 && pp.last7 > 0) {
-    const d = new Date(today + "T00:00:00");
-    d.setDate(d.getDate() + Math.ceil(pp.left / pp.last7));
-    eta = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  }
-
   const rate = all.length ? all.filter((p) => p.result === "Solved").length / all.length : 0;
 
   const byTopic = new Map<string, { topic: string; total: number; solved: number }>();
@@ -282,7 +245,7 @@ export function problemStats(s: State, today: string) {
   const timed = all.filter((p) => p.minutes);
   const avg = timed.length ? Math.round(timed.reduce((a, p) => a + (p.minutes ?? 0), 0) / timed.length) : null;
 
-  return { ...pp, days, eta, rate, weak, topics: topics.length, platforms, avg, total: all.length };
+  return { ...pp, days, rate, weak, topics: topics.length, platforms, avg, total: all.length };
 }
 
 /** A problem with this name that's already in your log, newest first. */

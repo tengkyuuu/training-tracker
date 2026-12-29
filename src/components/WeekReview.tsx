@@ -86,11 +86,10 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
   }
 
   const range = `${fmt(r.from, { month: "short", day: "numeric" })} – ${fmt(r.to, r.from.slice(5, 7) === r.to.slice(5, 7) ? { day: "numeric" } : { month: "short", day: "numeric" })}`;
-  const started = r.stops.planned > 0 || r.problems.logged > 0;
+  const started = today >= START;
 
   const tiles = [
-    { label: "Stops", value: r.stops.done, of: r.stops.planned },
-    { label: "Tasks", value: r.tasks.done, of: r.tasks.total },
+    { label: "Courses", value: r.courses.planned ? r.courses.done : null, of: r.courses.planned },
     { label: "Solved", value: r.problems.solved, of: r.problems.logged || null },
     { label: "Best mock", value: r.mocks.best, suffix: "%" },
   ];
@@ -153,11 +152,11 @@ export function WeekReview({ state, today, sync, close, openSync }: { state: Sta
           <div className="rv-week">
             {!started ? (
               <p className="mt-5 rounded-[18px] pressed p-4 text-body leading-snug text-soft">
-                Nothing on the line this week yet. Your first stop is {fmt(START, { weekday: "long", month: "long", day: "numeric" })}.
+                Training starts {fmt(START, { weekday: "long", month: "long", day: "numeric" })}.
               </p>
             ) : (
               <>
-                <dl className="mt-5 grid grid-cols-4 gap-2">
+                <dl className="mt-5 grid grid-cols-3 gap-2">
                   {tiles.map((t) => (
                     <div key={t.label} className="rounded-[18px] pressed px-2 py-3 text-center">
                       <dd className="text-title font-bold leading-none tracking-[-0.02em] tabular-nums">

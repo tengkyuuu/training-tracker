@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DAYS, INK, LIGHT, PHASES, tint, type Phase } from "@/lib/plan";
-import { fmt, type Part, type State } from "@/lib/store";
+import { BLOCKS, DAYS_OFF, INK, LIGHT, PHASES, tint, type Phase } from "@/lib/plan";
+import { fmt, type State } from "@/lib/store";
 import { EASE, gsap, reducedMotion } from "@/lib/motion";
-import { DayDetail } from "./Today";
-import { Bar, Count, isDone } from "./ui";
+import { ITEM_TOTAL, blockDone, blockNear, blockOn, doneIn, itemsDone } from "@/lib/insights";
+import { BlockDetail, span } from "./Today";
+import { Bar, Count } from "./ui";
 
 const anchor = (name: string) => `line-${name.replace(/\W+/g, "").toLowerCase()}`;
 
@@ -19,28 +20,29 @@ export default function Plan({
 }: {
   state: State;
   today: string;
-  toggle: (date: string, part: Part) => void;
+  toggle: (id: string) => void;
   setNote: (date: string, v: string) => void;
   jump?: Phase | null;
   openDay?: string | null;
 }) {
-  const focus = DAYS.find((d) => d.date >= today)?.date ?? DAYS[DAYS.length - 1].date;
-  const [open, setOpen] = useState<string | null>(openDay ?? null);
+  const focus = blockNear(today).id;
+  const target = openDay ? blockNear(openDay).id : null;
+  const [open, setOpen] = useState<string | null>(target ?? blockOn(today)?.id ?? null);
   const focusRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     const t = setTimeout(() => {
-      if (openDay) document.getElementById(`day-${openDay}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+      if (target) document.getElementById(`block-${target}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
       else if (jump) document.getElementById(anchor(jump))?.scrollIntoView({ block: "start", behavior: "smooth" });
       else focusRef.current?.scrollIntoView({ block: "center" });
     }, 80);
     return () => clearTimeout(t);
-  }, [jump, openDay]);
+  }, [jump, target]);
 
-  const done = DAYS.filter((d) => isDone(d, state)).length;
+  const done = itemsDone(state);
   const phaseStats = PHASES.map((p) => {
-    const days = DAYS.filter((d) => d.phase === p.name);
-    return { ...p, days, n: days.filter((d) => isDone(d, state)).length };
+    const blocks = BLOCKS.filter((b) => b.phase === p.name);
+    return { ...p, blocks, n: blocks.reduce((a, b) => a + doneIn(b, state), 0), total: blocks.reduce((a, b) => a + b.items.length, 0) };
   });
 
   return (
@@ -48,10 +50,10 @@ export default function Plan({
       <header className="px-1">
         <h1 className="text-page font-bold leading-[1.05] tracking-[-0.03em]">The line</h1>
         <p className="mt-1.5 text-body font-semibold text-soft">
-          <Count id="plan-done" value={done} className="text-ink" /> of {DAYS.length} stops done, Dec 17 to Mar 22
+          <Count id="plan-done" value={done} className="text-ink" /> of {ITEM_TOTAL} done on Accenture&apos;s calendar, Dec 17 to Mar 22
         </p>
         <div className="mt-4">
-          <Bar parts={phaseStats.map((p) => ({ color: INK, share: p.days.length, filled: p.n / p.days.length, label: p.name }))} />
+          <Bar parts={phaseStats.map((p) => ({ color: INK, share: p.total, filled: p.n / p.total, label: p.name }))} />
         </div>
         <ul className="mt-5 flex flex-wrap gap-2">
           {phaseStats.map((p) => (
@@ -62,7 +64,7 @@ export default function Plan({
               >
                 {p.name}
                 <span className="font-semibold text-soft">
-                  {p.n}/{p.days.length}
+                  {p.n}/{p.total}
                 </span>
               </a>
             </li>
@@ -77,27 +79,27 @@ export default function Plan({
               {p.name}
             </h2>
             <span className="text-note font-semibold text-soft">
-              {p.n} of {p.days.length} done
+              {p.n} of {p.total} done
             </span>
           </div>
 
           <ol className="mt-1">
-            {p.days.map((d, i) => {
-              const dDone = isDone(d, state);
-              const isToday = d.date === today;
-              const missed = d.date < today && !dDone;
-              const expanded = open === d.date;
-              const last = pi === PHASES.length - 1 && i === p.days.length - 1;
-              const size = d.assessment ? 22 : 16;
+            {p.blocks.map((b, i) => {
+              const dDone = blockDone(b, state);
+              const isToday = blockOn(today) === b;
+              const missed = b.end < today && !dDone;
+              const expanded = open === b.id;
+              const last = pi === PHASES.length - 1 && i === p.blocks.length - 1;
+              const size = b.assessment ? 22 : 16;
               return (
-                <li key={d.date} id={`day-${d.date}`} ref={d.date === focus ? focusRef : undefined} className="relative grid scroll-mt-16 grid-cols-[36px_1fr]">
+                <li key={b.id} id={`block-${b.id}`} ref={b.id === focus ? focusRef : undefined} className="relative grid scroll-mt-16 grid-cols-[36px_1fr]">
                   <span
                     aria-hidden
                     className="absolute left-[16px] w-[5px]"
                     style={{
                       top: i === 0 && pi === 0 ? 22 : 0,
                       bottom: last ? "calc(100% - 22px)" : 0,
-                      background: d.date < today ? INK : tint(INK, 30),
+                      background: b.end < today ? INK : tint(INK, 30),
                     }}
                   />
                   <span
@@ -107,13 +109,13 @@ export default function Plan({
                       width: size,
                       height: size,
                       background: dDone ? INK : "var(--paper)",
-                      border: `${d.assessment ? 5 : 4}px solid ${dDone || d.date <= today ? INK : LIGHT}`,
+                      border: `${b.assessment ? 5 : 4}px solid ${dDone || b.start <= today ? INK : LIGHT}`,
                       boxShadow: isToday ? "0 0 0 3px var(--paper), 0 0 0 6px var(--signal)" : undefined,
                     }}
                   />
                   <div className="min-w-0 pb-1.5 pl-2">
                     <button
-                      onClick={() => setOpen(expanded ? null : d.date)}
+                      onClick={() => setOpen(expanded ? null : b.id)}
                       aria-expanded={expanded}
                       className={`flex w-full items-start gap-3 rounded-[16px] px-3.5 py-3 text-left transition-[background-color,box-shadow] duration-200 ${
                         isToday || expanded ? "bg-panel shadow-[var(--shadow)]" : "hover:bg-panel/70"
@@ -122,9 +124,9 @@ export default function Plan({
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-x-2 text-note">
                           <span className={isToday ? "font-bold" : "font-semibold text-soft"}>
-                            {isToday ? "Today" : fmt(d.date, { weekday: "short", month: "short", day: "numeric" })}
+                            {isToday ? `Now, ${span(b)}` : span(b)}
                           </span>
-                          {d.assessment && (
+                          {b.assessment && (
                             <span className="rounded-full px-2 text-tiny font-semibold" style={{ color: INK, background: tint(INK, 14) }}>
                               Assessment
                             </span>
@@ -136,8 +138,11 @@ export default function Plan({
                             dDone ? "text-soft line-through decoration-1" : "font-bold"
                           }`}
                         >
-                          {d.course}
+                          {b.title}
                         </span>
+                      </span>
+                      <span className="mt-0.5 shrink-0 text-note font-semibold text-soft">
+                        <span className="text-ink">{doneIn(b, state)}</span>/{b.items.length}
                       </span>
                       <svg
                         viewBox="0 0 24 24"
@@ -155,8 +160,13 @@ export default function Plan({
                     </button>
                     {expanded && (
                       <Expand>
-                        <DayDetail state={state} day={d} toggle={toggle} setNote={setNote} />
+                        <BlockDetail state={state} block={b} toggle={toggle} setNote={setNote} />
                       </Expand>
+                    )}
+                    {b.id === "w1" && (
+                      <p className={`px-3.5 py-3 text-note text-soft ${DAYS_OFF[today] && today < "2027-01-04" ? "font-semibold text-ink" : ""}`}>
+                        {fmt("2026-12-24", { month: "short", day: "numeric" })} to {fmt("2027-01-01", { month: "short", day: "numeric" })}: holidays and vacation
+                      </p>
                     )}
                   </div>
                 </li>

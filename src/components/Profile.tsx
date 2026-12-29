@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DAYS } from "@/lib/plan";
+import { assignmentProgress } from "@/lib/assignment";
 import type { Profile, State } from "@/lib/store";
-import { streak } from "@/lib/insights";
+import { itemsDone } from "@/lib/insights";
 import { EASE, gsap, reducedMotion, useGSAP } from "@/lib/motion";
 import { THEMES, setTheme, useTheme } from "@/lib/theme";
-import { Segmented, isDone } from "./ui";
+import { Segmented } from "./ui";
 
 /* ---------- photo ---------- */
 
@@ -169,8 +169,8 @@ export function ProfileSheet({
   }
 
   const stats = [
-    { label: "Stops done", value: DAYS.filter((d) => isDone(d, state)).length },
-    { label: "Day streak", value: streak(state, today) },
+    { label: "Courses done", value: itemsDone(state) },
+    { label: "CodingBat", value: assignmentProgress(state, today).done },
     { label: "Solved", value: state.problems.filter((x) => x.result === "Solved").length },
   ];
 

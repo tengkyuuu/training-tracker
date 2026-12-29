@@ -40,7 +40,7 @@ export function AssignmentCard({ state, today, toggle }: { state: State; today: 
       <div className="sheet px-5 py-5">
         <Bar value={a.done / a.total} />
         <p className={`mt-2.5 text-note font-semibold ${a.left && a.daysLeft < 0 ? "text-danger" : "text-soft"}`}>
-          {status(a)}. Ticking one logs it as solved, so it counts toward your 40 too.
+          {status(a)}. Ticking one also logs it as solved.
         </p>
         <div className="mt-3 divide-y divide-rule">
           {a.sets.map((s) => (

@@ -155,7 +155,7 @@ The whole program is one transit line drawn across the top of the Today view. It
 
 The visual world is the user's own system, **Anda Soft / System** (source: `Projects/Anda/DESIGN.md` and `Anda/mobile/src/theme/*.ts`): ivory paper, surfaces lifted by a paired light-and-dark shadow, fields and tracks pressed into the paper, one cobalt for every action and selection, charcoal type in Plus Jakarta Sans. Dark mode is Anda's charcoal night: the same relief turned down, never black. Density is calm: one column on phones, a 232px sidebar plus a two-column content grid on laptops, 32px between sections.
 
-Motion is the reward layer. The marker glides to today on load, rings sweep closed, counts roll up, checks fill with a spring and draw their tick, and finishing a day fires a burst in ink and blue while the marker rides to the next stop. Reduced motion removes all of it and lands on final states.
+Motion is the reward layer. The marker glides to today on load, rings sweep closed, counts roll up, checks fill with a spring and draw their tick, and finishing a list fires a burst in ink and blue. Reduced motion removes all of it and lands on final states.
 
 **Key Characteristics:**
 - The metro line is the hero of the first viewport; the charcoal headline above it names the next station, underlined in ink.
@@ -185,7 +185,7 @@ Anda's warm ivory neutrals with a single cobalt action color, tones of ink for d
 - **Raised** (`raised` #f9f7f3): the segmented-control thumb, one notch lighter than panel; dark #37404c.
 - **Charcoal Ink** (`ink` #242a32): all primary text, the hero headline, terminus bars, station names; dark #f1efea.
 - **Soft** (`soft` #505966): secondary text, unselected tabs and chips, placeholders; dark #b0b8c3.
-- **Faint** (`faint` #9299a3): habit bullets, rest-day numerals, the scrollbar thumb, the Line ring's track; dark #7a8492.
+- **Faint** (`faint` #9299a3): day-off numerals, the scrollbar thumb, the Line ring's track; dark #7a8492.
 - **Rule** (`rule` #e3dfd6): 1px dividers inside sheets and the dashed empty-state border; dark #353d48.
 - **Well** (`well` #ecebe9): the fill of every pressed surface; dark #171b20 (darker than panel, so wells read as sunk in both modes).
 - **Edge** (`--edge`, 90% ivory-white; dark 4.5% white): the 1px inset hairline on every raised surface.
@@ -221,10 +221,10 @@ Sizes are roles, not pixels: `text-tiny, meta, note, body, lead, head, title, pa
 
 - **Display** (700, 38px on phones, 52px from 640px, line-height 1.04, -0.045em, max 16ch on phones): one h1 per view. On Today it is the charcoal countdown sentence ("12 days to the Spring station."); the station name is underlined in ink (0.11em thick, 0.14em offset, skip-ink off), set like a map label.
 - **Headline** (700, 22px, -0.03em): the Up next task title and the "All caught up." line.
-- **Title** (700, 19px, -0.025em): section headings above sheets ("This week", "Next stop") and sheet headings; a 13px 500 soft aside sits on the baseline.
+- **Title** (700, 19px, -0.025em): section headings above sheets ("This week", "Coming up") and sheet headings; a 13px 500 soft aside sits on the baseline.
 - **Metric** (700, 20px, -0.03em): ring legend values; the denominator drops to 14px 600 soft.
 - **Body Large** (600, 16px, 1.375): the text of a checklist item; drops to 400 soft with a 1px line-through when checked.
-- **Body** (400, 15px, 1.375): descriptions, notes, habits, secondary lines.
+- **Body** (400, 15px, 1.375): descriptions, notes, secondary lines.
 - **Label** (600, 13px): status pills, phase labels in soft (12px on task parts and legends), chips. Sentence case.
 - **Tab Label** (600, 12px): mobile tab bar; the week strip's narrow weekday letters use `tiny` 600 with 0.12em tracking.
 
@@ -235,9 +235,9 @@ Sizes are roles, not pixels: `text-tiny, meta, note, body, lead, head, title, pa
 
 ## Layout
 
-Mobile-first single column inside a 1180px max container. Phones: 16px side padding (24px from 640px), a header row with the logo and the Backup button, content, and a floating tab bar 12px off the bottom edge with 144px of bottom padding reserved beneath content. From 1024px: a sticky 232px sidebar (logo, nav, Backup at the foot) beside the content column with a 40px gap, and the Today view splits into a 1.3fr / 1fr grid (Up next and the day sheet left; rings, readiness and next stop right).
+Mobile-first single column inside a 1180px max container. Phones: 16px side padding (24px from 640px), a header row with the logo and the Backup button, content, and a floating tab bar 12px off the bottom edge with 144px of bottom padding reserved beneath content. From 1024px: a sticky 232px sidebar (logo, nav, Backup at the foot) beside the content column with a 40px gap, and the Today view splits into a 1.3fr / 1fr grid (Up next and the course list left; rings, readiness and coming up right).
 
-Today's order: hero headline with status pills, the metro line, the week strip, then the two-column grid, then Daily habits. Rhythm: 32px between sections, 12px between a section heading and its sheet, 20px sheet inner padding (24px on Up next), 4px horizontal inset on headings so their text aligns with sheet content. Safe-area insets are honored at top and bottom.
+Today's order: hero headline with status pills, the metro line, the week strip, then the two-column grid. Rhythm: 32px between sections, 12px between a section heading and its sheet, 20px sheet inner padding (24px on Up next), 4px horizontal inset on headings so their text aligns with sheet content. Safe-area insets are honored at top and bottom.
 
 The metro line goes full content width. Below 600px of container width the same map keeps an 840px width and scrolls sideways, opening at today, with faded edges.
 
@@ -272,7 +272,7 @@ Raised and soft, pressed rather than hovered.
 
 ### Chips
 - **Result chips (Problems):** pills at 13px; unselected are `raised` with soft text (ink on hover), selected are `cobalt` with 700 white text.
-- **Status pills (`Pill`):** always a raised neutral pill with charcoal 600 text; the tone (ink for good, soft for neutral, red for behind) lives only in the 14px leading icon or 6px dot and in the words. Pace, streak and problem pace on Today use these.
+- **Status pills (`Pill`):** always a raised neutral pill with charcoal 600 text; the tone (ink for good, soft for neutral, red for behind) lives only in the 14px leading icon or 6px dot and in the words. Pace, courses done and CodingBat pace on Today use these.
 - **Phase pills:** soft text on a 16% ink tint ("Assessment" on a day sheet); phase jump pills on the Line are panel with the sheet shadow, a 1px lift on hover.
 
 ### Cards / Containers
@@ -297,7 +297,7 @@ Raised and soft, pressed rather than hovered.
 Seven cells in one sheet. Today's cell is `pressed` with a cobalt-ink weekday letter; planned days hover to a 60% well; each cell ends in a state mark (ink-filled tick when done, rule dash on rest days).
 
 ### The Metro Line (signature)
-A monochrome transit map: one 13px line on two tracks with 45 degree bends between stations. The travelled part is solid ink, the rest is 17% ink on paper. Daily stops are small dots (solid when done, hollow when missed). Assessments are paper capsules as long as their exam window; the next one has a heavier ink outline, passed ones fill with ink, an open one is outlined in cobalt. The marker is a 22px cobalt dot with a paper ring and signal-blue halo, labelled "Today". Moving along the line (mouse, tap, arrow keys) snaps a ring to the nearest day, darkens its phase and shows a card with the day's course and tasks; click, second tap or Enter opens the day. On load the line draws itself out to today; finishing today's stop rides the marker to the next one.
+A monochrome transit map: one 13px line on two tracks with 45 degree bends between stations. The travelled part is solid ink, the rest is 17% ink on paper. Daily stops are small dots (solid once their week's list is done, hollow if the week ended unfinished). Assessments are paper capsules as long as their exam window; the next one has a heavier ink outline, passed ones fill with ink, an open one is outlined in cobalt. The marker is a 22px cobalt dot with a paper ring and signal-blue halo, labelled "Today". Moving along the line (mouse, tap, arrow keys) snaps a ring to the nearest day, darkens its phase and shows a card with the day's course and tasks; click, second tap or Enter opens the day. On load the line draws itself out to today; finishing today's stop rides the marker to the next one.
 
 ### Check (signature)
 Things-style 28px circle with a 2px inset ring in light ink and a 14% tint on hover. On check: the fill springs in (0.32s back-out), the white tick draws itself (0.24s), the button settles from 0.92 with an elastic ease, and a small 10-particle burst fires in ink plus signal blue. Checks in a day sheet sit on a 3px vertical spine tinted 26%.
@@ -306,16 +306,15 @@ Things-style 28px circle with a 2px inset ring in light ink and a 14% tint on ho
 Fitness-style concentric rings: Today (ink), The Line (mid), Problems (light). 16% tracks, round caps, sweep over 1.2s staggered 80ms on first sight, 0.8s from the previous value on change. 124px with a three-row legend in a sheet; 52px inline in the day sheet header on phones.
 
 ### Celebration
-Finishing a day expands a 12% ink-tint banner with a filled tick ("Stop complete. Next: ...") and fires one big 36-particle burst (ink, signal blue, white) that arcs up and falls.
+Finishing a week's list expands a 12% ink-tint banner with a filled tick ("List complete. Next: ...") and fires one big 36-particle burst (ink, signal blue, white) that arcs up and falls.
 
 ### Smart layer
 All reasoning lives in `src/lib/insights.ts` (pure functions), so every screen gives the same answers:
-- **Pace** pill: past stops left open = behind; future stops already done = ahead. Finishing today never hides a missed day.
-- **Streak**: consecutive finished plan days; today counts only once it is done.
-- **Up next**: one action, in this order: today's first open task, the oldest missed stop, a problem to retry, then getting ahead. One cobalt tap marks it done.
+- **Pace** pill: courses still open from weeks that have ended = to catch up; courses done from weeks not started = ahead. Days off never count.
+- **Up next**: one action, in this order: this week's first open course, the oldest unfinished week, a problem to retry, then getting ahead. One cobalt tap marks it done.
 - **This week** strip: Monday to Sunday, each day done / partial / missed / today / upcoming / rest, with a weekly review.
 - **Readiness** for the next assessment.
-- **Catch up**: up to three missed stops with inline checks.
+- **Catch up**: weeks that ended unfinished, each opening its list on the Line.
 - Laptop shortcuts: keys 1 to 4 switch sections.
 
 ### The opening

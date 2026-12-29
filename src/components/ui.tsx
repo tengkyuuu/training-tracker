@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { ON_COLOR, SIGNAL } from "@/lib/plan";
 import { DUR, EASE, SPRING, burst, gsap, introSeen, markIntro, reducedMotion, useGSAP } from "@/lib/motion";
 
-export { PARTS, isDone, partsOf } from "@/lib/insights";
 
 /** Things-style round check. Fills with a spring, draws its tick, and sparks in ink and blue. */
 export function Check({

@@ -17,9 +17,9 @@ const ALL_DAY = 90; // stays under the free tier's daily request cap
 const SYSTEM = `You coach a career-switcher through a 14-week software engineering bootcamp (Java, Spring Boot, React, AWS) with graded assessments, including a Codility test.
 
 You get one week of their progress as JSON:
-- stops: days on the study plan. A stop is done when all of that day's tasks (course, stretch, practice) are checked. uncheckedTasks lists the plan tasks still not checked on past days.
-- problems: coding practice problems they logged (CodingBat, Codility, LeetCode). These are separate from plan tasks. notSolvedYet are ones to retry.
-- timedMocks: practice Codility tests. pace and streakDays: progress against the whole plan. nextAssessment: the next graded test, with a readiness score out of 100. wins and slips: facts already worked out.
+- courses: Accenture's course list for the week, done in any order by its due date. stillOpen lists what isn't ticked yet and when it is due.
+- problems: coding practice problems they logged (CodingBat, Codility, LeetCode). These are separate from the courses. notSolvedYet are ones to retry.
+- timedMocks: practice Codility tests. pace: progress against the whole plan. nextAssessment: the next graded test, with a readiness score out of 100. wins and slips: facts already worked out.
 
 Write a coaching note of 3 or 4 sentences, under 90 words, in plain text: no markdown, lists, headings, greetings or sign-off. Say one specific thing that went well, the one thing that matters most next and why, and one concrete action they can do in under an hour. Use only the facts given and quote their numbers exactly; don't add up or infer new ones. Write the way a person talks: never use the JSON field names, and skip zeros and empty lists rather than mentioning them. If the week is still in progress, talk about the days left in it. Be direct and warm, without filler.`;
 
@@ -27,13 +27,7 @@ function facts(r: Review, today: string) {
   return {
     today,
     week: `${r.from} to ${r.to}${r.current ? " (in progress)" : ""}`,
-    stops: {
-      done: r.stops.done,
-      planned: r.stops.planned,
-      // the tasks still unchecked on past days (other tasks on those days are done)
-      uncheckedTasks: r.stops.open.slice(0, 4).map((o) => ({ date: o.date, tasks: o.tasks })),
-    },
-    tasksChecked: r.tasks,
+    courses: { done: r.courses.done, planned: r.courses.planned, stillOpen: r.courses.open.map((o) => ({ ...o, items: o.items.slice(0, 6) })) },
     problems: {
       logged: r.problems.logged,
       solved: r.problems.solved,
@@ -43,7 +37,6 @@ function facts(r: Review, today: string) {
     timedMocks: r.mocks,
     milestonesDue: r.milestonesDue,
     pace: r.pace,
-    streakDays: r.streak,
     nextAssessment: r.readiness,
     nextWeek: r.nextWeek,
     wins: r.wins,
